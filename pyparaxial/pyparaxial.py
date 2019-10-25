@@ -24,12 +24,14 @@ __all__ = [
     'surface_FFL',
     'surface_image_distance',
     'surface_object_distance',
-    'EFL',
-    'BFL',
-    'FFL',
-    'image_distance',
     'position_factor',
     'coddington_Ls',
+    'thin_lens_EFL',
+    'thin_lens_BFL',
+    'thin_lens_FFL',
+    'thin_lens_hiatus',
+    'thin_lens_image_distance',
+    'thin_lens_object_distance',
     'thin_lens_power',
     'thin_lens_shape_factor',
     'thin_lens_coma_coefficient',
@@ -114,75 +116,139 @@ def surface_object_distance(n_i, n_t, R, z_img):
     return n_i/(n_t/z_img - phi)
 
 
-def EFL(n_lens, R1, R2, d=0, n_env=1):
+def thin_lens_EFL(n_lens, R1, R2, t=0, n_env=1):
     """
     Effective focal length of a lens using Smith sign convention
     args:
         n_lens  - index of refraction of lens
         R1 - radius of curvature of first surface [m]
         R2 - radius of curvature of second surface [m]
-        d  - thickness of lens at center [m]
+        t  - thickness of lens at center [m]
         n_env - index of refraction of environment
     returns
         effective focal length
     """
-    one_over_f = (n_lens-n_env)*(1/R1-1/R2 + (n_lens-n_env)/n_lens*d/R1/R2)
+    one_over_f = (n_lens-n_env)*(1/R1-1/R2 + (n_lens-n_env)/n_lens*t/R1/R2)
     return 1/one_over_f
 
 
-def BFL(n_lens, R1, R2, d=0, n_env=1):
+def thin_lens_BFL(n_lens, R1, R2, t=0, n_env=1):
     """
     Back focal length of a lens using Smith sign convention
     args:
         n_lens  - index of refraction of lens
         R1 - radius of curvature of first surface [m]
         R2 - radius of curvature of second surface [m]
-        d  - thickness of lens at center [m]
+        t  - thickness of lens at center [m]
         n_env - index of refraction of environment
     returns
         back focal length [m]
     """
-    return EFL(n_lens, R1, R2, d, n_env)*(1-d*(n_lens-n_env)/n_lens/R1)
+    return thin_lens_EFL(n_lens, R1, R2, t, n_env)*(1-t*(n_lens-n_env)/n_lens/R1)
 
 
-def FFL(n_lens, R1, R2, d=0, n_env=1):
+def thin_lens_FFL(n_lens, R1, R2, t=0, n_env=1):
     """
     Front focal length of a lens using Smith sign convention
     args:
         n_lens  - index of refraction of lens
         R1 - radius of curvature of first surface [m]
         R2 - radius of curvature of second surface [m]
-        d  - thickness of lens at center [m]
+        t  - thickness of lens at center [m]
         n_env - index of refraction of environment
     returns
         front focal length [m]
     """
-    return -EFL(n_lens, R1, R2, d, n_env)*(1+d*(n_lens-n_env)/n_lens/R2)
+    return -thin_lens_EFL(n_lens, R1, R2, t, n_env)*(1+t*(n_lens-n_env)/n_lens/R2)
 
 
-def image_distance(n_lens, R1, R2, z_obj, d=0, n_env=1):
+def thin_lens_hiatus(n_lens, R1, R2, t=0, n_env=1):
     """
-    Image location of an object passing through a lens (paraxial)
+    Hiatus or distance between principal planes
     args:
         n_lens  - index of refraction of lens
         R1 - radius of curvature of first surface [m]
         R2 - radius of curvature of second surface [m]
-        z_obj  - location of object [m]
-        d  - thickness of lens at center [m]
+        t  - thickness of lens at center [m]
+        n_env - index of refraction of environment
+    returns
+        front focal length [m]
+    """
+    phi1 = surface_power(n_env, n_lens, R1)
+    phi2 = surface_power(n_lens, n_env, R2)
+    phi = phi1 + phi2 - n_env*t*phi1*phi2/n_lens
+    delta_star = -t*n_env/n_lens*phi1/phi
+    delta = t*n_env/n_lens*phi2/phi
+    return t-delta+delta_star
+
+
+def thin_lens_cardinal_points(n_lens, R1, R2, t=0, n_env=1):
+    """
+    Cardinal points are all from the front vertex of lens
+    [Front focal point,
+    front face of lens,
+    first principal plane,
+    second principal plane,
+    back face of lens,
+    back focal point]
+    """
+    efl = thin_lens_EFL(n_lens, R1, R2, t, n_env)
+    bfl = thin_lens_BFL(n_lens, R1, R2, t, n_env)
+    ffl = thin_lens_FFL(n_lens, R1, R2, t, n_env)
+    hiatus = thin_lens_hiatus(n_lens, R1, R2, t, n_env)
+    return [ffl, 0, ffl+efl, ffl+efl+hiatus, t, t+bfl]
+
+
+def thin_lens_image_distance(n_lens, R1, R2, z_obj, t=0, n_env=1):
+    """
+    Image location of an object passing through a lens (paraxial)
+    args:
+        n_lens  - index of refraction of lens
+        R1      - radius of curvature of first surface [m]
+        R2      - radius of curvature of second surface [m]
+        z_obj   - location of object [m]
+        t       - thickness of lens at center [m]
+        n_env   - index of refraction of environment
+    returns
+        image position [m]
+    """
+    EFL = thin_lens_EFL(n_lens, R1, R2, t, n_env)
+    BFL = thin_lens_BFL(n_lens, R1, R2, t, n_env)
+    # will be negative when in front of lens
+    FFL = thin_lens_FFL(n_lens, R1, R2, t, n_env)
+
+    pp1 = EFL + FFL      # front vertex to principal plane 1
+    pp2 = EFL - BFL      # back vertex to principal plane 2
+
+    z_img = 1/(1/z_obj + 1/EFL)
+    return z_img
+
+
+def thin_lens_object_distance(n_lens, R1, R2, z_img, t=0, n_env=1):
+    """
+    Object location of an image created with a lens (paraxial)
+    UNTESTED!!!!
+    args:
+        n_lens  - index of refraction of lens
+        R1 - radius of curvature of first surface [m]
+        R2 - radius of curvature of second surface [m]
+        z_img  - location of image [m]
+        t  - thickness of lens at center [m]
         n_env - index of refraction of environment
     returns
         image position [m]
     """
-    efl = EFL(n_lens, R1, R2, d, n_env)
-    bfl = BFL(n_lens, R1, R2, d, n_env)
-    ffl = FFL(n_lens, R1, R2, d, n_env)  # will be negative when in front of lens
+    EFL = thin_lens_EFL(n_lens, R1, R2, t, n_env)
+    BFL = thin_lens_BFL(n_lens, R1, R2, t, n_env)
+    # will be negative when in front of lens
+    FFL = thin_lens_FFL(n_lens, R1, R2, t, n_env)
 
-    pp1 = efl + ffl      # front vertex to principal plane 1
-    pp2 = efl - bfl      # back vertex to principal plane 2
+    pp1 = EFL + FFL      # front vertex to principal plane 1
+    pp2 = EFL - BFL      # back vertex to principal plane 2
 
-    z_obj += pp1
-    z_img = 1/(1/z_obj + 1/efl)
-    return z_img + pp2
+    z_img -= pp2
+    z_obj = 1/(1/z_img - 1/EFL)
+    return z_obj + pp1
 
 
 def position_factor(z_obj, sprime):
@@ -244,7 +310,7 @@ def thin_lens_coma_coefficient(n_lens, R1, R2, z_obj):
     returns
         total coma [m]
     """
-    f = EFL(n_lens, R1, R2)
+    f = thin_lens_EFL(n_lens, R1, R2)
     z_img = 1/(1/z_obj+1/f)   # paraxial image distance
 
     p = position_factor(z_obj, z_img)
@@ -300,7 +366,7 @@ def thin_lens_tsa_coefficient(n_lens, R1, R2, z_obj):
     returns
         Transverse Spherical Aberration Coefficient [-]
     """
-    f = EFL(n_lens, R1, R2)  # will be negative when in front of lens
+    f = thin_lens_EFL(n_lens, R1, R2)  # will be negative when in front of lens
     z_img = 1/(1/z_obj+1/f)  # paraxial image distance
 
     p = position_factor(z_obj, z_img)
@@ -336,7 +402,7 @@ def thin_lens_lsa(n_lens, R1, R2, z_obj, h):
     returns
         LSA [m]
     """
-    f = EFL(n_lens, R1, R2)
+    f = thin_lens_EFL(n_lens, R1, R2)
     z_img = 1/(1/z_obj+1/f)
 
     p = position_factor(z_obj, z_img)
@@ -361,7 +427,7 @@ def thin_lens_astigmatism(n_lens, R1, R2, z_obj, h, y):
         LSA [m]
     """
 
-    f = EFL(n_lens, R1, R2)
+    f = thin_lens_EFL(n_lens, R1, R2)
     z_img = 1/(1/z_obj+1/f)
     return -(h*y)**2/(2*f*z_img**2)
 
@@ -381,7 +447,7 @@ def thin_lens_distortion(n_lens, R1, R2, z_obj, h, y):
         LSA [m]
     """
 
-    f = EFL(n_lens, R1, R2)
+    f = thin_lens_EFL(n_lens, R1, R2)
     z_img = 1/(1/z_obj+1/f)
     return -(h*y)**2 * (n_lens+1)/(4*n_lens*f*z_img**2)
 

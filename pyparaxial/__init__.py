@@ -1,4 +1,15 @@
-__author__ = 'Scott Prahl'
-__version__ = '0.2.0'
+"""
+================================================================================
+pyparaxial: simple calculations with spherical surfaces and lenses
+================================================================================
 
-from .pyparaxial import *
+    http://github.com/scottprahl/pyparaxial
+
+Usage:
+
+import pyparaxial.one_surface
+import pyparaxial.two_surfaces
+import pyparaxial.two_lenses
+"""
+__author__ = 'Scott Prahl'
+__version__ = '0.3.0'
