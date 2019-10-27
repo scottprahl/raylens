@@ -23,6 +23,8 @@ __all__ = [
     'cardinal_points',
     'image_distance',
     'object_distance',
+    'transverse_magnification',
+    'axial_magnification'
 ]
 
 
@@ -45,11 +47,11 @@ def EFL(f1, f2, d):
     """
     Effective focal length of two thin lenses
     args:
-        f1 - focal length of first lens  [m]
-        f2 - focal length of second lens [m]
-        d  - separation between lenses   [m]
+        f1       - focal length of first lens  [m]
+        f2       - focal length of second lens [m]
+        d        - separation between lenses   [m]
     returns
-        effective focal length [m]
+        effective focal length of both lenses  [m]
     """
     return 1/power(f1, f2, d)
 
@@ -58,11 +60,11 @@ def BFL(f1, f2, d):
     """
     Back focal length of two thin lenses
     args:
-        f1 - focal length of first lens  [m]
-        f2 - focal length of second lens [m]
-        d  - separation between lenses   [m]
+        f1       - focal length of first lens  [m]
+        f2       - focal length of second lens [m]
+        d        - separation between lenses   [m]
     returns
-        back focal length from second lens [m]
+        back focal length from second lens     [m]
     """
     phi1 = 1/f1
     phi = power(f1, f2, d)
@@ -75,11 +77,11 @@ def FFL(f1, f2, d):
     """
     Front focal length of two thin lenses
     args:
-        f1 - focal length of first lens  [m]
-        f2 - focal length of second lens [m]
-        d  - separation between lenses   [m]
+        f1       - focal length of first lens  [m]
+        f2       - focal length of second lens [m]
+        d        - separation between lenses   [m]
     returns
-        front focal length from first lens [m]
+        front focal length from first lens     [m]
     """
     phi2 = 1/f2
     phi = power(f1, f2, d)
@@ -92,11 +94,11 @@ def hiatus(f1, f2, d):
     """
     Hiatus or distance between principal planes of two thin lenses
     args:
-        f1 - focal length of first lens  [m]
-        f2 - focal length of second lens [m]
-        d  - separation between lenses   [m]
+        f1       - focal length of first lens  [m]
+        f2       - focal length of second lens [m]
+        d        - separation between lenses   [m]
     returns
-        separation between principal planes [m]
+        separation between principal planes    [m]
     """
     phi1 = 1/f1
     phi2 = 1/f2
@@ -110,9 +112,9 @@ def cardinal_points(f1, f2, d):
     """
     Cardinal points relative to first of two thin lenses
     args:
-        f1 - focal length of first lens  [m]
-        f2 - focal length of second lens [m]
-        d  - separation between lenses   [m]
+        f1       - focal length of first lens  [m]
+        f2       - focal length of second lens [m]
+        d        - separation between lenses   [m]
     returns
         [Front focal point, front face of lens, first principal plane,
         second principal plane, back face of lens, back focal point]
@@ -126,30 +128,30 @@ def cardinal_points(f1, f2, d):
 
 def image_distance(f1, f2, d, z_object):
     """
-    Image location of an object passing through two thin lenses 
+    Image location of an object passing through two thin lenses
     args:
-        f1 - focal length of first lens  [m]
-        f2 - focal length of second lens [m]
-        d  - separation between lenses   [m]
-        z_object- location of object [m]
+        f1       - focal length of first lens  [m]
+        f2       - focal length of second lens [m]
+        d        - separation between lenses   [m]
+        z_object - location of object          [m]
     returns
-        image position relative to first lens [m]
+        image position relative to first lens  [m]
     """
     phi1 = 1/f1
     phi2 = 1/f2
-    z1p = 1/(phi1 + 1/z_object )
+    z1p = 1/(phi1 + 1/z_object)
     z2p = 1/(phi2 + 1/(z1p - d))
     return z2p + d
 
 
 def object_distance(f1, f2, d, z_image):
     """
-    Object location of an image created through two thin lenses 
+    Object location of an image created through two thin lenses
     args:
-        f1 - focal length of first lens  [m]
-        f2 - focal length of second lens [m]
-        d  - separation between lenses   [m]
-        z_image- location of image [m]
+        f1       - focal length of first lens  [m]
+        f2       - focal length of second lens [m]
+        d        - separation between lenses   [m]
+        z_image  - location of image           [m]
      returns
         object position relative to first lens [m]
     """
@@ -162,13 +164,12 @@ def transverse_magnification(f1, f2, d, z_object):
     """
     Transverse magnification of an object passing through a lens (paraxial)
     args:
-    args:
-        f1 - focal length of first lens  [m]
-        f2 - focal length of second lens [m]
-        d  - separation between lenses   [m]
-        z_object- location of object [m]
+        f1       - focal length of first lens  [m]
+        f2       - focal length of second lens [m]
+        d        - separation between lenses   [m]
+        z_object - location of object          [m]
     returns
-        transverse magnification of image [m]
+        transverse magnification of image      [-]
     """
     mag = f1*f2/(f2*z_object-d*(f1+z_object)+f1*(f2+z_object))
     return mag
@@ -178,13 +179,12 @@ def axial_magnification(f1, f2, d, z_object):
     """
     Transverse magnification of an object passing through a lens (paraxial)
     args:
-    args:
-        f1 - focal length of first lens  [m]
-        f2 - focal length of second lens [m]
-        d  - separation between lenses   [m]
-        z_object- location of object [m]
+        f1       - focal length of first lens  [m]
+        f2       - focal length of second lens [m]
+        d        - separation between lenses   [m]
+        z_object - location of object          [m]
     returns
-        transverse magnification of image [m]
+        axial magnification of image           [-]
     """
     z_image = image_distance(f1, f2, d, z_object)
     return z_image**2/z_object**2

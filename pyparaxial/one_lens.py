@@ -109,7 +109,7 @@ def image_distance(f, z_object):
 
 def object_distance(f, z_image):
     """
-    Object location needed for an image to be created by a thin lenses 
+    Object location needed for an image to be created by a thin lenses
     args:
         f        - focal length of thin lens    [m]
         z_image  - location of image            [m]
@@ -131,7 +131,7 @@ def transverse_magnification(f, z_object):
     return image_distance(f, z_object)/z_object
 
 
-def axial_magnification(f1, f2, d, z_object):
+def axial_magnification(f, z_object):
     """
     Transverse magnification of an object passing through a lens (paraxial)
     args:
