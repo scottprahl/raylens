@@ -20,6 +20,8 @@ __all__ = [
     'EFL',
     'BFL',
     'FFL',
+    'hiatus',
+    'cardinal_points',
     'image_distance',
     'object_distance',
     'transverse_magnification',
@@ -75,6 +77,35 @@ def FFL(R, n_env=1):
     return R/2
 
 
+def hiatus(R, n_env=1):
+    """
+    Hiatus or distance between principal planes of two thin lenses
+    args:
+        R     - radius of curvature of surface                [m]
+        n_env - refractive index of medium in front of mirror [-]
+    returns
+        separation between principal planes    [m]
+    """
+    return 0
+
+
+def cardinal_points(R, n_env=1):
+    """
+    Cardinal points relative to first of two thin lenses
+    args:
+        R     - radius of curvature of surface                [m]
+        n_env - refractive index of medium in front of mirror [-]
+    returns
+        [Front focal point, front face of lens, first principal plane,
+        second principal plane, back face of lens, back focal point]
+    """
+    efl = EFL(R, n_env)
+    bfl = BFL(R, n_env)
+    ffl = FFL(R, n_env)
+    sep = hiatus(R, n_env)
+    return [ffl, 0, ffl+efl, ffl+efl+sep, d, d+bfl]
+
+
 def image_distance(R, z_object, n_env=1):
     """
     Image location of an object created by spherical mirror
@@ -85,7 +116,7 @@ def image_distance(R, z_object, n_env=1):
     returns
         image distance from surface                    [m]
     """
-    return n_env/(n_env/z_object + power(R, n_env))
+    return -n_env/(n_env/z_object + power(R, n_env))
 
 
 def object_distance(R, z_image, n_env=1):
@@ -111,7 +142,7 @@ def transverse_magnification(R, z_object, n_env=1):
      returns
         transverse magnification by mirror             [m]
     """
-    return -image_distance(R, z_object, n_env)/z_object
+    return image_distance(R, z_object, n_env)/z_object
 
 
 def axial_magnification(R, z_object, n_env=1):
