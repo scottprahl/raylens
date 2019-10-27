@@ -126,38 +126,36 @@ def cardinal_points(f1, f2, d):
 
 def image_distance(f1, f2, d, z_object):
     """
-    Image location of an object passing through a lens (paraxial)
+    Image location of an object passing through two thin lenses 
     args:
         f1 - focal length of first lens  [m]
         f2 - focal length of second lens [m]
         d  - separation between lenses   [m]
         z_object- location of object [m]
     returns
-        image position [m]
+        image position relative to first lens [m]
     """
-    phi = power(f1, f2, d)
-
-    z_image = 1/(1/z_object + phi)
-    return z_image
+    phi1 = 1/f1
+    phi2 = 1/f2
+    z1p = 1/(phi1 + 1/z_object )
+    z2p = 1/(phi2 + 1/(z1p - d))
+    return z2p + d
 
 
 def object_distance(f1, f2, d, z_image):
     """
-    Object location of an image created with a lens (paraxial)
-    UNTESTED!!!!
-    args:
+    Object location of an image created through two thin lenses 
     args:
         f1 - focal length of first lens  [m]
         f2 - focal length of second lens [m]
         d  - separation between lenses   [m]
         z_image- location of image [m]
      returns
-        object position [m]
+        object position relative to first lens [m]
     """
-    phi = power(f1, f2, d)
-
-    z_object = 1/(1/z_image - phi)
-    return z_object
+    numer = f1*(d**2-d*z_image+f2*z_image)
+    denom = -d**2+f1*f2-(f1+f2)*z_image+d*(f1+z_image)
+    return numer/denom
 
 
 def transverse_magnification(f1, f2, d, z_object):
@@ -172,8 +170,8 @@ def transverse_magnification(f1, f2, d, z_object):
     returns
         transverse magnification of image [m]
     """
-    z_image = image_distance(f1, f2, d, z_object)
-    return z_image/z_object
+    mag = f1*f2/(f2*z_object-d*(f1+z_object)+f1*(f2+z_object))
+    return mag
 
 
 def axial_magnification(f1, f2, d, z_object):
