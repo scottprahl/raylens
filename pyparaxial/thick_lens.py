@@ -1,10 +1,10 @@
 # pylint: disable=invalid-name
 # pylint: disable=line-too-long
 """
-Useful routines for lenses with two spherical surfaces
+Useful routines for thick lenses
 
     Use like this
-        import pyparaxial.two_surfaces
+        import pyparaxial.thick_lens as thick
 
 Todo:
     lots of testing
@@ -42,7 +42,7 @@ __all__ = [
 
 def power(n_lens, R1, R2, t=0, n_env=1):
     """
-    Effective power of a lens
+    Effective power of a thick lens
     args:
         n_lens - index of refraction of lens
         R1     - radius of curvature of first surface [m]
@@ -57,7 +57,7 @@ def power(n_lens, R1, R2, t=0, n_env=1):
 
 def EFL(n_lens, R1, R2, t=0, n_env=1):
     """
-    Effective focal length of a lens
+    Effective focal length of a thick lens
     args:
         n_lens - index of refraction of lens
         R1     - radius of curvature of first surface [m]
@@ -72,7 +72,7 @@ def EFL(n_lens, R1, R2, t=0, n_env=1):
 
 def BFL(n_lens, R1, R2, t=0, n_env=1):
     """
-    Back focal length of a lens
+    Back focal length of a thick lens
     args:
         n_lens - index of refraction of lens
         R1     - radius of curvature of first surface [m]
@@ -87,7 +87,7 @@ def BFL(n_lens, R1, R2, t=0, n_env=1):
 
 def FFL(n_lens, R1, R2, t=0, n_env=1):
     """
-    Front focal length of a lens
+    Front focal length of a thick lens
     args:
         n_lens - index of refraction of lens
         R1     - radius of curvature of first surface [m]
@@ -122,7 +122,7 @@ def hiatus(n_lens, R1, R2, t=0, n_env=1):
 
 def cardinal_points(n_lens, R1, R2, t=0, n_env=1):
     """
-    Cardinal points relative to front vertex of lens
+    Cardinal points relative to front vertex of thick lens
     args:
         n_lens - index of refraction of lens
         R1     - radius of curvature of first surface [m]
@@ -142,7 +142,7 @@ def cardinal_points(n_lens, R1, R2, t=0, n_env=1):
 
 def image_distance(n_lens, R1, R2, z_object, t=0, n_env=1):
     """
-    Image location of an object passing through a lens (paraxial)
+    Image location of an object passing through a thick lens
     args:
         n_lens  - index of refraction of lens
         R1      - radius of curvature of first surface [m]
@@ -161,7 +161,7 @@ def image_distance(n_lens, R1, R2, z_object, t=0, n_env=1):
 
 def object_distance(n_lens, R1, R2, z_image, t=0, n_env=1):
     """
-    Object location of an image created with a lens (paraxial)
+    Object location of an image created with a thick lens
     UNTESTED!!!!
     args:
         n_lens - index of refraction of lens
@@ -181,7 +181,7 @@ def object_distance(n_lens, R1, R2, z_image, t=0, n_env=1):
 
 def transverse_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
     """
-    Transverse magnification of an object passing through a lens (paraxial)
+    Transverse magnification of an object passing through a thick lens
     args:
         n_lens  - index of refraction of lens
         R1      - radius of curvature of first surface [m]
@@ -198,7 +198,7 @@ def transverse_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
 
 def axial_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
     """
-    Transverse magnification of an object passing through a lens (paraxial)
+    Transverse magnification of an object passing through a thick lens
     args:
         n_lens  - index of refraction of lens
         R1      - radius of curvature of first surface [m]

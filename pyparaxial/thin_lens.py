@@ -4,7 +4,7 @@
 Useful routines for a single thin lens
 
     Use like this
-        import pyparaxial.one_lens
+        import pyparaxial.thin_lens as thin
 
 Todo:
     lots of testing
@@ -30,7 +30,7 @@ __all__ = [
 
 def power(f):
     """
-    Effective power of two thin lenses
+    Effective power of a thin lenses
     args:
         f - focal length of thin lens  [m]
     returns
@@ -121,7 +121,7 @@ def object_distance(f, z_image):
 
 def transverse_magnification(f, z_object):
     """
-    Transverse magnification of an object passing through a lens
+    Transverse magnification of an object passing through a thin lens
     args:
         f        - focal length of thin lens    [m]
         z_object - location of object           [m]
@@ -133,7 +133,7 @@ def transverse_magnification(f, z_object):
 
 def axial_magnification(f, z_object):
     """
-    Transverse magnification of an object passing through a lens (paraxial)
+    Transverse magnification of an object passing through a thin lens
     args:
         f        - focal length of thin lens    [m]
         z_object - location of object           [m]
