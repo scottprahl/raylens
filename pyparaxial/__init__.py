@@ -8,9 +8,9 @@ pyparaxial: simple calculations with spherical surfaces and lenses
 Usage:
 
 import pyparaxial.one_surface
-import pyparaxial.two_surfaces
-import pyparaxial.one_lens
+import pyparaxial.thin_lens
 import pyparaxial.two_lenses
+import pyparaxial.thick_lens
 import pyparaxial.mirror
 
 """
