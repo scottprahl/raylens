@@ -456,3 +456,40 @@ def _jenkins_LSA(n_lens, R1, R2, z_object, h):
     Ls = h**2 * phi**3 * _coddington_Ls(n_lens, p, q)
     z_h = z_paraxial/(1+z_paraxial*Ls)
     return -z_paraxial * z_h * Ls
+
+
+def astigmatism(n_lens, R1, R2, z_object, h, y):
+    """
+    Astigmatism Aberration for a thin lens (untested)
+    args:
+        n_lens   - index of refraction of lens
+        R1       - radius of curvature of first surface  [m]
+        R2       - radius of curvature of second surface [m]
+        z_object - location of object                    [m]
+        h        - height of ray at lens                 [m]
+        y        - distance to axis in image plane       [m]
+    returns
+        Astigmatism [m]
+    """
+    f = EFL_RR(n_lens, R1, R2)
+    z_image = 1/(1/z_object+1/f)
+    return -(h*y)**2/(2*f*z_image**2)
+
+
+def distortion(n_lens, R1, R2, z_object, h, y):
+    """
+    Distortion Aberration for a thin lens (untested)
+    args:
+        n_lens   - index of refraction of lens
+        R1       - radius of curvature of first surface  [m]
+        R2       - radius of curvature of second surface [m]
+        z_object - location of object                    [m]
+        h        - height of ray at lens                 [m]
+        y        - distance to axis in image plane       [m]
+    returns
+        distortion [m]
+    """
+
+    f = EFL_RR(n_lens, R1, R2)
+    z_image = 1/(1/z_object+1/f)
+    return -(h*y)**2 * (n_lens+1)/(4*n_lens*f*z_image**2)
