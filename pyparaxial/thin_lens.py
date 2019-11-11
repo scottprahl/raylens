@@ -37,6 +37,9 @@ __all__ = [
     'LSA',
     'SCOMA',
     'TCOMA',
+    'AST',
+    'PTZ',
+    'DIS',
     'natural_stop'
 ]
 
@@ -303,29 +306,6 @@ def LSA(n, R1, R2, z_object, h):
     return tsa*z_paraxial/(h-tsa)
 
 
-def _jenkins_CMA3(n_lens, R1, R2, z_object, h, H):
-    """
-    Sagittal coma for a thin lens from Fundamentals of Optics)
-    (eqn 9m is multiplied by -f/3 times so it matches OSLO)
-    args:
-        n_lens   - index of refraction of lens
-        R1       - radius of curvature of first surface  [m]
-        R2       - radius of curvature of second surface [m]
-        z_object - location of object                    [m]
-        h        - height of ray at lens                 [m]
-        H        - height of ray in image plane          [m]
-    returns
-        Sagittal coma                                    [m]
-    """
-    phi = power_RR(n_lens, R1, R2)
-    z_paraxial = 1/(1/z_object+phi)
-    p = position_factor(z_object, z_paraxial)
-    q = shape_factor(R1, R2)
-    G = (2*n_lens+1)/(4*n_lens)
-    W = (n_lens+1)/(4*n_lens*(n_lens-1))
-    return -H*h**2*phi**2 * (G*p+W*q)
-
-
 def SCOMA(n, R1, R2, z_object, h, H):
     """
     Sagittal Coma for a thin lens
@@ -367,6 +347,57 @@ def TCOMA(n, R1, R2, z_object, h, H):
         tangential coma                                  [m]
     """
     return 3*SCOMA(n, R1, R2, z_object, h, H)
+
+
+def AST(n_lens, R1, R2, z_object, h, H):
+    """
+    Transverse Astigmatism for a thin lens (untested)
+    args:
+        n_lens   - index of refraction of lens
+        R1       - radius of curvature of first surface  [m]
+        R2       - radius of curvature of second surface [m]
+        z_object - location of object                    [m]
+        h        - height of ray at lens                 [m]
+        H        - distance to axis in image plane       [m]
+    returns
+        Astigmatism                                      [m]
+    """
+    phi = power_RR(n_lens, R1, R2)
+    z_image = 1/(1/z_object+phi)
+    u_k = -h/z_image
+    return -phi * H**2 * u_k/2
+
+
+def PTZ(n_lens, R1, R2, z_object, h, H):
+    """
+    Petzval curvature for a thin lens
+    args:
+        n_lens   - index of refraction of lens
+        R1       - radius of curvature of first surface  [m]
+        R2       - radius of curvature of second surface [m]
+        z_object - location of object                    [m]
+        h        - height of ray at lens                 [m]
+        H        - distance to axis in image plane       [m]
+    returns
+        Petzval curvature                                [m]
+    """
+    return AST(n_lens, R1, R2, z_object, h, H)/n_lens
+
+
+def DIS(n_lens, R1, R2, z_object, h, H):
+    """
+    Distortion for a thin lens
+    args:
+        n_lens   - index of refraction of lens
+        R1       - radius of curvature of first surface  [m]
+        R2       - radius of curvature of second surface [m]
+        z_object - location of object                    [m]
+        h        - height of ray at lens                 [m]
+        H        - distance to axis in image plane       [m]
+    returns
+        Distortion                                       [m]
+    """
+    return 0
 
 
 def natural_stop(n_lens, R1, R2, z_object):
@@ -458,38 +489,24 @@ def _jenkins_LSA(n_lens, R1, R2, z_object, h):
     return -z_paraxial * z_h * Ls
 
 
-def astigmatism(n_lens, R1, R2, z_object, h, y):
+def _jenkins_CMA3(n_lens, R1, R2, z_object, h, H):
     """
-    Astigmatism Aberration for a thin lens (untested)
+    Sagittal coma for a thin lens from Fundamentals of Optics)
+    (eqn 9m is multiplied by -f/3 times so it matches OSLO)
     args:
         n_lens   - index of refraction of lens
         R1       - radius of curvature of first surface  [m]
         R2       - radius of curvature of second surface [m]
         z_object - location of object                    [m]
         h        - height of ray at lens                 [m]
-        y        - distance to axis in image plane       [m]
+        H        - height of ray in image plane          [m]
     returns
-        Astigmatism [m]
+        Sagittal coma                                    [m]
     """
-    f = EFL_RR(n_lens, R1, R2)
-    z_image = 1/(1/z_object+1/f)
-    return -(h*y)**2/(2*f*z_image**2)
-
-
-def distortion(n_lens, R1, R2, z_object, h, y):
-    """
-    Distortion Aberration for a thin lens (untested)
-    args:
-        n_lens   - index of refraction of lens
-        R1       - radius of curvature of first surface  [m]
-        R2       - radius of curvature of second surface [m]
-        z_object - location of object                    [m]
-        h        - height of ray at lens                 [m]
-        y        - distance to axis in image plane       [m]
-    returns
-        distortion [m]
-    """
-
-    f = EFL_RR(n_lens, R1, R2)
-    z_image = 1/(1/z_object+1/f)
-    return -(h*y)**2 * (n_lens+1)/(4*n_lens*f*z_image**2)
+    phi = power_RR(n_lens, R1, R2)
+    z_paraxial = 1/(1/z_object+phi)
+    p = position_factor(z_object, z_paraxial)
+    q = shape_factor(R1, R2)
+    G = (2*n_lens+1)/(4*n_lens)
+    W = (n_lens+1)/(4*n_lens*(n_lens-1))
+    return -H*h**2*phi**2 * (G*p+W*q)
