@@ -34,6 +34,7 @@ __all__ = [
     'COMA_free_shape',
     'TSA_min_shape',
     'TSA',
+    'min_blur',
     'LSA',
     'SCOMA',
     'TCOMA',
@@ -510,3 +511,24 @@ def _jenkins_CMA3(n_lens, R1, R2, z_object, h, H):
     G = (2*n_lens+1)/(4*n_lens)
     W = (n_lens+1)/(4*n_lens*(n_lens-1))
     return -H*h**2*phi**2 * (G*p+W*q)
+
+
+def min_blur(n, R1, R2, z_object, h):
+    """
+    Return the minimum blur size and its location relative to
+    the paraxial focus
+    args:
+        n_lens   - index of refraction of lens
+        R1       - radius of curvature of first surface  [m]
+        R2       - radius of curvature of second surface [m]
+        z_object - location of object                    [m]
+        h        - height of ray at lens                 [m]
+    returns
+        min_blur_diameter, defocus_for_min_blur          [m]
+    """
+    tsa = TSA(n, R1, R2, z_object, h)
+    efl = EFL(n, R1, R2)
+    D = 2 * h
+    blur = tsa/2
+    defocus = 3/2*tsa*efl/D
+    return blur, defocus
