@@ -3,7 +3,6 @@ Releasing a new version
 # make sure all Jupyter notebooks in the doc folder still work
 
 # make sure things are not broken and that files match up
-  nosetests iadpython/test_iadpython.py
   check-manifest
   pyroma -d .
 

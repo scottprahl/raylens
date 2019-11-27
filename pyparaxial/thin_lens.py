@@ -2,6 +2,8 @@
 # pylint: disable=line-too-long
 # pylint: disable=too-many-locals
 # pylint: disable=too-many-arguments
+# pylint: disable=unused-argument
+
 """
 Useful routines for a single thin lens
 
@@ -26,8 +28,6 @@ __all__ = [
     'object_distance',
     'transverse_magnification',
     'axial_magnification',
-    'power_RR',
-    'EFL_RR',
     'position_factor',
     'shape_factor',
     'radii_from_shape',
@@ -46,51 +46,69 @@ __all__ = [
 
 import numpy as np
 
-def power(f):
+def power(n_lens, R1, R2, n_before=1, n_after=1):
     """
-    Effective power of a thin lenses
+    Effective power of a thin lens
     args:
-        f - focal length of thin lens  [m]
+        n_lens   - index of refraction of lens
+        R1       - radius of curvature of first surface [m]
+        R2       - radius of curvature of second surface [m]
+        n_before - index of refraction before lens
+        n_after  - index of refraction after lens
     returns
-        power of the lens  [diopters]
+        power of the lens [diopters]
     """
-    return 1/f
+    phi1 = (n_lens - n_before)/R1
+    phi2 = (n_after - n_lens)/R2
+    return phi1 + phi2
 
 
-def EFL(f):
+def EFL(n_lens, R1, R2, n_before=1, n_after=1):
     """
     Effective focal length of a thin lens
     args:
-        f - focal length of thin lens  [m]
+        n_lens   - index of refraction of lens
+        R1       - radius of curvature of first surface [m]
+        R2       - radius of curvature of second surface [m]
+        n_before - index of refraction before lens
+        n_after  - index of refraction after lens
     returns
         effective focal length [m]
     """
-    return f
+    return 1/power(n_lens, R1, R2, n_before, n_after)
 
 
-def BFL(f):
+def BFL(n_lens, R1, R2, n_before=1, n_after=1):
     """
     Back focal length of a thin lens
     args:
-        f - focal length of thin lens  [m]
+        n_lens   - index of refraction of lens
+        R1       - radius of curvature of first surface [m]
+        R2       - radius of curvature of second surface [m]
+        n_before - index of refraction before lens
+        n_after  - index of refraction after lens
     returns
-        back focal length of thin lens [m]
+        effective focal length [m]
     """
-    return f
+    return EFL(n_lens, R1, R2, n_before, n_after)
 
 
-def FFL(f):
+def FFL(n_lens, R1, R2, n_before=1, n_after=1):
     """
     Front focal length of a thin lens
     args:
-        f - focal length of thin lens  [m]
+        n_lens   - index of refraction of lens
+        R1       - radius of curvature of first surface [m]
+        R2       - radius of curvature of second surface [m]
+        n_before - index of refraction before lens
+        n_after  - index of refraction after lens
     returns
-        front focal length from first lens [m]
+        effective focal length [m]
     """
-    return -f
+    return EFL(n_lens, R1, R2, n_before, n_after)
 
 
-def cardinal_points(f):
+def cardinal_points(n_lens, R1, R2, n_before=1, n_after=1):
     """
     Cardinal points relative to vertex of a thin lenses
     args:
@@ -99,6 +117,7 @@ def cardinal_points(f):
         [Front focal point, front face of lens, first principal plane,
         second principal plane, back face of lens, back focal point]
     """
+    f = EFL(n_lens, R1, R2, n_before, n_after)
     return [-f, 0, 0, 0, 0, f]
 
 
@@ -148,38 +167,6 @@ def axial_magnification(f, z_object):
         axial magnification of image            [-]
     """
     return transverse_magnification(f, z_object)**2
-
-
-def power_RR(n_lens, R1, R2, n_before=1, n_after=1):
-    """
-    Effective power of a thin lens
-    args:
-        n_lens   - index of refraction of lens
-        R1       - radius of curvature of first surface [m]
-        R2       - radius of curvature of second surface [m]
-        n_before - index of refraction before lens
-        n_after  - index of refraction after lens
-    returns
-        power of the lens [diopters]
-    """
-    phi1 = (n_lens - n_before)/R1
-    phi2 = (n_after - n_lens)/R2
-    return phi1 + phi2
-
-
-def EFL_RR(n_lens, R1, R2, n_before=1, n_after=1):
-    """
-    Effective focal length of a thin lens
-    args:
-        n_lens   - index of refraction of lens
-        R1       - radius of curvature of first surface [m]
-        R2       - radius of curvature of second surface [m]
-        n_before - index of refraction before lens
-        n_after  - index of refraction after lens
-    returns
-        effective focal length [m]
-    """
-    return 1/power_RR(n_lens, R1, R2, n_before, n_after)
 
 
 def position_factor(z_object, z_image):
@@ -274,7 +261,7 @@ def TSA(n, R1, R2, z_object, h):
     returns
         Transverse Spherical Aberration                  [m]
     """
-    phi = power_RR(n, R1, R2)
+    phi = power(n, R1, R2)
     z_paraxial = 1/(1/z_object+phi)
     c1 = 1/R1
     v = 1/z_object
@@ -301,7 +288,7 @@ def LSA(n, R1, R2, z_object, h):
     returns
         Longitudinal Spherical Aberration                [m]
     """
-    phi = power_RR(n, R1, R2)
+    phi = power(n, R1, R2)
     z_paraxial = 1/(1/z_object+phi)
     tsa = TSA(n, R1, R2, z_object, h)
     return tsa*z_paraxial/(h-tsa)
@@ -363,7 +350,7 @@ def AST(n_lens, R1, R2, z_object, h, H):
     returns
         Astigmatism                                      [m]
     """
-    phi = power_RR(n_lens, R1, R2)
+    phi = power(n_lens, R1, R2)
     z_image = 1/(1/z_object+phi)
     u_k = -h/z_image
     return -phi * H**2 * u_k/2
@@ -414,7 +401,7 @@ def natural_stop(n_lens, R1, R2, z_object):
     """
     h = 1                    # doesn't affect stop position
     H = 1                    # same, these are just placeholders
-    phi = power_RR(n_lens, R1, R2)
+    phi = power(n_lens, R1, R2)
     tsa = TSA(n_lens, R1, R2, z_object, h)
     coma = SCOMA(n_lens, R1, R2, z_object, h, H)
     Qp = coma / tsa * h / H
@@ -460,7 +447,7 @@ def _jenkins_TSA(n_lens, R1, R2, z_object, h):
     returns
         Transverse Spherical Aberration                  [m]
     """
-    f = EFL_RR(n_lens, R1, R2)
+    f = EFL(n_lens, R1, R2)
     z_paraxial = 1/(1/z_object+1/f)
     p = position_factor(z_object, z_paraxial)
     q = shape_factor(R1, R2)
@@ -481,7 +468,7 @@ def _jenkins_LSA(n_lens, R1, R2, z_object, h):
     returns
         Longitudinal Spherical Aberration                [m]
     """
-    phi = power_RR(n_lens, R1, R2)
+    phi = power(n_lens, R1, R2)
     z_paraxial = 1/(1/z_object+phi)
     p = position_factor(z_object, z_paraxial)
     q = shape_factor(R1, R2)
@@ -504,7 +491,7 @@ def _jenkins_CMA3(n_lens, R1, R2, z_object, h, H):
     returns
         Sagittal coma                                    [m]
     """
-    phi = power_RR(n_lens, R1, R2)
+    phi = power(n_lens, R1, R2)
     z_paraxial = 1/(1/z_object+phi)
     p = position_factor(z_object, z_paraxial)
     q = shape_factor(R1, R2)
