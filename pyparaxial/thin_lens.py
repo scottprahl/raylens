@@ -34,17 +34,24 @@ __all__ = [
     'COMA_free_shape',
     'TSA_min_shape',
     'TSA',
-    'min_blur',
+    'min_spherical_blur',
+    'min_chromatic_blur',
+    'min_comatic_blur',
+    'min_astigmatic_blur',
+    'min_total_blur',
     'LSA',
     'SCOMA',
     'TCOMA',
     'AST',
     'PTZ',
     'DIS',
-    'natural_stop'
+    'natural_stop',
+    'Seidel',
+    'Seidel_with_stop',
 ]
 
 import numpy as np
+
 
 def power(n_lens, R1, R2, n_before=1, n_after=1):
     """
@@ -250,7 +257,8 @@ def TSA_min_shape(n, f, z_object):
 
 def TSA(n, R1, R2, z_object, h):
     """
-    Transverse Spherical Aberration for a thin lens from    Applied Optics and Optical Design by Conrady
+    Transverse Spherical Aberration for a thin lens from
+    Applied Optics and Optical Design by Conrady
     (eqn TL 10** on page 96 matches OSLO perfectly)
     args:
         n_lens   - index of refraction of lens
@@ -279,7 +287,8 @@ def TSA(n, R1, R2, z_object, h):
 
 def LSA(n, R1, R2, z_object, h):
     """
-    Longitudinal Spherical Aberration for a thin lens    args:
+    Longitudinal Spherical Aberration for a thin lens
+    args:
         n_lens   - index of refraction of lens
         R1       - radius of curvature of first surface  [m]
         R2       - radius of curvature of second surface [m]
@@ -391,6 +400,7 @@ def DIS(n_lens, R1, R2, z_object, h, H):
 def natural_stop(n_lens, R1, R2, z_object):
     """
     Natural stop position to eliminate coma in a thin lens
+    see Hopkins 1950 page 103
     args:
         n_lens   - index of refraction of lens
         R1       - radius of curvature of first surface  [m]
@@ -405,9 +415,11 @@ def natural_stop(n_lens, R1, R2, z_object):
     tsa = TSA(n_lens, R1, R2, z_object, h)
     coma = SCOMA(n_lens, R1, R2, z_object, h, H)
     Qp = coma / tsa * h / H
+
+    ## axial position assuming the stop is an entrance pupil
     ss = Qp/(phi + (1+Qp)/z_object)
 
-    # if stop is to the right of the lens, return its image
+    # if axial position is positive, recalculate becase stop is an exit pupil
     if np.isscalar(ss):
         if ss > 0:
             ss = 1/(1/ss + phi)
@@ -500,9 +512,9 @@ def _jenkins_CMA3(n_lens, R1, R2, z_object, h, H):
     return -H*h**2*phi**2 * (G*p+W*q)
 
 
-def min_blur(n, R1, R2, z_object, h):
+def min_spherical_blur(n, R1, R2, z_object, h):
     """
-    Return the minimum blur size and its location relative to
+    Return the minimum spherical blur diameter and its location relative to
     the paraxial focus
     args:
         n_lens   - index of refraction of lens
@@ -513,9 +525,155 @@ def min_blur(n, R1, R2, z_object, h):
     returns
         min_blur_diameter, defocus_for_min_blur          [m]
     """
-    tsa = TSA(n, R1, R2, z_object, h)
     efl = EFL(n, R1, R2)
     D = 2 * h
-    blur = tsa/2
-    defocus = 3/2*tsa*efl/D
+    f_number = efl/D
+    tsa = TSA(n, R1, R2, z_object, h)
+    blur = abs(tsa/2)
+    defocus = 1.5 * tsa * f_number
     return blur, defocus
+
+
+def min_chromatic_blur(n, R1, R2, abbe, h):
+    """
+    Return the minimum chromatic blur diameter.
+    Its location will be close to that for minimum spherical blur
+    args:
+        n_lens   - index of refraction of lens           [-]
+        R1       - radius of curvature of first surface  [m]
+        R2       - radius of curvature of second surface [m]
+        abbe     - Abbe number                           [-]
+        h        - height of ray at lens                 [m]
+    returns
+        min_chromatic_blur_diameter                      [m]
+    """
+    efl = EFL(n, R1, R2)
+    D = 2 * h
+    f_number = efl/D
+    blur = efl/(2*abbe*f_number)
+    return abs(blur)
+
+
+def min_comatic_blur(n, R1, R2, z_object, h, H):
+    """
+    Return the minimum comatic blur diameter.  Its location will be close
+    to that for minimum spherical blur and is not calculated
+    the paraxial focus
+    args:
+        n_lens   - index of refraction of lens           [-]
+        R1       - radius of curvature of first surface  [m]
+        R2       - radius of curvature of second surface [m]
+        z_object - location of object                    [m]
+        h        - height of ray at lens                 [m]
+        H        - height of ray in image plane          [m]
+    returns
+        min_comatic_blur_diameter                        [m]
+    """
+    return abs(SCOMA(n, R1, R2, z_object, h, H))
+
+
+def min_astigmatic_blur(n, R1, R2, z_object, h, H):
+    """
+    Return the minimum comatic blur diameter.
+    args:
+        n_lens   - index of refraction of lens           [-]
+        R1       - radius of curvature of first surface  [m]
+        R2       - radius of curvature of second surface [m]
+        z_object - location of object                    [m]
+        h        - height of ray at lens                 [m]
+        H        - height of ray in image plane          [m]
+    returns
+        min_comatic_blur_diameter                        [m]
+    """
+    return abs(2*AST(n, R1, R2, z_object, h, H))
+
+
+def min_total_blur(n, R1, R2, abbe, z_object, h, H):
+    """
+    Return the minimum astigmatic blur diameter.
+    args:
+        n_lens   - index of refraction of lens           [-]
+        R1       - radius of curvature of first surface  [m]
+        R2       - radius of curvature of second surface [m]
+        z_object - location of object                    [m]
+        h        - height of ray at lens                 [m]
+        H        - height of ray in image plane          [m]
+    returns
+        min_comatic_blur_diameter                        [m]
+    """
+    sph_blur, dz = min_spherical_blur(n, R1, R2, z_object, h)
+    chr_blur = min_chromatic_blur(n, R1, R2, abbe, h)
+    com_blur = min_comatic_blur(n, R1, R2, z_object, h, H)
+    ast_blur = min_astigmatic_blur(n, R1, R2, z_object, h, H)
+    total = sph_blur + chr_blur + com_blur + ast_blur
+    return total, dz
+
+def Seidel(n, R1, R2, z_object, h, H):
+    """
+    Return the Seidel aberrations S1..S5
+    args:
+        n_lens   - index of refraction of lens           [-]
+        R1       - radius of curvature of first surface  [m]
+        R2       - radius of curvature of second surface [m]
+        z_object - location of object                    [m]
+        h        - height of ray at lens                 [m]
+        H        - height of ray in image plane          [m]
+    returns
+        Seidel Aberration coefficients                   [m]
+    """
+    n_prime = 1
+    f = EFL(n, R1, R2)
+    z_image = image_distance(f, z_object)
+    u_prime = h/z_image
+    s_factor = -2*n_prime*u_prime
+    S1 = s_factor * TSA(n, R1, R2, z_object, h)
+    S2 = s_factor * SCOMA(n, R1, R2, z_object, h, H)
+    S3 = s_factor * AST(n, R1, R2, z_object, h, H)
+    S4 = s_factor * PTZ(n, R1, R2, z_object, h, H)
+    S5 = s_factor * DIS(n, R1, R2, z_object, h, H)
+    return np.array([S1, S2, -S3, -S4, S5])
+
+
+def Seidel_with_stop(n, R1, R2, z_object, h, H, z_stop, h_stop):
+    """
+    Return the Seidel aberrations S1..S5
+    args:
+        n_lens   - index of refraction of lens           [-]
+        R1       - radius of curvature of first surface  [m]
+        R2       - radius of curvature of second surface [m]
+        z_object - location of object                    [m]
+        h        - height of ray at lens                 [m]
+        H        - height of ray in image plane          [m]
+    returns
+        min_comatic_blur_diameter                        [m]
+    """
+    S1, S2, S3, S4, S5 = Seidel(n, R1, R2, z_object, h, H)
+
+    f = EFL(n, R1, R2)
+    z_image = image_distance(f, z_object)
+    mag = z_image/z_object
+
+    # deal with stops as entrance or exit pupils
+    if np.isscalar(z_stop):
+        if z_stop > 0:
+            h_bar = -z_stop/(z_image-z_stop)*H
+        else:
+            h_bar = -z_stop/z_image*H
+    else:
+        h_bar = np.empty_like(z_stop)
+        for i, z in enumerate(z_stop):
+            if z > 0:
+                h_bar[i] = -z/(z_image-z)*H
+            else:
+                h_bar[i] = -z/z_image*H
+    Q = h_bar/h
+
+    S1_star = S1*Q
+    S2_star = S2 + Q * S1
+    S3_star = S3 + 2 * Q * S2 + Q**2 * S1
+    S4_star = S4*Q
+    S5_star = S5 + Q*S4 + 3*Q*S3 + 3*Q**2*S2 + Q**3*S1
+
+    S1_star /= Q
+    S4_star /= Q
+    return np.array([S1_star, S2_star, S3_star, S4_star, S5_star])
