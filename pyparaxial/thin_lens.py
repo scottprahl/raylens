@@ -69,6 +69,7 @@ __all__ = [
 ]
 
 import numpy as np
+import matplotlib.pyplot as plt
 
 
 def power(n_lens, R1, R2, n_before=1, n_after=1):
@@ -638,7 +639,7 @@ def aberrations(n_lens, R1, R2, z_object, h, H, seidel=False):
     if seidel:
         s = -2*(1.0)*u_k_prime(n_lens, R1, R2, z_object, h)
         return np.array([s*tsc, s*cc, s*tac, s*tpc, s*dc])
-        
+
     return np.array([tsc, cc, tac, tpc, dc])
 
 
@@ -709,3 +710,152 @@ def aberrations_with_stop(n_lens, R1, R2, z_object, h, H, z_stop, seidel=False):
     S5_star = S5 + Q*S4 + 3*Q*S3 + 3*Q**2*S2 + Q**3*S1
 
     return np.array([S1_star, S2_star, S3_star, S4_star, S5_star])
+
+
+def draw_aperture(z, d, text=''):
+    """
+    Draw an aperture
+    args:
+        z        - position of aperture
+        d        - diameter of aperture
+        text     - a label for the aperture
+    returns
+        nothing
+    """
+    bar = 2
+    r = abs(d/2)
+    plt.plot([z-bar, z+bar], [r, r], color='b')
+    plt.plot([z-bar, z+bar], [-r, -r], color='b')
+    plt.plot([z, z], [r, 5*r], color='b')
+    plt.plot([z, z], [-r, -5*r], color='b')
+    plt.text(z, -r, text, ha='right', va='top')
+
+
+def draw_arrow(z, h, text='', arrow_size=0.05):
+    """
+    Draw a vertical arrow with base on the optical axis
+    args:
+        z          - position of arrow
+        h          - height of arrow
+        text       - a label for the arrow
+        arrow_size - relative size of arrow head
+    returns
+        nothing
+    """
+    dh = arrow_size*h
+    plt.plot([z-dh, z, z+dh], [h-dh, h, h-dh], 'k')
+    plt.plot([z, z], [0, h], color='k')
+    if text != '':
+        plt.text(z, 0, text, ha='center', va='top')
+
+
+def draw_lens(f, z, D, text='', arrow_size=0.05):
+    """
+    Draw a simple lens
+    args:
+        f          - focal length of lens
+        z          - position of lens
+        D          - diameter of lens
+        text       - a label for the lens
+        arrow_size - relative size of arrow on lens
+    returns
+        nothing
+    """
+    r = abs(D/2)
+    dh = arrow_size*r
+
+    plt.plot([z-dh, z, z+dh], [r-dh, r, r-dh], color='black')
+    plt.plot([z-dh, z, z+dh], [-r+dh, -r, -r+dh], color='black')
+
+    plt.plot([z, z], [-r, r], color='k')
+    if text != '':
+        plt.text(z, -r, text, ha='center', va='top')
+
+
+def draw_axial_ray(f, z_object, h_lens, virtual=True):
+    """
+    Draw an axial ray from base of object through lens (at z=0)
+    args:
+        f          - focal length of lens
+        z_object   - position of lens
+        h_lens     - diameter of lens
+        virtual    - include lines to virtual image
+    returns
+        nothing
+    """
+    z_image = image_distance(f, z_object)
+    if z_image > 0:
+        plt.plot([z_object, 0, z_image], [0, h_lens, 0], 'b')
+    else:
+        plt.plot([z_object, 0, -z_image], [0, h_lens, 2*h_lens], 'b')
+        if virtual:
+            plt.plot([0, z_image], [h_lens, 0], ':b')
+
+
+def draw_principal_ray(f, z_object, h_object, virtual=True):
+    """
+    Draw an principal ray from top of object through lens (at z=0)
+    args:
+        f          - focal length of lens
+        z_object   - position of lens
+        h_lens     - diameter of lens
+        virtual    - include lines to virtual image
+    returns
+        nothing
+    """
+    z_image = image_distance(f, z_object)
+    mag = z_image/z_object
+    hp = h_object * mag
+    if z_image > 0:
+        plt.plot([z_object, 0, z_image], [h_object, 0, hp], 'r')
+    else:
+        plt.plot([z_object, 0, -z_image], [h_object, 0, -hp], 'r')
+
+
+def draw_object_ray(f, z_object, h_object, virtual=True):
+    """
+    Draw horizontal ray from top of object through lens (at z=0)
+    args:
+        f          - focal length of lens
+        z_object   - position of lens
+        h_lens     - diameter of lens
+        virtual    - include lines to virtual image
+    returns
+        nothing
+    """
+    z_image = image_distance(f, z_object)
+    mag = z_image/z_object
+    hp = h_object * mag
+    if z_image > 0:
+        plt.plot([z_object, 0, z_image], [h_object, h_object, hp], 'g')
+    else:
+        plt.plot([z_object, 0, -z_image],
+                 [h_object, h_object, 2*h_object-hp], 'r')
+        if virtual:
+            plt.plot([0, z_image], [h_object, hp], ':r')
+
+
+def draw_system(f, D, z_object, h_object, virtual=True, rays=True):
+    """
+    Draw a ray trace for a lens with diam
+    args:
+        f          - focal length of lens
+        D          - diameter of lens
+        z_object   - position of object
+        h_object   - diameter of object
+        virtual    - include lines to virtual image
+        rays       - include rays in drawing
+    returns
+        nothing
+    """
+    z_image = image_distance(f, z_object)
+    mag = z_image/z_object
+    hp = h_object * mag
+    draw_lens(f, 0, D)
+    if rays:
+        draw_axial_ray(f, z_object, D/2, virtual=virtual)
+        draw_object_ray(f, z_object, h_object, virtual=virtual)
+        draw_principal_ray(f, z_object, h_object, virtual=virtual)
+    draw_arrow(z_object, h_object)
+    draw_arrow(z_image, hp)
+    plt.axhline(0,color='black',linestyle='-.')
