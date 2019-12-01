@@ -634,12 +634,12 @@ def aberrations(n_lens, R1, R2, z_object, h, H, seidel=False):
     tac = TAC(n_lens, R1, R2, z_object, h, H)
     tpc = TPC(n_lens, R1, R2, z_object, h, H)
     dc = DC(n_lens, R1, R2, z_object, h, H)
-    aber = np.array([tsc, cc, tac, tpc, dc])
 
     if seidel:
         s = -2*(1.0)*u_k_prime(n_lens, R1, R2, z_object, h)
         return np.array([s*tsc, s*cc, s*tac, s*tpc, s*dc])
-    return aber
+        
+    return np.array([tsc, cc, tac, tpc, dc])
 
 
 def _calculate_h_bar(z_stop, z_image, H):
