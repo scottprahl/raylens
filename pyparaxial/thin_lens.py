@@ -23,7 +23,7 @@ Seidel   Smith    OSLO
            3CC           tangential coma contribution
             AC           longitudinal astigmatism contribution
             PC           longitudinal Petzval contribution
-            
+
 Relation
 Todo:
     lots of testing
@@ -45,6 +45,7 @@ __all__ = [
     'axial_magnification',
     'position_factor',
     'shape_factor',
+    'u_k_prime',
     'radii_from_shape',
     'CC_free_shape',
     'TSC_min_shape',
@@ -57,14 +58,12 @@ __all__ = [
     'CC3',
     'AC',
     'PC',
-    'Seidel',
     'min_spherical_blur',
     'min_chromatic_blur',
     'min_comatic_blur',
     'min_astigmatic_blur',
     'min_total_blur',
     'natural_stop',
-    'Seidel_with_stop',
     'aberrations',
     'aberrations_with_stop',
 ]
@@ -219,7 +218,7 @@ def shape_factor(R1, R2):
     return (1/R2+1/R1)/(1/R1-1/R2)
 
 
-def u_k_prime(n_lens,R1,R2,z_object,h):
+def u_k_prime(n_lens, R1, R2, z_object, h):
     """
     Calculate the final slope of the axial ray
     args:
@@ -233,9 +232,8 @@ def u_k_prime(n_lens,R1,R2,z_object,h):
     """
     f = EFL(n_lens, R1, R2)
     z_image = image_distance(f, z_object)
-    u_k_prime = -h/z_image
-    return u_k_prime
-    
+    return -h/z_image
+
 
 def radii_from_shape(n_lens, f, shape):
     """
@@ -506,7 +504,7 @@ def natural_stop(n_lens, R1, R2, z_object):
     coma = CC(n_lens, R1, R2, z_object, h, H)
     Qp = coma / tsc * h / H
 
-    ## axial position assuming the stop is an entrance pupil
+    # axial position assuming the stop is an entrance pupil
     ss = Qp/(phi + (1+Qp)/z_object)
 
     # if axial position is positive, recalculate becase stop is an exit pupil
@@ -636,11 +634,11 @@ def aberrations(n_lens, R1, R2, z_object, h, H, seidel=False):
     tac = TAC(n_lens, R1, R2, z_object, h, H)
     tpc = TPC(n_lens, R1, R2, z_object, h, H)
     dc = DC(n_lens, R1, R2, z_object, h, H)
-    aber = np.array([tsc,cc,tac,tpc,dc])
-    
+    aber = np.array([tsc, cc, tac, tpc, dc])
+
     if seidel:
         s = -2*(1.0)*u_k_prime(n_lens, R1, R2, z_object, h)
-        return np.array([s*tsc,s*cc,s*tac,s*tpc,s*dc])
+        return np.array([s*tsc, s*cc, s*tac, s*tpc, s*dc])
     return aber
 
 
@@ -690,7 +688,8 @@ def aberrations_with_stop(n_lens, R1, R2, z_object, h, H, z_stop, seidel=False):
     returns
         stop-shifted Seidel aberration                   [m]
     """
-    S1, S2, S3, S4, S5 = aberrations(n_lens, R1, R2, z_object, h, H, seidel=seidel)
+    S1, S2, S3, S4, S5 = aberrations(
+        n_lens, R1, R2, z_object, h, H, seidel=seidel)
 
     f = EFL(n_lens, R1, R2)
     z_image = image_distance(f, z_object)
@@ -702,9 +701,9 @@ def aberrations_with_stop(n_lens, R1, R2, z_object, h, H, z_stop, seidel=False):
         S1_star = S1
         S4_star = S4
     else:
-        S1_star = np.full_like(Q,S1)
-        S4_star = np.full_like(Q,S4)
-        
+        S1_star = np.full_like(Q, S1)
+        S4_star = np.full_like(Q, S4)
+
     S2_star = S2 + Q * S1
     S3_star = S3 + 2 * Q * S2 + Q**2 * S1
     S5_star = S5 + Q*S4 + 3*Q*S3 + 3*Q**2*S2 + Q**3*S1
