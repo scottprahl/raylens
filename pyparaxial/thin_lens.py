@@ -219,6 +219,24 @@ def shape_factor(R1, R2):
     return (1/R2+1/R1)/(1/R1-1/R2)
 
 
+def u_k_prime(n_lens,R1,R2,z_object,h):
+    """
+    Calculate the final slope of the axial ray
+    args:
+        n_lens   - index of refraction of lens
+        R1       - radius of curvature of first surface  [m]
+        R2       - radius of curvature of second surface [m]
+        z_object - location of object                    [m]
+        h        - height of ray at lens                 [m]
+    returns
+        Transverse Spherical Aberration                  [m]
+    """
+    f = EFL(n_lens, R1, R2)
+    z_image = image_distance(f, z_object)
+    u_k_prime = -h/z_image
+    return u_k_prime
+    
+
 def radii_from_shape(n_lens, f, shape):
     """
     Find the front & back curvature for a shape and focal length
@@ -289,7 +307,7 @@ def TSC(n_lens, R1, R2, z_object, h):
         Transverse Spherical Aberration                  [m]
     """
     phi = power(n_lens, R1, R2)
-    z_paraxial = 1/(1/z_object+phi)
+    z_image = 1/(1/z_object+phi)
     c1 = 1/R1
     v = 1/z_object
     c = 1/R1-1/R2
@@ -301,7 +319,7 @@ def TSC(n_lens, R1, R2, z_object, h):
     G6 = (3*n_lens+2)*(n_lens-1)/2/n_lens
     s1 = G1*c*c*c - G2*c*c*c1 + G3*c*c*v
     s1 += G4*c*c1*c1 - G5*c*c1*v + G6*c*v*v
-    return -h**3 * z_paraxial * s1
+    return -h**3 * z_image * s1
 
 
 def CC(n_lens, R1, R2, z_object, h, H):
@@ -343,9 +361,8 @@ def TAC(n_lens, R1, R2, z_object, h, H):
         Astigmatism                                      [m]
     """
     phi = power(n_lens, R1, R2)
-    z_image = 1/(1/z_object+phi)
-    u_k = h/z_image
-    return -phi * H**2 * u_k/2
+    tac = phi * H**2 * u_k_prime(n_lens, R1, R2, z_object, h) / 2
+    return tac
 
 
 def TPC(n_lens, R1, R2, z_object, h, H):
@@ -392,10 +409,9 @@ def SC(n_lens, R1, R2, z_object, h):
     returns
         Longitudinal Spherical Aberration                [m]
     """
-    phi = power(n_lens, R1, R2)
-    z_paraxial = 1/(1/z_object+phi)
     tsc = TSC(n_lens, R1, R2, z_object, h)
-    return tsc*z_paraxial/(h-tsc)
+    sc = tsc/(-u_k_prime(n_lens, R1, R2, z_object, h))
+    return sc
 
 
 def CC3(n_lens, R1, R2, z_object, h, H):
@@ -429,10 +445,9 @@ def AC(n_lens, R1, R2, z_object, h, H):
     returns
         tangential coma                                  [m]
     """
-    f = EFL(n_lens, R1, R2)
-    z_image = image_distance(f, z_object)
-    u_k_prime = h/z_image
-    return TAC(n_lens, R1, R2, z_object, h, H)/(-u_k_prime)
+    tac = TAC(n_lens, R1, R2, z_object, h, H)
+    tc = tac/(-u_k_prime(n_lens, R1, R2, z_object, h))
+    return tc
 
 
 def PC(n_lens, R1, R2, z_object, h, H):
@@ -448,10 +463,9 @@ def PC(n_lens, R1, R2, z_object, h, H):
     returns
         tangential coma                                  [m]
     """
-    f = EFL(n_lens, R1, R2)
-    z_image = image_distance(f, z_object)
-    u_k_prime = h/z_image
-    return TPC(n_lens, R1, R2, z_object, h, H)/(-u_k_prime)
+    tpc = TPC(n_lens, R1, R2, z_object, h, H)
+    tc = tpc/(-u_k_prime(n_lens, R1, R2, z_object, h))
+    return tc
 
 
 def tangential_curvature(n_lens, R1, R2, z_object, h, H):
@@ -467,15 +481,12 @@ def tangential_curvature(n_lens, R1, R2, z_object, h, H):
     returns
         Tangential Curvature                             [m]
     """
-    f = EFL(n_lens, R1, R2)
-    z_image = image_distance(f, z_object)
-    u_k_prime = h/z_image
-
     ac = AC(n_lens, R1, R2, z_object, h, H)
     pc = PC(n_lens, R1, R2, z_object, h, H)
     z_t = pc + 3 * ac
     return z_t
-    
+
+
 def natural_stop(n_lens, R1, R2, z_object):
     """
     Natural stop position to eliminate coma in a thin lens
@@ -507,88 +518,6 @@ def natural_stop(n_lens, R1, R2, z_object):
             if s > 0:
                 ss[i] = 1/(1/s + phi[i])
     return ss
-
-
-def _coddington_Ls(n_lens, p, q):
-    """
-    Coddington's spherical aberration coefficient (third-order)
-    args:
-        n_lens - index of refraction of lens [-]
-        p - position factor                  [-]
-        q - shape factor                     [-]
-    returns
-        dimensionless shift in position      [-]
-    """
-    total = (n_lens+2)/(n_lens-1) * q**2 + 4 * (n_lens+1) * p * q
-    total += (3*n_lens+2)*(n_lens-1)*p**2 + n_lens**3/(n_lens-1)
-    Ls = total / 8 / n_lens / (n_lens-1)
-    return Ls
-
-
-def _jenkins_TSC(n_lens, R1, R2, z_object, h):
-    """
-    Transverse Spherical Aberration for a thin lens as given in
-    Jenkins & White's _Fundamentals of Optics_
-    args:
-        n_lens   - index of refraction of lens
-        R1       - radius of curvature of first surface  [m]
-        R2       - radius of curvature of second surface [m]
-        z_object - location of object                    [m]
-        h        - height of ray at lens                 [m]
-    returns
-        Transverse Spherical Aberration                  [m]
-    """
-    f = EFL(n_lens, R1, R2)
-    z_paraxial = 1/(1/z_object+1/f)
-    p = position_factor(z_object, z_paraxial)
-    q = shape_factor(R1, R2)
-    Ls = h**2 / f**3 * _coddington_Ls(n_lens, p, q)
-    return -z_paraxial * h * Ls
-
-
-def _jenkins_SC(n_lens, R1, R2, z_object, h):
-    """
-    Longitudinal Spherical Aberration for a thin lens as given in
-    Jenkins & White's _Fundamentals of Optics_
-    args:
-        n_lens   - index of refraction of lens
-        R1       - radius of curvature of first surface  [m]
-        R2       - radius of curvature of second surface [m]
-        z_object - location of object                    [m]
-        h        - height of ray at lens                 [m]
-    returns
-        Longitudinal Spherical Aberration                [m]
-    """
-    phi = power(n_lens, R1, R2)
-    z_paraxial = 1/(1/z_object+phi)
-    p = position_factor(z_object, z_paraxial)
-    q = shape_factor(R1, R2)
-    Ls = h**2 * phi**3 * _coddington_Ls(n_lens, p, q)
-    z_h = z_paraxial/(1+z_paraxial*Ls)
-    return -z_paraxial * z_h * Ls
-
-
-def _jenkins_CMA3(n_lens, R1, R2, z_object, h, H):
-    """
-    Sagittal coma for a thin lens from Fundamentals of Optics)
-    (eqn 9m is multiplied by -f/3 times so it matches OSLO)
-    args:
-        n_lens   - index of refraction of lens
-        R1       - radius of curvature of first surface  [m]
-        R2       - radius of curvature of second surface [m]
-        z_object - location of object                    [m]
-        h        - height of ray at lens                 [m]
-        H        - height of ray in image plane          [m]
-    returns
-        Sagittal coma                                    [m]
-    """
-    phi = power(n_lens, R1, R2)
-    z_paraxial = 1/(1/z_object+phi)
-    p = position_factor(z_object, z_paraxial)
-    q = shape_factor(R1, R2)
-    G = (2*n_lens+1)/(4*n_lens)
-    W = (n_lens+1)/(4*n_lens*(n_lens-1))
-    return -H*h**2*phi**2 * (G*p+W*q)
 
 
 def min_spherical_blur(n_lens, R1, R2, z_object, h):
@@ -688,9 +617,9 @@ def min_total_blur(n_lens, R1, R2, abbe, z_object, h, H):
     return total, dz
 
 
-def Seidel(n_lens, R1, R2, z_object, h, H):
+def aberrations(n_lens, R1, R2, z_object, h, H, seidel=False):
     """
-    Return the Seidel aberrations S1..S5
+    Return the third-order aberrations for a thin lens in air
     args:
         n_lens   - index of refraction of lens           [-]
         R1       - radius of curvature of first surface  [m]
@@ -698,20 +627,22 @@ def Seidel(n_lens, R1, R2, z_object, h, H):
         z_object - location of object                    [m]
         h        - height of ray at lens                 [m]
         H        - height of ray in image plane          [m]
+        seidel   - set to True to get Seidel coefficients
     returns
-        Seidel Aberration coefficients                   [m]
+        [TSC,CC,TAC,TPC,DC]                              [m]
     """
-    n_prime = 1
-    f = EFL(n_lens, R1, R2)
-    z_image = image_distance(f, z_object)
-    u_k_prime = h/z_image
-    s_factor = -2*n_prime*u_k_prime
-    S1 = s_factor * TSC(n_lens, R1, R2, z_object, h)
-    S2 = s_factor * CC(n_lens, R1, R2, z_object, h, H)
-    S3 = s_factor * TAC(n_lens, R1, R2, z_object, h, H)
-    S4 = s_factor * TPC(n_lens, R1, R2, z_object, h, H)
-    S5 = s_factor * DC(n_lens, R1, R2, z_object, h, H)
-    return np.array([S1, S2, S3, S4, S5])
+    tsc = TSC(n_lens, R1, R2, z_object, h)
+    cc = CC(n_lens, R1, R2, z_object, h, H)
+    tac = TAC(n_lens, R1, R2, z_object, h, H)
+    tpc = TPC(n_lens, R1, R2, z_object, h, H)
+    dc = DC(n_lens, R1, R2, z_object, h, H)
+    aber = np.array([tsc,cc,tac,tpc,dc])
+    
+    if seidel:
+        s = -2*(1.0)*u_k_prime(n_lens, R1, R2, z_object, h)
+        return np.array([s*tsc,s*cc,s*tac,s*tpc,s*dc])
+    return aber
+
 
 def _calculate_h_bar(z_stop, z_image, H):
     """
@@ -734,14 +665,18 @@ def _calculate_h_bar(z_stop, z_image, H):
     else:
         h_bar = np.empty_like(z_stop)
         for i, z in enumerate(z_stop):
-            if z > 0:
-                h_bar[i] = -z/(z_image-z)*H
+            if np.isscalar(z_image):
+                zi = z_image
             else:
-                h_bar[i] = -z/z_image*H
+                zi = z_image[i]
+            if z > 0:
+                h_bar[i] = -z/(zi-z)*H
+            else:
+                h_bar[i] = -z/zi*H
     return h_bar
 
 
-def Seidel_with_stop(n_lens, R1, R2, z_object, h, H, z_stop):
+def aberrations_with_stop(n_lens, R1, R2, z_object, h, H, z_stop, seidel=False):
     """
     Return the Seidel aberrations S1..S5 accounting for a stop
     args:
@@ -755,74 +690,7 @@ def Seidel_with_stop(n_lens, R1, R2, z_object, h, H, z_stop):
     returns
         stop-shifted Seidel aberration                   [m]
     """
-    S1, S2, S3, S4, S5 = Seidel(n_lens, R1, R2, z_object, h, H)
-
-    f = EFL(n_lens, R1, R2)
-    z_image = image_distance(f, z_object)
-    mag = z_image/z_object
-
-    h_bar = _calculate_h_bar(z_stop, z_image, H)
-    Q = h_bar/h
-
-    if np.isscalar(Q):
-        S1_star = S1
-        S4_star = S4
-    else:
-        S1_star = np.full_like(Q,S1)
-        S4_star = np.full_like(Q,S4)
-        
-    S2_star = S2 + Q * S1
-    S3_star = S3 + 2 * Q * S2 + Q**2 * S1
-    S5_star = S5 + Q*S4 + 3*Q*S3 + 3*Q**2*S2 + Q**3*S1
-
-    return np.array([S1_star, S2_star, S3_star, S4_star, S5_star])
-    
-
-def aberrations(n_lens, R1, R2, z_object, h, H, kind='Seidel'):
-    """
-    Return the Seidel aberrations S1..S5 for a thin lens in air
-    args:
-        n_lens   - index of refraction of lens           [-]
-        R1       - radius of curvature of first surface  [m]
-        R2       - radius of curvature of second surface [m]
-        z_object - location of object                    [m]
-        h        - height of ray at lens                 [m]
-        H        - height of ray in image plane          [m]
-    returns
-        Seidel Aberration coefficients                   [m]
-    """
-    tsc = TSC(n_lens, R1, R2, z_object, h)
-    cc = CC(n_lens, R1, R2, z_object, h, H)
-    tac = TAC(n_lens, R1, R2, z_object, h, H)
-    tpc = TPC(n_lens, R1, R2, z_object, h, H)
-    dc = DC(n_lens, R1, R2, z_object, h, H)
-    aber = np.array([tsc,cc,tac,tpc,dc])
-    
-    if kind=='Seidel':
-        n_prime = 1
-        f = EFL(n_lens, R1, R2)
-        z_image = image_distance(f, z_object)
-        u_k_prime = h/z_image
-        seidel_factor = -2*n_prime*u_k_prime
-        return seidel_factor * aber
-    return aber
-
-
-def aberrations_with_stop(n_lens, R1, R2, z_object, h, H, z_stop, kind='Seidel'):
-    """
-    Return the Seidel aberrations S1..S5 accounting for a stop
-    args:
-        n_lens   - index of refraction of lens           [-]
-        R1       - radius of curvature of first surface  [m]
-        R2       - radius of curvature of second surface [m]
-        z_object - location of object                    [m]
-        h        - height of ray at lens                 [m]
-        H        - height of ray in image plane          [m]
-        z_stop   - location of stop (relative to lens)   [m]
-    returns
-        stop-shifted Seidel aberration                   [m]
-    """
-    S1, S2, S3, S4, S5 = aberrations(n_lens, R1, R2, z_object, h, H, kind=kind)
+    S1, S2, S3, S4, S5 = aberrations(n_lens, R1, R2, z_object, h, H, seidel=seidel)
 
     f = EFL(n_lens, R1, R2)
     z_image = image_distance(f, z_object)
