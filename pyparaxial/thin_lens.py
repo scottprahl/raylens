@@ -3,6 +3,7 @@
 # pylint: disable=too-many-locals
 # pylint: disable=too-many-arguments
 # pylint: disable=unused-argument
+# pylint: disable=blacklisted-name
 
 """
 Useful routines for a single thin lens
@@ -63,6 +64,8 @@ __all__ = [
     'min_comatic_blur',
     'min_astigmatic_blur',
     'min_total_blur',
+    'min_spherical_blur_location',
+    'min_astigmatic_blur_location',
     'natural_stop',
     'aberrations',
     'aberrations_with_stop',
@@ -519,6 +522,47 @@ def natural_stop(n_lens, R1, R2, z_object):
     return ss
 
 
+def min_spherical_blur_location(n_lens, R1, R2, z_object, h):
+    """
+    Return the location for minimum spherical blur
+    args:
+        n_lens   - index of refraction of lens
+        R1       - radius of curvature of first surface  [m]
+        R2       - radius of curvature of second surface [m]
+        z_object - location of object                    [m]
+        h        - height of ray at lens                 [m]
+    returns
+        location of minimum spherical blur               [m]
+    """
+    efl = EFL(n_lens, R1, R2)
+    D = 2 * h
+    f_number = efl/D
+    tsc = TSC(n_lens, R1, R2, z_object, h)
+    defocus = 1.5 * tsc * f_number
+    return defocus + efl
+
+
+def min_astigmatic_blur_location(n_lens, R1, R2, z_object, h, H):
+    """
+    Return the location for minimum astigmatic blur
+    (halfway between the sagittal focus and the tangential focus)
+    args:
+        n_lens   - index of refraction of lens           [-]
+        R1       - radius of curvature of first surface  [m]
+        R2       - radius of curvature of second surface [m]
+        z_object - location of object                    [m]
+        h        - height of ray at lens                 [m]
+        H        - height of ray in image plane          [m]
+    returns
+        location of minimum astigmatic blur              [m]
+    """
+    efl = EFL(n_lens, R1, R2)
+    tac = TAC(n_lens, R1, R2, z_object, h, H)
+    ac = AC(n_lens, R1, R2, z_object, h, H)
+    defocus = 0.5 * (tac+ac)
+    return defocus + efl
+
+
 def min_spherical_blur(n_lens, R1, R2, z_object, h):
     """
     Return the minimum spherical blur diameter and its location relative to
@@ -530,15 +574,11 @@ def min_spherical_blur(n_lens, R1, R2, z_object, h):
         z_object - location of object                    [m]
         h        - height of ray at lens                 [m]
     returns
-        min_blur_diameter, defocus_for_min_blur          [m]
+        min_blur_diameter                                [m]
     """
-    efl = EFL(n_lens, R1, R2)
-    D = 2 * h
-    f_number = efl/D
     tsc = TSC(n_lens, R1, R2, z_object, h)
     blur = abs(tsc/2)
-    defocus = 1.5 * tsc * f_number
-    return blur, defocus
+    return blur
 
 
 def min_chromatic_blur(n_lens, R1, R2, abbe, h):
@@ -608,12 +648,12 @@ def min_total_blur(n_lens, R1, R2, abbe, z_object, h, H):
     returns
         min_comatic_blur_diameter                        [m]
     """
-    sph_blur, dz = min_spherical_blur(n_lens, R1, R2, z_object, h)
+    sph_blur = min_spherical_blur(n_lens, R1, R2, z_object, h)
     chr_blur = min_chromatic_blur(n_lens, R1, R2, abbe, h)
     com_blur = min_comatic_blur(n_lens, R1, R2, z_object, h, H)
     ast_blur = min_astigmatic_blur(n_lens, R1, R2, z_object, h, H)
     total = sph_blur + chr_blur + com_blur + ast_blur
-    return total, dz
+    return total
 
 
 def aberrations(n_lens, R1, R2, z_object, h, H, seidel=False):
@@ -712,7 +752,7 @@ def aberrations_with_stop(n_lens, R1, R2, z_object, h, H, z_stop, seidel=False):
     return np.array([S1_star, S2_star, S3_star, S4_star, S5_star])
 
 
-def draw_aperture(z, d, text=''):
+def draw_stop(z, d, text=''):
     """
     Draw an aperture
     args:
@@ -762,7 +802,7 @@ def draw_lens(f, z, D, text='', arrow_size=0.05):
         nothing
     """
     r = abs(D/2)
-    dh = arrow_size*r
+    dh = arrow_size*r * np.sign(f)
 
     plt.plot([z-dh, z, z+dh], [r-dh, r, r-dh], color='black')
     plt.plot([z-dh, z, z+dh], [-r+dh, -r, -r+dh], color='black')
@@ -772,18 +812,30 @@ def draw_lens(f, z, D, text='', arrow_size=0.05):
         plt.text(z, -r, text, ha='center', va='top')
 
 
-def draw_axial_ray(f, z_object, h_lens, virtual=True):
+def draw_axial_ray(f, z_object, h_lens, z_stop=None, D_stop=None, virtual=True):
     """
     Draw an axial ray from base of object through lens (at z=0)
+    when a stop is present, it will be a marginal ray set by the stop
+    * not really tested for objects on the right side of the lens
     args:
         f          - focal length of lens
         z_object   - position of lens
         h_lens     - diameter of lens
+        z_stop     - location of aperture stop
+        D_stop     - diameter of aperture stop
         virtual    - include lines to virtual image
     returns
         nothing
     """
     z_image = image_distance(f, z_object)
+
+    if z_stop:
+        # only bother with the stop if it is involved
+        if z_object < z_stop < 0:
+            h_lens = D_stop/2 * z_object/(z_object-z_stop)
+        if 0 < z_stop < z_image:
+            h_lens = D_stop/2 * z_image/(z_image-z_stop)
+
     if z_image > 0:
         plt.plot([z_object, 0, z_image], [0, h_lens, 0], 'b')
     else:
@@ -792,13 +844,15 @@ def draw_axial_ray(f, z_object, h_lens, virtual=True):
             plt.plot([0, z_image], [h_lens, 0], ':b')
 
 
-def draw_principal_ray(f, z_object, h_object, virtual=True):
+def draw_principal_ray(f, z_object, h_object, z_stop=None, D_stop=None, virtual=True):
     """
     Draw an principal ray from top of object through lens (at z=0)
     args:
         f          - focal length of lens
         z_object   - position of lens
         h_lens     - diameter of lens
+        z_stop     - location of aperture stop
+        D_stop     - diameter of aperture stop
         virtual    - include lines to virtual image
     returns
         nothing
@@ -806,10 +860,21 @@ def draw_principal_ray(f, z_object, h_object, virtual=True):
     z_image = image_distance(f, z_object)
     mag = z_image/z_object
     hp = h_object * mag
+    h_lens = 0
+    if z_stop:
+        # only bother with the stop if it is involved
+        if z_object < z_stop < 0:
+            h_lens = -h_object * z_stop/(z_object-z_stop)
+        if 0 < z_stop < z_image:
+            h_lens = -hp * z_stop/(z_image-z_stop)
+
     if z_image > 0:
-        plt.plot([z_object, 0, z_image], [h_object, 0, hp], 'r')
+        plt.plot([z_object, 0, z_image], [h_object, h_lens, hp], 'r')
     else:
-        plt.plot([z_object, 0, -z_image], [h_object, 0, -hp], 'r')
+        plt.plot([z_object, 0, -z_image],
+                 [h_object, h_lens, -hp+2*h_lens], 'r')
+        if virtual:
+            plt.plot([0, z_image], [h_lens, hp], ':r')
 
 
 def draw_object_ray(f, z_object, h_object, virtual=True):
@@ -830,14 +895,14 @@ def draw_object_ray(f, z_object, h_object, virtual=True):
         plt.plot([z_object, 0, z_image], [h_object, h_object, hp], 'g')
     else:
         plt.plot([z_object, 0, -z_image],
-                 [h_object, h_object, 2*h_object-hp], 'r')
+                 [h_object, h_object, 2*h_object-hp], 'g')
         if virtual:
-            plt.plot([0, z_image], [h_object, hp], ':r')
+            plt.plot([0, z_image], [h_object, hp], ':g')
 
 
-def draw_system(f, D, z_object, h_object, virtual=True, rays=True):
+def draw_system(f, D, z_object, h_object, z_stop=None, D_stop=None, virtual=True, rays=True):
     """
-    Draw a ray trace for a lens with diam
+    Draw a ray trace for a lens with diameter D located at z=0
     args:
         f          - focal length of lens
         D          - diameter of lens
@@ -852,10 +917,15 @@ def draw_system(f, D, z_object, h_object, virtual=True, rays=True):
     mag = z_image/z_object
     hp = h_object * mag
     draw_lens(f, 0, D)
-    if rays:
-        draw_axial_ray(f, z_object, D/2, virtual=virtual)
-        draw_object_ray(f, z_object, h_object, virtual=virtual)
-        draw_principal_ray(f, z_object, h_object, virtual=virtual)
     draw_arrow(z_object, h_object)
-    draw_arrow(z_image, hp)
-    plt.axhline(0,color='black',linestyle='-.')
+    if z_stop:
+        draw_stop(z_stop, D_stop)
+    if rays:
+        draw_axial_ray(f, z_object, D/2, z_stop=z_stop,
+                       D_stop=D_stop, virtual=virtual)
+        draw_object_ray(f, z_object, h_object, virtual=virtual)
+        draw_principal_ray(f, z_object, h_object, z_stop=z_stop,
+                           D_stop=D_stop, virtual=virtual)
+        draw_arrow(z_image, hp)
+    plt.plot([-f, f], [0, 0], 'o', color='black', markersize=6)
+    plt.axhline(0, color='black', linestyle='-.')
