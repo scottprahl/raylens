@@ -1,0 +1,21 @@
+possible document files
+
+thin_lens
+    basic utility
+    thin+stop : principal & marginal rays, entrance, exit pupils
+    thin_vignetting : 0 & 100% vignetting, object field, image field
+    thin_aberrations: lens bending, various standard plots, blur
+    thin+stop_aberrations: natural stop, stop shifting effect on aberrations
+
+thick_lens  --- probably not all needed
+    basic utility
+    thick_aberrations: lens bending, various standard plots
+    thick_correction for chromatic
+    
+two thin lens
+    microscope
+    telescope
+    eyepiece
+    achromat
+    
+    
