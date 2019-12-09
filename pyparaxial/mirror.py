@@ -156,3 +156,64 @@ def axial_magnification(R, z_object, n_env=1):
         axial magnification by mirror                  [m]
     """
     return transverse_magnification(R, z_object, n_env)**2
+    
+    
+def TSC(R, z_object, h, n_env=1):
+    """
+    Transverse spherical aberration (
+    args:
+        R        - radius of curvature of mirror       [m]
+        n_env    - refractive index in front of mirror [-]
+        z_object - distance from mirror to object      [m]
+     returns
+        axial magnification by mirror                  [m]
+    """
+
+    a_s = 1/(4*R) * (1/R + 1/z_object)**2
+    
+#    tsc = -y**3/8/f**2 = -h**3 / 8 /(R**2/4) = -h**3 /2 /R**2
+    
+#    As = h**4/4/R**3
+    
+#    S1 = -2 * A**2 * h**2 * c / n_env
+#    A = n(hc+u) = hn(1/R + 1/z_object)
+#    A**2 = h**2n**2(1/R + 1/z_object)**2
+#    S1 = -2 * n * h**4 /R (1/R + 1/z_object)**2
+#
+
+    tsc = -As * 2 * R / h = -As * 2 * R / h = (-2nu')As
+
+    return a_s * h**4
+
+
+def CC(R, z_object, h, n_env=1):
+    """
+    Sagittal coma
+    Mahajan Aberration Theory Made Simple 4-4b
+    args:
+        R        - radius of curvature of mirror       [m]
+        n_env    - refractive index in front of mirror [-]
+        z_object - distance from mirror to object      [m]
+     returns
+        axial magnification by mirror                  [m]
+    """
+    a_s = 1/(4*R) * (1/R + 1/z_object)**2
+    h**4/R**3/4 (R/h)
+    return a_s * h**4
+
+
+def TSC(R, z_object, n_env=1):
+    """
+    Transverse spherical aberration
+    Mahajan Aberration Theory Made Simple 4-4b
+    args:
+        R        - radius of curvature of mirror       [m]
+        n_env    - refractive index in front of mirror [-]
+        z_object - distance from mirror to object      [m]
+     returns
+        axial magnification by mirror                  [m]
+    """
+    a_s = 1/(4*R) * (1/R + 1/z_object)**2
+    
+    return a_s
+
