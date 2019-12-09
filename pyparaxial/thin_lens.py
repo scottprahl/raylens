@@ -14,11 +14,11 @@ Useful routines for a single thin lens
 Relations between the third-order aberration names:
 
 Seidel   Smith    OSLO
-   S_1     TSC     SA3   transverse spherical contribution
-   S_2      CC    CMA3   sagittal coma contribution
-   S_3     TAC    AST3   transverse astigmatism contribution
-   S_4     TPC    PTZ3   transverse Petzval contribution
-   S_5      DC    DIS3   distortion contribution
+   S_1     TSC     SA3   W040   transverse spherical contribution
+   S_2      CC    CMA3   W131   sagittal coma contribution
+   S_3     TAC    AST3   W222   transverse astigmatism contribution
+   S_4     TPC    PTZ3   W220?  transverse Petzval contribution
+   S_5      DC    DIS3   W311   distortion contribution
 
             SC           longitudinal spherical contribution
            3CC           tangential coma contribution
@@ -294,7 +294,7 @@ def TSC_min_shape(n_lens, f, z_object):
     return shape
 
 
-def TSC(n_lens, R1, R2, z_object, h):
+def TSC(n_lens, R1, R2, z_object, h, seidel=False):
     """
     Transverse Spherical Aberration for a thin lens from
     Applied Optics and Optical Design by Conrady
@@ -321,10 +321,15 @@ def TSC(n_lens, R1, R2, z_object, h):
     G6 = (3*n_lens+2)*(n_lens-1)/2/n_lens
     s1 = G1*c*c*c - G2*c*c*c1 + G3*c*c*v
     s1 += G4*c*c1*c1 - G5*c*c1*v + G6*c*v*v
-    return -h**3 * z_image * s1
+    tsc = -h**3 * z_image * s1
+    if seidel:
+        s = -2*(1.0)*u_k_prime(n_lens, R1, R2, z_object, h)
+        return s*tsc
+
+    return tsc
 
 
-def CC(n_lens, R1, R2, z_object, h, H):
+def CC(n_lens, R1, R2, z_object, h, H, seidel=False):
     """
     Sagittal Coma for a thin lens
     Applied Optics and Optical Design by Conrady
@@ -346,10 +351,14 @@ def CC(n_lens, R1, R2, z_object, h, H):
     G7 = (2*n_lens+1)*(n_lens-1)/(2*n_lens)
     G8 = n_lens*(n_lens-1)/2
     total = G5 * c * c1 - G7 * c * v - G8 * c * c
-    return -H * h**2 * total
+    cc = -H * h**2 * total
+    if seidel:
+        s = -2*(1.0)*u_k_prime(n_lens, R1, R2, z_object, h)
+        return s*cc
+    return cc
 
 
-def TAC(n_lens, R1, R2, z_object, h, H):
+def TAC(n_lens, R1, R2, z_object, h, H, seidel=False):
     """
     Transverse Astigmatism for a thin lens (untested)
     args:
@@ -364,10 +373,13 @@ def TAC(n_lens, R1, R2, z_object, h, H):
     """
     phi = power(n_lens, R1, R2)
     tac = phi * H**2 * u_k_prime(n_lens, R1, R2, z_object, h) / 2
+    if seidel:
+        s = -2*(1.0)*u_k_prime(n_lens, R1, R2, z_object, h)
+        return s*tac
     return tac
 
 
-def TPC(n_lens, R1, R2, z_object, h, H):
+def TPC(n_lens, R1, R2, z_object, h, H, seidel=False):
     """
     Petzval curvature for a thin lens
     args:
@@ -380,10 +392,14 @@ def TPC(n_lens, R1, R2, z_object, h, H):
     returns
         Petzval curvature                                [m]
     """
-    return TAC(n_lens, R1, R2, z_object, h, H)/n_lens
+    tpc = TAC(n_lens, R1, R2, z_object, h, H)/n_lens
+    if seidel:
+        s = -2*(1.0)*u_k_prime(n_lens, R1, R2, z_object, h)
+        return s*tpc
+    return tpc
 
 
-def DC(n_lens, R1, R2, z_object, h, H):
+def DC(n_lens, R1, R2, z_object, h, H, seidel=False):
     """
     Distortion for a thin lens
     args:
@@ -535,11 +551,12 @@ def min_spherical_blur_location(n_lens, R1, R2, z_object, h):
         location of minimum spherical blur               [m]
     """
     efl = EFL(n_lens, R1, R2)
+    z_image = image_distance(efl,z_object)
     D = 2 * h
     f_number = efl/D
     tsc = TSC(n_lens, R1, R2, z_object, h)
     defocus = 1.5 * tsc * f_number
-    return defocus + efl
+    return defocus + z_image
 
 
 def min_astigmatic_blur_location(n_lens, R1, R2, z_object, h, H):
@@ -556,11 +573,12 @@ def min_astigmatic_blur_location(n_lens, R1, R2, z_object, h, H):
     returns
         location of minimum astigmatic blur              [m]
     """
+    z_image = image_distance(efl,z_object)
     efl = EFL(n_lens, R1, R2)
     tac = TAC(n_lens, R1, R2, z_object, h, H)
     ac = AC(n_lens, R1, R2, z_object, h, H)
     defocus = 0.5 * (tac+ac)
-    return defocus + efl
+    return defocus + z_image
 
 
 def min_spherical_blur(n_lens, R1, R2, z_object, h):
@@ -670,16 +688,11 @@ def aberrations(n_lens, R1, R2, z_object, h, H, seidel=False):
     returns
         [TSC,CC,TAC,TPC,DC]                              [m]
     """
-    tsc = TSC(n_lens, R1, R2, z_object, h)
-    cc = CC(n_lens, R1, R2, z_object, h, H)
-    tac = TAC(n_lens, R1, R2, z_object, h, H)
-    tpc = TPC(n_lens, R1, R2, z_object, h, H)
-    dc = DC(n_lens, R1, R2, z_object, h, H)
-
-    if seidel:
-        s = -2*(1.0)*u_k_prime(n_lens, R1, R2, z_object, h)
-        return np.array([s*tsc, s*cc, s*tac, s*tpc, s*dc])
-
+    tsc = TSC(n_lens, R1, R2, z_object, h, seidel=seidel)
+    cc = CC(n_lens, R1, R2, z_object, h, H, seidel=seidel)
+    tac = TAC(n_lens, R1, R2, z_object, h, H, seidel=seidel)
+    tpc = TPC(n_lens, R1, R2, z_object, h, H, seidel=seidel)
+    dc = DC(n_lens, R1, R2, z_object, h, H, seidel=seidel)
     return np.array([tsc, cc, tac, tpc, dc])
 
 
