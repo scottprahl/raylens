@@ -27,6 +27,40 @@ import numpy as np
 import pyparaxial.thin_lens as thin
 
 
+
+def raytrace(n, R, d, y_object, u_object):
+    """
+    Paraxial angle of ray exiting  of the image by an object created by spherical surface
+    args:
+        n        - refractive index of transmitted medium
+        R        - radius of curvature of surface          [m]
+        y_axial  - axial ray height at surface             [m]
+        u_axial  - axial ray angle at surface              [radians]
+        y_chief  - chief ray height at surface             [m]
+        u_chief  - chief ray angle at surface              [radians]
+    returns
+        Smith aberrations [tsc,cc,tac,tpc,dc]              [m]
+    """
+
+    u = np.zeros_like(R)
+    y = np.zeros_like(R)
+    
+    # set up the object point
+    u[0] = u_object
+    y[0] = y_object
+
+    # just move to the first surface from the object surface
+    y[1] = y[0] + u[0] * d[0]
+    u[1] = u[0]
+    
+    last_surface = len(R)-1
+    first_surface = 1
+    for i in range(1, len(R)-1): 
+        y[i+1],u[i+1] = thin.refract_and_move(n[i-1],n[i],R[i],y[i],u[i],d[i])
+
+    return y,u
+    
+    
 def aberrations(n, R, y_axial, u_axial, y_chief, u_chief, seidel=False):
     """
     Paraxial angle of ray exiting  of the image by an object created by spherical surface
@@ -70,36 +104,3 @@ def aberrations(n, R, y_axial, u_axial, y_chief, u_chief, seidel=False):
     if seidel:
         return -2*n[-1]*u_axial[-1]*a
     return a
-
-
-def raytrace(n, R, d, y_object, u_object):
-    """
-    Paraxial angle of ray exiting  of the image by an object created by spherical surface
-    args:
-        n        - refractive index of transmitted medium
-        R        - radius of curvature of surface          [m]
-        y_axial  - axial ray height at surface             [m]
-        u_axial  - axial ray angle at surface              [radians]
-        y_chief  - chief ray height at surface             [m]
-        u_chief  - chief ray angle at surface              [radians]
-    returns
-        Smith aberrations [tsc,cc,tac,tpc,dc]              [m]
-    """
-
-    u = np.zeros_like(R)
-    y = np.zeros_like(R)
-    
-    # set up the object point
-    u[0] = u_object
-    y[0] = y_object
-
-    # just move to the first surface from the object surface
-    y[1] = y[0] + u[0] * d[0]
-    u[1] = u[0]
-    
-    last_surface = len(R)-1
-    first_surface = 1
-    for i in range(1, len(R)-1): 
-        y[i+1],u[i+1] = thin.refract_and_move(n[i-1],n[i],R[i],y[i],u[i],d[i])
-
-    return y,u
