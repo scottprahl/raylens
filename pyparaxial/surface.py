@@ -282,28 +282,29 @@ class Stop:
         plt.text(self.z, -r, text, ha='right', va='top')
 
 class Object:
-    def __init__(self, z, h):
+    def __init__(self, vertex, height):
         """
         args:
-            z        - position of object
-            h        - height of object
+            vertex        - position of object
+            height        - height of object
         """
-        self.z = z
-        self.h = h
+        self.vertex = vertex
+        self.height = height
 
     def draw(self, text='', arrow_size=0.05):
         """
         Draw a vertical arrow with base on the optical axis
         args:
-            z          - position of arrow
-            h          - height of arrow
             text       - a label for the arrow
             arrow_size - relative size of arrow head
         returns
             nothing
         """
-        dh = arrow_size*self.h
-        plt.plot([self.z-dh, self.z, self.z+dh], [h-dh, h, h-dh], 'k')
-        plt.plot([self.z, self.z], [0, h], color='k')
+        z = self.vertex
+        h = self.height
+        dh = arrow_size*h
+
+        plt.plot([z-dh, z, z+dh], [h-dh, h, h-dh], 'k')
+        plt.plot([z, z], [0, h], color='k')
         if text != '':
-            plt.text(self.z, 0, text, ha='center', va='top')
+            plt.text(z, 0, text, ha='center', va='top')
