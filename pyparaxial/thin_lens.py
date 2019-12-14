@@ -542,7 +542,7 @@ class Lens:
 
         return np.array([S1_star, S2_star, S3_star, S4_star, S5_star])
 
-    def draw_axial_ray(self, z_object, h_object, aperture=None, virtual=True):
+    def draw_axial_ray(self, z_object, h_object, stop=None, virtual=True):
         """
         Draw an axial ray from base of object through lens (at z=0)
         when a stop is present, it will be a marginal ray set by the stop
@@ -561,9 +561,9 @@ class Lens:
 
         h_lens = self.D/2
 
-        if aperture:
-            h_stop = aperture.D/2
-            z_stop = aperture.vertex
+        if stop:
+            h_stop = stop.D/2
+            z_stop = stop.vertex
             if z_object < z_stop < self.vertex:
                 h_lens = h_stop * z_object/(z_object-z_stop)
             if self.vertex < z_stop < z_image:
@@ -576,7 +576,7 @@ class Lens:
             if virtual:
                 plt.plot([self.vertex, z_image], [h_lens, 0], ':b')
 
-    def draw_principal_ray(self, z_object, h_object, aperture=None, virtual=True):
+    def draw_principal_ray(self, z_object, h_object, stop=None, virtual=True):
         """
         Draw an principal ray from top of object through lens (at z=0)
         args:
@@ -594,8 +594,8 @@ class Lens:
 
         h_lens = 0
 
-        if aperture:
-            z_stop = aperture.vertex
+        if stop:
+            z_stop = stop.vertex
             if z_object < z_stop < 0:
                 h_lens = -h_object * z_stop/(z_object-z_stop)
             if 0 < z_stop < z_image:
@@ -608,7 +608,7 @@ class Lens:
             if virtual:
                 plt.plot([0, z_image], [h_lens, h_image], ':r')
 
-    def draw_object_ray(self, z_object, h_object, aperture=None, virtual=True):
+    def draw_object_ray(self, z_object, h_object, stop=None, virtual=True):
         """
         Draw horizontal ray from top of object through lens (at z=0)
         args:
@@ -629,13 +629,13 @@ class Lens:
             if virtual:
                 plt.plot([0, z_image], [h_object, h_image], ':g')
 
-    def draw_system(self, z_object, h_object, aperture=None, virtual=True, rays=True):
+    def draw_system(self, z_object, h_object, stop=None, virtual=True, rays=True):
         """
         Draw a ray trace for a lens with diameter D located at z=0
         args:
             z_object   - position of object
             h_object   - height of object
-            aperture   - aperture object
+            stop   - aperture object
             virtual    - include lines to virtual image
             rays       - include rays in drawing
         returns
@@ -647,13 +647,13 @@ class Lens:
         obj = surface.Object(z_object, h_object)
         obj.draw()
 
-        if aperture:
-            aperture.draw()
+        if stop:
+            stop.draw()
 
         if rays:
-            self.draw_axial_ray(z_object, h_object, aperture, virtual=virtual)
-            self.draw_object_ray(z_object, h_object, aperture, virtual=virtual)
-            self.draw_principal_ray(z_object, h_object, aperture, virtual=virtual)
+            self.draw_axial_ray(z_object, h_object, stop, virtual=virtual)
+            self.draw_object_ray(z_object, h_object, stop, virtual=virtual)
+            self.draw_principal_ray(z_object, h_object, stop, virtual=virtual)
             z_image = self.image_distance(z_object)
             h_image = h_object * z_image/z_object
             img = surface.Object(z_image, h_image)
