@@ -257,14 +257,14 @@ class Spherical:
         return np.array([tsc, cc, tac, tpc, dc])
 
 class Stop:
-    def __init__(self, z, d):
+    def __init__(self, vertex, D):
         """
         args:
             z        - position of aperture
             d        - diameter of aperture
         """
-        self.z = z
-        self.d = d
+        self.vertex = vertex
+        self.D = D
 
     def draw(self, text=''):
         """
@@ -274,12 +274,13 @@ class Stop:
             nothing
         """
         bar = 2
-        r = abs(self.d/2)
-        plt.plot([self.z-bar, self.z+bar], [r, r], color='b')
-        plt.plot([self.z-bar, self.z+bar], [-r, -r], color='b')
-        plt.plot([self.z, self.z], [r, 5*r], color='b')
-        plt.plot([self.z, self.z], [-r, -5*r], color='b')
-        plt.text(self.z, -r, text, ha='right', va='top')
+        r = abs(self.D/2)
+        z = self.vertex
+        plt.plot([z-bar, z+bar], [r, r], color='b')
+        plt.plot([z-bar, z+bar], [-r, -r], color='b')
+        plt.plot([z, z], [r, 5*r], color='b')
+        plt.plot([z, z], [-r, -5*r], color='b')
+        plt.text(z, -r, text, ha='right', va='top')
 
 class Object:
     def __init__(self, vertex, height):
