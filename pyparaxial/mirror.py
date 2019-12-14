@@ -45,34 +45,3 @@ class Spherical(surface.Spherical):
 
     def __repr__(self):
         return "Spherical(%f,n_env=%f,vertex=%f)" % (self.R, self.n_i, self.vertex)
-
-
-def CC(R, z_object, h):
-    """
-    Sagittal coma
-    Mahajan Aberration Theory Made Simple 4-4b
-    args:
-        R        - radius of curvature of mirror       [m]
-        n_env    - refractive index in front of mirror [-]
-        z_object - distance from mirror to object      [m]
-     returns
-        axial magnification by mirror                  [m]
-    """
-    a_s = 1/(4*R) * (1/R + 1/z_object)**2
-    return a_s * h**4
-
-
-def TSC(R, z_object, h):
-    """
-    Transverse spherical aberration
-    Mahajan Aberration Theory Made Simple 4-4b
-    args:
-        R        - radius of curvature of mirror       [m]
-        n_env    - refractive index in front of mirror [-]
-        z_object - distance from mirror to object      [m]
-     returns
-        axial magnification by mirror                  [m]
-    """
-    a_s = 1/(4*R) * (1/R + 1/z_object)**2
-
-    return a_s * h**4
