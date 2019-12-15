@@ -18,4 +18,13 @@ two thin lens
     eyepiece
     achromat
     
-    
+The objects are a bit more confusing:
+
+thin.Lens
+
+surface.Spherical
+surface.Aperture
+
+mirror.Spherical(surface.Spherical)
+
+layout.Layout
