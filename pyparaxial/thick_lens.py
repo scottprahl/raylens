@@ -1,217 +1,346 @@
 # pylint: disable=invalid-name
-# pylint: disable=line-too-long
+# pylint: disable=too-many-locals
 # pylint: disable=too-many-arguments
+# pylint: disable=unused-argument
+# pylint: disable=no-self-use
+# pylint: disable=too-many-public-methods
+
 """
-Useful routines for thick lenses
+Useful routines for a single thin lens
 
     Use like this
-        import pyparaxial.thick_lens as thick
+        import pyparaxial.thiself.n_lens as thin
 
+Relations between the third-order aberration names:
+
+Seidel   Smith    OSLO
+   S_1     TSC     SA3   W040   transverse spherical contribution
+   S_2      CC    CMA3   W131   sagittal coma contribution
+   S_3     TAC    AST3   W222   transverse astigmatism contribution
+   S_4     TPC    PTZ3   W220?  transverse Petzval contribution
+   S_5      DC    DIS3   W311   distortion contribution
+
+            SC           longitudinal spherical contribution
+           3CC           tangential coma contribution
+            AC           longitudinal astigmatism contribution
+            PC           longitudinal Petzval contribution
+
+Relation
 Todo:
     lots of testing
     documentation
 
 Scott Prahl
-Nov 2019
+Dec 2019
 """
 
-__all__ = [
-    'power',
-    'EFL',
-    'BFL',
-    'FFL',
-    'hiatus',
-    'cardinal_points',
-    'image_distance',
-    'object_distance',
-    'transverse_magnification',
-    'axial_magnification',
-]
+
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.patches import Polygon
+
+import pyparaxial.surface as surface
+import pyparaxial.ray as ray
 
 
-def power(n_lens, R1, R2, t=0, n_before=1, n_after=1):
+class Lens:
     """
-    Effective power of a thick lens
-    args:
-        n_lens   - index of refraction of lens
-        R1       - radius of curvature of first surface [m]
-        R2       - radius of curvature of second surface [m]
-        t        - thickness of lens at center [m]
-        n_before - index of refraction before lens
-        n_after  - index of refraction after lens
-    returns
-        power of the lens [diopters]
-    """
-    phi1 = (n_lens - n_before)/R1
-    phi2 = (n_after - n_lens)/R2
-    return phi1 + phi2 - t*phi1*phi2/n_lens
-
-
-def EFL(n_lens, R1, R2, t=0, n_before=1, n_after=1):
-    """
-    Effective focal length of a thick lens
-    args:
-        n_lens   - index of refraction of lens
-        R1       - radius of curvature of first surface [m]
-        R2       - radius of curvature of second surface [m]
-        t        - thickness of lens at center [m]
-        n_before - index of refraction before lens
-        n_after  - index of refraction after lens
-    returns
-        effective focal length [m]
-    """
-    phi = power(n_lens, R1, R2, t, n_before, n_after)
-    return 1/phi
-
-
-def BFL(n_lens, R1, R2, t=0, n_before=1, n_after=1):
-    """
-    Back focal length of a thick lens
-    args:
-        n_lens   - index of refraction of lens
-        R1       - radius of curvature of first surface [m]
-        R2       - radius of curvature of second surface [m]
-        t        - thickness of lens at center [m]
-        n_before - index of refraction before lens
-        n_after  - index of refraction after lens
-    returns
-        back focal length [m]
-    """
-    phi = power(n_lens, R1, R2, t, n_before, n_after)
-    phi1 = (n_lens - n_before)/R1
-    return (1-t*phi1*n_after/n_lens)/phi
-
-
-def FFL(n_lens, R1, R2, t=0, n_before=1, n_after=1):
-    """
-    Front focal length of a thick lens
-    args:
-        n_lens   - index of refraction of lens
-        R1       - radius of curvature of first surface [m]
-        R2       - radius of curvature of second surface [m]
-        t        - thickness of lens at center [m]
-        n_before - index of refraction before lens
-        n_after  - index of refraction after lens
-    returns
-        front focal length [m]
-    """
-    phi = power(n_lens, R1, R2, t, n_before, n_after)
-    phi2 = (n_after - n_lens)/R2
-    return (t*phi2*n_before/n_lens-1)/phi
-
-
-def hiatus(n_lens, R1, R2, t=0, n_before=1, n_after=1):
-    """
-    Hiatus or distance between principal planes
-    args:
-        n_lens   - index of refraction of lens
-        R1       - radius of curvature of first surface [m]
-        R2       - radius of curvature of second surface [m]
-        t        - thickness of lens at center [m]
-        n_before - index of refraction before lens
-        n_after  - index of refraction after lens
-    returns
-        separation between principal planes [m]
-    """
-    phi = power(n_lens, R1, R2, t, n_before, n_after)
-    phi1 = (n_lens - n_before)/R1
-    phi2 = (n_after - n_lens)/R2
-    delta_star = -t*n_after/n_lens*phi1/phi
-    delta = t*n_before/n_lens*phi2/phi
-    return t-delta+delta_star
-
-
-def cardinal_points(n_lens, R1, R2, t=0, n_before=1, n_after=1):
-    """
-    Cardinal points relative to front vertex of thick lens
-    args:
-        n_lens   - index of refraction of lens
-        R1       - radius of curvature of first surface [m]
-        R2       - radius of curvature of second surface [m]
-        t        - thickness of lens at center [m]
-        n_before - index of refraction before lens
-        n_after  - index of refraction after lens
-    returns
-        [Front focal point, front face of lens, first principal plane,
-        second principal plane, back face of lens, back focal point]
-    """
-    efl = EFL(n_lens, R1, R2, t, n_before, n_after)
-    bfl = BFL(n_lens, R1, R2, t, n_before, n_after)
-    ffl = FFL(n_lens, R1, R2, t, n_before, n_after)
-    sep = hiatus(n_lens, R1, R2, t, n_before, n_after)
-    return [ffl, 0, ffl+efl, ffl+efl+sep, t, t+bfl]
-
-
-def image_distance(n_lens, R1, R2, z_object, t=0, n_before=1, n_after=1):
-    """
-    Image location of an object passing through a thick lens
-    args:
-        n_lens   - index of refraction of lens
-        R1       - radius of curvature of first surface [m]
-        R2       - radius of curvature of second surface [m]
-        z_object - location of object [m]
-        t        - thickness of lens at center [m]
-        n_before - index of refraction before lens
-        n_after  - index of refraction after lens
-    returns
-        image position [m]
+    A class to do calculations for a paraxial thick lens
     """
 
-    phi = power(n_lens, R1, R2, t, n_before, n_after)
-    z_image = n_after/(n_before/z_object + phi)
-    return z_image
+    def __init__(self, n_lens, R1, R2, t, n_before=1, n_after=1, vertex=0, D=25):
+        """
+        Args:
+            n_lens:   index of refraction of thin lens               [-]
+            R1:       radius curvature of front surface              [m]
+            R2:       radius curvature of back surface               [m]
+            n_before: index of refraction of medium in front of lens [-]
+            n_after:  index of refraction of medium behind lens      [-]
+            vertex:   location of thin lens on optical axis          [m]
+            D:        diameter of lens                               [m]
+        """
+        self.vertex = vertex
+        self.R1 = R1
+        self.R2 = R2
+        self.t = t
+        self.n_lens = n_lens
+        self.n_before = n_before
+        self.n_after = n_after
+        self.D = D
 
+    def power(self):
+        """
+        Effective power of a thick lens
+        args:
+            n_lens   - index of refraction of lens
+            R1       - radius of curvature of first surface [m]
+            R2       - radius of curvature of second surface [m]
+            t        - thickness of lens at center [m]
+            n_before - index of refraction before lens
+            n_after  - index of refraction after lens
+        returns
+            power of the lens [diopters]
+        """
+        phi1 = (self.n_lens - self.n_before)/self.R1
+        phi2 = (self.n_after - self.n_lens)/self.R2
+        return phi1 + phi2 - self.t*phi1*phi2/self.n_lens
 
-def object_distance(n_lens, R1, R2, z_image, t=0, n_before=1, n_after=1):
-    """
-    Object location of an image created with a thick lens
-    UNTESTED!!!!
-    args:
-        n_lens   - index of refraction of lens
-        R1       - radius of curvature of first surface [m]
-        R2       - radius of curvature of second surface [m]
-        z_image  - location of image [m]
-        t        - thickness of lens at center [m]
-        n_before - index of refraction before lens
-        n_after  - index of refraction after lens
-    returns
-        object position [m]
-    """
+    def EFL(self):
+        """
+        Effective focal length of a thick lens
+        args:
+            n_lens   - index of refraction of lens
+            R1       - radius of curvature of first surface [m]
+            R2       - radius of curvature of second surface [m]
+            t        - thickness of lens at center [m]
+            n_before - index of refraction before lens
+            n_after  - index of refraction after lens
+        returns
+            effective focal length [m]
+        """
+        return 1/self.power()
 
-    phi = power(n_lens, R1, R2, t, n_before, n_after)
-    z_object = n_before/(n_after/z_image - phi)
-    return z_object
+    def BFL(self):
+        """
+        Back focal length of a thick lens
+        args:
+            n_lens   - index of refraction of lens
+            R1       - radius of curvature of first surface [m]
+            R2       - radius of curvature of second surface [m]
+            t        - thickness of lens at center [m]
+            n_before - index of refraction before lens
+            n_after  - index of refraction after lens
+        returns
+            back focal length [m]
+        """
+        phi = self.power()
+        phi1 = (self.n_lens - self.n_before)/self.R1
+        return (1-self.t*phi1*self.n_after/self.n_lens)/phi
 
+    def FFL(self):
+        """
+        Front focal length of a thick lens
+        args:
+            n_lens   - index of refraction of lens
+            R1       - radius of curvature of first surface [m]
+            R2       - radius of curvature of second surface [m]
+            t        - thickness of lens at center [m]
+            n_before - index of refraction before lens
+            n_after  - index of refraction after lens
+        returns
+            front focal length [m]
+        """
+        phi = self.power()
+        phi2 = (self.n_after - self.n_lens)/self.R2
+        return (self.t*phi2*self.n_before/self.n_lens-1)/phi
 
-def transverse_magnification(n_lens, R1, R2, z_object, t=0, n_before=1, n_after=1):
-    """
-    Transverse magnification of an object passing through a thick lens
-    args:
-        n_lens  - index of refraction of lens
-        R1      - radius of curvature of first surface [m]
-        R2      - radius of curvature of second surface [m]
-        z_object- location of object [m]
-        t       - thickness of lens at center [m]
-        n_env   - index of refraction of environment
-    returns
-        transverse magnification of image [m]
-    """
-    z_image = image_distance(n_lens, R1, R2, z_object, t, n_before, n_after)
-    return (z_image/n_after)/(z_object/n_before)
+    def hiatus(self):
+        """
+        Hiatus or distance between principal planes
+        args:
+            n_lens   - index of refraction of lens
+            R1       - radius of curvature of first surface [m]
+            R2       - radius of curvature of second surface [m]
+            t        - thickness of lens at center [m]
+            n_before - index of refraction before lens
+            n_after  - index of refraction after lens
+        returns
+            separation between principal planes [m]
+        """
+        phi = self.power()
+        phi1 = (self.n_lens - self.n_before)/self.R1
+        phi2 = (self.n_after - self.n_lens)/self.R2
+        delta_star = -self.t*self.n_after/self.n_lens*phi1/phi
+        delta = self.t*self.n_before/self.n_lens*phi2/phi
+        return self.t-delta+delta_star
 
+    def cardinal_points(self):
+        """
+        Cardinal points relative to front vertex of thick lens
+        args:
+            n_lens   - index of refraction of lens
+            R1       - radius of curvature of first surface [m]
+            R2       - radius of curvature of second surface [m]
+            t        - thickness of lens at center [m]
+            n_before - index of refraction before lens
+            n_after  - index of refraction after lens
+        returns
+            [Front focal point, front face of lens, first principal plane,
+            second principal plane, back face of lens, back focal point]
+        """
+        efl = self.EFL()
+        bfl = self.BFL()
+        ffl = self.FFL()
+        sep = self.hiatus()
+        return [ffl, 0, ffl+efl, ffl+efl+sep, self.t, self.t+bfl]
 
-def axial_magnification(n_lens, R1, R2, z_object, t=0, n_before=1, n_after=1):
-    """
-    Transverse magnification of an object passing through a thick lens
-    args:
-        n_lens  - index of refraction of lens
-        R1      - radius of curvature of first surface [m]
-        R2      - radius of curvature of second surface [m]
-        z_object- location of object [m]
-        t       - thickness of lens at center [m]
-        n_env   - index of refraction of environment
-    returns
-        transverse magnification of image [m]
-    """
-    z_image = image_distance(n_lens, R1, R2, z_object, t, n_before, n_after)
-    return z_image**2/z_object**2
+    def image_distance(self, z_object):
+        """
+        Image location of an object passing through a thick lens
+        args:
+            n_lens   - index of refraction of lens
+            R1       - radius of curvature of first surface [m]
+            R2       - radius of curvature of second surface [m]
+            z_object - location of object [m]
+            t        - thickness of lens at center [m]
+            n_before - index of refraction before lens
+            n_after  - index of refraction after lens
+        returns
+            image position [m]
+        """
+        phi = self.power()
+        z_image = self.n_after/(self.n_before/z_object + phi)
+        return z_image
+
+    def object_distance(self, z_image):
+        """
+        Object location of an image created with a thick lens
+        UNTESTED!!!!
+        args:
+            n_lens   - index of refraction of lens
+            R1       - radius of curvature of first surface [m]
+            R2       - radius of curvature of second surface [m]
+            z_image  - location of image [m]
+            t        - thickness of lens at center [m]
+            n_before - index of refraction before lens
+            n_after  - index of refraction after lens
+        returns
+            object position [m]
+        """
+        phi = self.power()
+        z_object = self.n_before/(self.n_after/z_image - phi)
+        return z_object
+
+    def transverse_magnification(self, z_object):
+        """
+        Transverse magnification of an object passing through a thick lens
+        args:
+            z_object- location of object [m]
+        returns
+            transverse magnification of image [m]
+        """
+        z_image = self.image_distance(z_object)
+        return (z_image/self.n_after)/(z_object/self.n_before)
+
+    def axial_magnification(self, z_object):
+        """
+        Transverse magnification of an object passing through a thick lens
+        args:
+            n_lens  - index of refraction of lens
+            R1      - radius of curvature of first surface [m]
+            R2      - radius of curvature of second surface [m]
+            z_object- location of object [m]
+            t       - thickness of lens at center [m]
+            n_env   - index of refraction of environment
+        returns
+            transverse magnification of image [m]
+        """
+        z_image = self.image_distance(z_object)
+        return z_image**2/z_object**2
+
+    def front_surface(self):
+        """
+        Surface object for the front surface
+        """
+        s = surface.Spherical(self.n_before, self.n_lens, self.R1, self.vertex)
+        return s
+
+    def back_surface(self):
+        """
+        Surface object for the front surface
+        """
+        s = surface.Spherical(self.n_lens, self.n_after, self.R2, self.vertex+self.t)
+        return s
+
+    def lens_polygon(self):
+        """
+        Create a lens polygon in the zy-plane
+        returns
+            a polygon to attach to an axis
+        """
+        N = 15
+        pts = np.zeros((2*N+1, 2))
+
+        # front face
+        max_theta = abs(np.arcsin(self.D/2/self.R1))
+        theta1 = np.linspace(-max_theta, max_theta, N)
+
+        if self.R1 > 0:
+            pts[0:N, 0] = self.vertex + abs(self.R1)*(1 - np.cos(theta1))
+        else:
+            pts[0:N, 0] = self.vertex - abs(self.R1)*(1 - np.cos(theta1))
+
+        pts[0:N, 1] = abs(self.R1)*np.sin(theta1)
+
+        # back face
+        max_theta = abs(np.arcsin(self.D/2/self.R2))
+        theta2 = np.linspace(max_theta, -max_theta, N)
+
+        if self.R2 > 0:
+            pts[N:2*N, 0] = self.vertex + self.t + \
+                abs(self.R2)*(1 - np.cos(theta2))
+        else:
+            pts[N:2*N, 0] = self.vertex + self.t - \
+                abs(self.R2)*(1 - np.cos(theta2))
+
+        pts[N:2*N, 1] = abs(self.R2)*np.sin(theta2)
+
+        # close polygon
+        pts[-1, 0] = pts[0, 0]
+        pts[-1, 1] = pts[0, 1]
+        return Polygon(pts, True, facecolor='blue', alpha=0.1)
+
+    def draw_system(self, z_object, h_object, stop=None, virtual=True, rays=True):
+        """
+        Draw a ray trace for a lens with diameter D located at z=0
+        args:
+            z_object   - position of object
+            h_object   - height of object
+            stop   - aperture object
+            virtual    - include lines to virtual image
+            rays       - include rays in drawing
+        returns
+            nothing
+        """
+
+        fig, ax = plt.subplots()
+        p = self.lens_polygon()
+        ax.add_patch(p)
+
+        obj = surface.Object(z_object, h_object)
+        obj.draw()
+
+        if stop:
+            stop.draw()
+
+        if rays:
+            z_image = self.image_distance(z_object)
+            s1 = self.front_surface()
+            s2 = self.back_surface()
+
+            # axial ray
+            r = ray.Paraxial(z_object, 0, self.D/2/z_object)
+            r.move_and_bend(s1, s1.vertex-z_object)
+            r.move_and_bend(s2, self.t)
+            r.move_to_plane(z_image - s2.vertex)
+
+            # principal ray
+            r = ray.Paraxial(z_object, h_object, -h_object/z_object)
+            r.move_and_bend(s1, s1.vertex-z_object)
+            r.move_and_bend(s2, self.t)
+            r.move_to_plane(z_image - s2.vertex)
+
+            # object ray
+            r = ray.Paraxial(z_object, h_object, 0)
+            r.move_and_bend(s1, s1.vertex-z_object)
+            r.move_and_bend(s2, self.t)
+            r.move_to_plane(z_image - s2.vertex)
+
+            h_image = h_object * z_image/z_object
+            img = surface.Object(z_image, h_image)
+            img.draw()
+
+        ffl = self.FFL()
+        bfl = self.BFL()
+        plt.plot([ffl, bfl], [0, 0], 'o', color='black', markersize=6)
+        plt.axhline(0, color='black', linestyle='-.')
