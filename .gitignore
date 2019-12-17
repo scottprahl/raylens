@@ -1,6 +1,7 @@
 .DS_Store
 *.pyc
 pyparaxial/__pycache__/
+pyparaxial/_build/
 dist/*
 doc/.ipynb_checkpoints/
 pyparaxial.egg-info/
