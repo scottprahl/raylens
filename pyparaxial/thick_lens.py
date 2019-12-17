@@ -69,84 +69,34 @@ class Lens:
         self.D = D
 
     def power(self):
-        """
-        Effective power of a thick lens
-        args:
-            n_lens   - index of refraction of lens
-            R1       - radius of curvature of first surface [m]
-            R2       - radius of curvature of second surface [m]
-            t        - thickness of lens at center [m]
-            n_before - index of refraction before lens
-            n_after  - index of refraction after lens
-        returns
-            power of the lens [diopters]
-        """
+        """Effective power of a thick lens [diopters]."""
+        
         phi1 = (self.n_lens - self.n_before)/self.R1
         phi2 = (self.n_after - self.n_lens)/self.R2
         return phi1 + phi2 - self.t*phi1*phi2/self.n_lens
 
     def EFL(self):
-        """
-        Effective focal length of a thick lens
-        args:
-            n_lens   - index of refraction of lens
-            R1       - radius of curvature of first surface [m]
-            R2       - radius of curvature of second surface [m]
-            t        - thickness of lens at center [m]
-            n_before - index of refraction before lens
-            n_after  - index of refraction after lens
-        returns
-            effective focal length [m]
-        """
+        """Effective focal length of a thick lens [m]."""
+        
         return 1/self.power()
 
     def BFL(self):
-        """
-        Back focal length of a thick lens
-        args:
-            n_lens   - index of refraction of lens
-            R1       - radius of curvature of first surface [m]
-            R2       - radius of curvature of second surface [m]
-            t        - thickness of lens at center [m]
-            n_before - index of refraction before lens
-            n_after  - index of refraction after lens
-        returns
-            back focal length [m]
-        """
+        """Back focal length of a thick lens [m]."""
+        
         phi = self.power()
         phi1 = (self.n_lens - self.n_before)/self.R1
         return (1-self.t*phi1*self.n_after/self.n_lens)/phi
 
     def FFL(self):
-        """
-        Front focal length of a thick lens
-        args:
-            n_lens   - index of refraction of lens
-            R1       - radius of curvature of first surface [m]
-            R2       - radius of curvature of second surface [m]
-            t        - thickness of lens at center [m]
-            n_before - index of refraction before lens
-            n_after  - index of refraction after lens
-        returns
-            front focal length [m]
-        """
+        """Front focal length of a thick lens [m]."""
+        
         phi = self.power()
         phi2 = (self.n_after - self.n_lens)/self.R2
         return (self.t*phi2*self.n_before/self.n_lens-1)/phi
 
     def hiatus(self):
-        """
-        Hiatus or distance between principal planes
-        args:
-            n_lens   - index of refraction of lens
-            R1       - radius of curvature of first surface [m]
-            R2       - radius of curvature of second surface [m]
-            t        - thickness of lens at center [m]
-            n_before - index of refraction before lens
-            n_after  - index of refraction after lens
-        returns
-            separation between principal planes [m]
-        """
+        """Hiatus or distance between principal planes [m]."""
+        
         phi = self.power()
         phi1 = (self.n_lens - self.n_before)/self.R1
         phi2 = (self.n_after - self.n_lens)/self.R2
@@ -156,15 +106,9 @@ class Lens:
 
     def cardinal_points(self):
         """
-        Cardinal points relative to front vertex of thick lens
-        args:
-            n_lens   - index of refraction of lens
-            R1       - radius of curvature of first surface [m]
-            R2       - radius of curvature of second surface [m]
-            t        - thickness of lens at center [m]
-            n_before - index of refraction before lens
-            n_after  - index of refraction after lens
-        returns
+        Cardinal points relative to front vertex of thick lens.
+
+        Returns:
             [Front focal point, front face of lens, first principal plane,
             second principal plane, back face of lens, back focal point]
         """
@@ -172,31 +116,30 @@ class Lens:
         bfl = self.BFL()
         ffl = self.FFL()
         sep = self.hiatus()
-        return [ffl, 0, ffl+efl, ffl+efl+sep, self.t, self.t+bfl]
+        pts = np.array([ffl, 0, ffl+efl, ffl+efl+sep, self.t, self.t+bfl])
+        return pts + self.vertex
 
     def image_distance(self, z_object):
         """
-        Image location of an object passing through a thick lens
-        args:
-            n_lens   - index of refraction of lens
-            R1       - radius of curvature of first surface [m]
-            R2       - radius of curvature of second surface [m]
+        Image location of an object passing through a thick lens.
+        
+        Args:
             z_object - location of object [m]
-            t        - thickness of lens at center [m]
-            n_before - index of refraction before lens
-            n_after  - index of refraction after lens
-        returns
+
+        Returns:
             image position [m]
         """
-        phi = self.power()
-        z_image = self.n_after/(self.n_before/z_object + phi)
+        ffl, vertex, pp1, pp2, back, bfl = self.cardinal_points()
+        z = z_object - (pp1 - vertex)
+        z_prime = self.n_after/(self.n_before/z + self.power())
+        z_image = z_prime + (pp2 - pp1)
         return z_image
 
     def object_distance(self, z_image):
         """
         Object location of an image created with a thick lens
         UNTESTED!!!!
-        args:
+        Args:
             n_lens   - index of refraction of lens
             R1       - radius of curvature of first surface [m]
             R2       - radius of curvature of second surface [m]
@@ -204,7 +147,7 @@ class Lens:
             t        - thickness of lens at center [m]
             n_before - index of refraction before lens
             n_after  - index of refraction after lens
-        returns
+        Returns:
             object position [m]
         """
         phi = self.power()
@@ -214,9 +157,9 @@ class Lens:
     def transverse_magnification(self, z_object):
         """
         Transverse magnification of an object passing through a thick lens
-        args:
+        Args:
             z_object- location of object [m]
-        returns
+        Returns:
             transverse magnification of image [m]
         """
         z_image = self.image_distance(z_object)
@@ -225,14 +168,14 @@ class Lens:
     def axial_magnification(self, z_object):
         """
         Transverse magnification of an object passing through a thick lens
-        args:
+        Args:
             n_lens  - index of refraction of lens
             R1      - radius of curvature of first surface [m]
             R2      - radius of curvature of second surface [m]
             z_object- location of object [m]
             t       - thickness of lens at center [m]
             n_env   - index of refraction of environment
-        returns
+        Returns:
             transverse magnification of image [m]
         """
         z_image = self.image_distance(z_object)
@@ -255,7 +198,7 @@ class Lens:
     def lens_polygon(self):
         """
         Create a lens polygon in the zy-plane
-        returns
+        Returns:
             a polygon to attach to an axis
         """
         N = 15
@@ -293,13 +236,13 @@ class Lens:
     def draw_system(self, z_object, h_object, stop=None, virtual=True, rays=True):
         """
         Draw a ray trace for a lens with diameter D located at z=0
-        args:
+        Args:
             z_object   - position of object
             h_object   - height of object
             stop   - aperture object
             virtual    - include lines to virtual image
             rays       - include rays in drawing
-        returns
+        Returns:
             nothing
         """
 
