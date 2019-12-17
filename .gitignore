@@ -5,3 +5,4 @@ pyparaxial/_build/
 dist/*
 doc/.ipynb_checkpoints/
 pyparaxial.egg-info/
+_build/
