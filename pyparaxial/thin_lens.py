@@ -10,23 +10,23 @@ Useful routines for a single thin lens.
 
     Use like this
         import pyparaxial.thiself.n_lens as thin
-        
+
     # find the image distance for DCX lens with f=100
     n = 1.5
     R1 = 100
     R2 = -100
     lens = thin.Lens(1.5, 100, -100)
-    
+
     # same thing but now specifying just the focal length
     f = 100
     lens = thin.Simple(f)
-    
+
     # same thing but explicitly specifying the Coddington shape (=0)
     n = 1.5
     f = 100
     shape = 0
     lens = thin.Shaped(n, f, shape)
-    
+
 
 Relations between the third-order aberration names:
 
@@ -59,14 +59,16 @@ import pyparaxial.surface as surface
 class Lens:
     """
     A class to do calculations for a thin lens.
-    
+
     This class does a bunch of stuff
         basic calculations of focal length
-        
+
     """
 
     def __init__(self, n_lens, R1, R2, n_before=1, n_after=1, vertex=10, D=25):
         """
+        Create a thin lens data object using known radii of curvature.
+
         Args:
             n_lens:   index of refraction of thin lens               [-]
             R1:       radius curvature of front surface              [m]
@@ -86,11 +88,13 @@ class Lens:
 
     def draw(self, text='', arrow_size=0.05):
         """
-        Draw a simple lens
-        args:
+        Draw a simple lens.
+
+        Args:
             text       - a label for the lens
             arrow_size - relative size of arrow on lens
-        returns
+
+        Returns:
             nothing
         """
         z = self.vertex
@@ -106,75 +110,69 @@ class Lens:
             plt.text(z, -r, text, ha='center', va='top')
 
     def power(self):
-        """
-        Effective power of a thin lens
-        """
+        """Effective optical power of a thin lens."""
         phi1 = (self.n_lens - self.n_before)/self.R1
         phi2 = (self.n_after - self.n_lens)/self.R2
         return phi1 + phi2
 
     def EFL(self):
-        """
-        Effective focal length of a thin lens
-        """
+        """Effective focal length of a thin lens."""
         return 1/self.power()
 
     def BFL(self):
-        """
-        Back focal length of a thin lens
-        """
+        """Back focal length of a thin lens."""
         return self.n_after * self.EFL()
 
     def FFL(self):
-        """
-        Front focal length of a thin lens
-        """
+        """Front focal length of a thin lens."""
         return -self.n_before * self.EFL()
 
     def cardinal_points(self):
         """
-        Cardinal points relative to vertex of a thin lenses
-        args:
+        Cardinal points relative to vertex of a thin lenses.
+
+        Args:
             f - focal length of thin lens  [m]
-        returns
+
+        Returns:
             [Front focal point, front face of lens, first principal plane,
             second principal plane, back face of lens, back focal point]
         """
-        efl = self.EFL()
-        bfl = self.FFL()
-        ffl = self.BFL()
-        return [ffl, 0, 0, 0, 0, bfl]
+        return [self.FFL(), 0, 0, 0, 0, self.BFL()]
 
     def image_distance(self, z_object):
         """
-        Image location of an object after passing through a thin lens
-        args:
+        Image location of an object after passing through a thin lens.
+
+        Args:
             z_object - object distance from vertex  [m]
-        returns
+
+        Returns:
             image distance from lens vertex         [m]
         """
         return self.n_after/(self.power() + self.n_before/z_object)
 
     def object_distance(self, z_image):
         """
-        Object location needed for an image to be created by a thin lenses
-        args:
+        Object location needed for an image to be created by a thin lenses.
+
+        Args:
             z_image  - image distance from vertex   [m]
-         returns
+
+        Returns:
             object distance from lens vertex        [m]
         """
         return self.n_before/(self.n_after/z_image - self.power())
 
     def shape(self):
-        """
-        Coddington's shape factor for a lens
-        """
+        """Coddington shape factor for a lens."""
         return (1/self.R2+1/self.R1)/(1/self.R1-1/self.R2)
 
     def position(self, z_object):
         """
-        Coddington's position factor for a lens (aka conjugate factor)
-        args:
+        Coddington position factor for a lens (aka conjugate factor).
+
+        Args:
             z_object - object distance from vertex  [m]
         """
         z_image = self.image_distance(z_object)
@@ -182,31 +180,37 @@ class Lens:
 
     def transverse_magnification(self, z_object):
         """
-        Transverse magnification of an object passing through a thin lens
-        args:
+        Transverse magnification of an object passing through a thin lens.
+
+        Args:
             z_object - object distance from vertex  [m]
-        returns
+
+        Returns:
             transverse magnification of image       [-]
         """
         return (self.image_distance(z_object)/self.n_after)/(z_object/self.n_before)
 
     def longitudinal_magnification(self, z_object):
         """
-        Longitudinal magnification of an object passing through a thin lens
-        args:
+        Longitudinal magnification of an object passing through a thin lens.
+
+        Args:
             z_object - object distance from vertex  [m]
-        returns
+
+        Returns:
             axial magnification of image            [-]
         """
         return self.n_after/self.n_before*self.transverse_magnification(z_object)**2
 
     def u_k_prime(self, z_object, h):
         """
-        Calculate the final slope of the axial ray
-        args:
+        Calculate the final slope of the axial ray.
+
+        Args:
             z_object - object distance from vertex           [m]
             h        - height of ray at lens                 [m]
-        returns
+
+        Returns:
             Transverse Spherical Aberration                  [m]
         """
         z_image = self.image_distance(z_object)
@@ -214,13 +218,16 @@ class Lens:
 
     def TSC(self, z_object, h, seidel=False):
         """
-        Transverse Spherical Aberration for a thin lens from
-        Applied Optics and Optical Design by Conrady
-        (eqn TL 10** on page 96 matches OSLO perfectly)
-        args:
+        Transverse Spherical Aberration for a thin lens.
+
+        Equations from Applied Optics and Optical Design by Conrady
+        (eqn TL 10** on page 96 matches OSLO perfectly).
+
+        Args:
             z_object - object distance from vertex           [m]
             h        - height of ray at lens                 [m]
-        returns
+
+        Returns:
             Transverse Spherical Aberration                  [m]
         """
         z_image = self.image_distance(z_object)
@@ -243,14 +250,17 @@ class Lens:
 
     def CC(self, z_object, h, H, seidel=False):
         """
-        Sagittal Coma for a thin lens
-        Applied Optics and Optical Design by Conrady
-        (eqn TL 10** on page 96 matches OSLO perfectly)
-        args:
+        Sagittal Coma for a thin lens.
+
+        Equations from Applied Optics and Optical Design by Conrady
+        (eqn TL 10** on page 96 matches OSLO perfectly).
+
+        Args:
             z_object - object distance from vertex           [m]
             h        - height of ray at lens                 [m]
             H        - distance to axis in image plane       [m]
-        returns
+
+        Returns:
             sagital coma                                     [m]
         """
         v = 1/z_object
@@ -268,12 +278,14 @@ class Lens:
 
     def TAC(self, z_object, h, H, seidel=False):
         """
-        Transverse Astigmatism for a thin lens (untested)
-        args:
+        Transverse Astigmatism for a thin lens.
+
+        Args:
             z_object - object distance from vertex           [m]
             h        - height of ray at lens                 [m]
             H        - distance to axis in image plane       [m]
-        returns
+
+        Returns:
             Astigmatism                                      [m]
         """
         phi = self.power()
@@ -284,12 +296,14 @@ class Lens:
 
     def TPC(self, z_object, h, H, seidel=False):
         """
-        Petzval curvature for a thin lens
-        args:
+        Petzval curvature for a thin lens.
+
+        Args:
             z_object - object distance from vertex           [m]
             h        - height of ray at lens                 [m]
             H        - distance to axis in image plane       [m]
-        returns
+
+        Returns:
             Petzval curvature                                [m]
         """
         tpc = self.TAC(z_object, h, H)/self.n_lens
@@ -299,23 +313,27 @@ class Lens:
 
     def DC(self, z_object, h, H, seidel=False):
         """
-        Distortion for a thin lens
-        args:
+        Distortion for a thin lens.
+
+        Args:
             z_object - object distance from vertex           [m]
             h        - height of ray at lens                 [m]
             H        - distance to axis in image plane       [m]
-        returns
+
+        Returns:
             Distortion                                       [m]
         """
         return 0
 
     def SC(self, z_object, h):
         """
-        Longitudinal Spherical Aberration for a thin lens
-        args:
+        Longitudinal Spherical Aberration for a thin lens.
+
+        Args:
             z_object - object distance from vertex           [m]
             h        - height of ray at lens                 [m]
-        returns
+
+        Returns:
             Longitudinal Spherical Aberration                [m]
         """
         tsc = self.TSC(z_object, h)
@@ -324,26 +342,31 @@ class Lens:
 
     def CC3(self, z_object, h, H):
         """
-        Tangential Coma for a thin lens
-        Applied Optics and Optical Design by Conrady
-        (eqn TL 10** on page 96 matches OSLO perfectly)
-        args:
+        Tangential Coma for a thin lens.
+
+        Equations from Applied Optics and Optical Design by Conrady
+        (eqn TL 10** on page 96 matches OSLO perfectly).
+
+        Args:
             z_object - object distance from vertex           [m]
             h        - height of ray at lens                 [m]
             H        - distance to axis in image plane       [m]
-        returns
+
+        Returns:
             tangential coma                                  [m]
         """
         return 3*self.CC(z_object, h, H)
 
     def AC(self, z_object, h, H):
         """
-        Longitudinal astigmatism for a thin lens
-        args:
+        Longitudinal astigmatism for a thin lens.
+
+        Args:
             z_object - object distance from vertex           [m]
             h        - height of ray at lens                 [m]
             H        - distance to axis in image plane       [m]
-        returns
+
+        Returns:
             tangential coma                                  [m]
         """
         tac = self.TAC(z_object, h, H)
@@ -352,12 +375,14 @@ class Lens:
 
     def PC(self, z_object, h, H):
         """
-        Longitudinal Petzval for a thin lens
-        args:
+        Longitudinal Petzval for a thin lens.
+
+        Args:
             z_object - object distance from vertex           [m]
             h        - height of ray at lens                 [m]
             H        - distance to axis in image plane       [m]
-        returns
+
+        Returns:
             tangential coma                                  [m]
         """
         tpc = self.TPC(z_object, h, H)
@@ -366,12 +391,14 @@ class Lens:
 
     def tangential_curvature(self, z_object, h, H):
         """
-        Tangential curvature of a thin lens
-        args:
+        Tangential curvature of a thin lens.
+
+        Args:
             z_object - object distance from vertex           [m]
             h        - height of ray at lens                 [m]
             H        - distance to axis in image plane       [m]
-        returns
+
+        Returns:
             Tangential Curvature                             [m]
         """
         ac = self.AC(z_object, h, H)
@@ -381,11 +408,14 @@ class Lens:
 
     def natural_stop(self, z_object):
         """
-        Natural stop position to eliminate coma in a thin lens
-        see Hopkins 1950 page 103
-        args:
+        Natural stop position to eliminate coma in a thin lens.
+
+        Equations from Hopkins 1950 page 103.
+
+        Args:
             z_object - object distance from vertex           [m]
-        returns
+
+        Returns:
             Natural stop position                            [m]
         """
         h = 1                    # doesn't affect stop position
@@ -406,11 +436,13 @@ class Lens:
 
     def min_spherical_blur_location(self, z_object, h):
         """
-        Return the location for minimum spherical blur
-        args:
+        Return the location for minimum spherical blur.
+
+        Args:
             z_object - object distance from vertex           [m]
             h        - height of ray at lens                 [m]
-        returns
+
+        Returns:
             location of minimum spherical blur               [m]
         """
         efl = self.EFL()
@@ -423,13 +455,17 @@ class Lens:
 
     def min_astigmatic_blur_location(self, z_object, h, H):
         """
-        Return the location for minimum astigmatic blur
-        (halfway between the sagittal focus and the tangential focus)
-        args:
+        Return the location for minimum astigmatic blur.
+
+        This location is halfway between the sagittal focus and
+        the tangential focus.
+
+        Args:
             z_object - object distance from vertex           [m]
             h        - height of ray at lens                 [m]
             H        - height of ray in image plane          [m]
-        returns
+
+        Returns:
             location of minimum astigmatic blur              [m]
         """
         z_image = self.image_distance(z_object)
@@ -440,12 +476,13 @@ class Lens:
 
     def _min_spherical_blur(self, z_object, h):
         """
-        Return the minimum spherical blur diameter and its location relative to
-        the paraxial focus
-        args:
+        Return the minimum spherical blur diameter.
+
+        Args:
             z_object - object distance from vertex           [m]
             h        - height of ray at lens                 [m]
-        returns
+
+        Returns:
             min_blur_diameter                                [m]
         """
         tsc = self.TSC(z_object, h)
@@ -455,11 +492,12 @@ class Lens:
     def _min_chromatic_blur(self, abbe, h):
         """
         Return the minimum chromatic blur diameter.
-        Its location will be close to that for minimum spherical blur
-        args:
+
+        Args:
             abbe     - Abbe number                           [-]
             h        - height of ray at lens                 [m]
-        returns
+
+        Returns:
             min_chromatic_blur_diameter                      [m]
         """
         efl = self.EFL()
@@ -470,39 +508,43 @@ class Lens:
 
     def _min_comatic_blur(self, z_object, h, H):
         """
-        Return the minimum comatic blur diameter.  Its location will be close
-        to that for minimum spherical blur and is not calculated
-        the paraxial focus
-        args:
+        Return the minimum comatic blur diameter.
+
+        Args:
             z_object - object distance from vertex           [m]
             h        - height of ray at lens                 [m]
             H        - height of ray in image plane          [m]
-        returns
+
+        Returns:
             min_comatic_blur_diameter                        [m]
         """
         return abs(self.CC(z_object, h, H))
 
     def _min_astigmatic_blur(self, z_object, h, H):
         """
-        Return the minimum comatic blur diameter.
-        args:
+        Return the minimum astigmatic blur diameter.
+
+        Args:
             z_object - object distance from vertex           [m]
             h        - height of ray at lens                 [m]
             H        - height of ray in image plane          [m]
-        returns
+
+        Returns:
             min_comatic_blur_diameter                        [m]
         """
         return abs(2*self.TAC(z_object, h, H))
 
     def blurs(self, abbe, z_object, h, H):
         """
-        Return the minimum astigmatic blur diameter.
-        args:
+        Spherical, Chromatic, Comatic, and Astigmatic blur diameters.
+
+        Args:
             abbe     - Abbe number                           [-]
             z_object - object distance from vertex           [m]
             h        - height of ray at lens                 [m]
             H        - height of ray in image plane          [m]
-        returns
+
+        Returns:
             min_comatic_blur_diameter                        [m]
         """
         sph_blur = self._min_spherical_blur(z_object, h)
@@ -513,13 +555,15 @@ class Lens:
 
     def aberrations(self, z_object, h, H, seidel=False):
         """
-        Return the third-order aberrations for a thin lens in air
-        args:
+        Return the third-order aberrations for a thin lens in air.
+
+        Args:
             z_object - object distance from vertex           [m]
             h        - height of ray at lens                 [m]
             H        - height of ray in image plane          [m]
             seidel   - set to True to get Seidel coefficients
-        returns
+
+        Returns:
             [TSC,CC,TAC,TPC,DC]                              [m]
         """
         tsc = self.TSC(z_object, h, seidel=seidel)
@@ -531,13 +575,15 @@ class Lens:
 
     def aberrations_with_stop(self, z_object, h, H, z_stop, seidel=False):
         """
-        Return the aberrations based on stop position
-        args:
+        Return the aberrations based on stop position.
+
+        Args:
             z_object - object distance from vertex           [m]
             h        - height of ray at lens                 [m]
             H        - height of ray in image plane          [m]
             z_stop   - location of stop (relative to lens)   [m]
-        returns
+
+        Returns:
             stop-shifted Seidel aberration                   [m]
         """
         S1, S2, S3, S4, S5 = self.aberrations(z_object, h, H, seidel=seidel)
@@ -561,16 +607,17 @@ class Lens:
 
     def draw_axial_ray(self, z_object, h_object, stop=None, virtual=True):
         """
-        Draw an axial ray from base of object through lens (at z=0)
-        when a stop is present, it will be a marginal ray set by the stop
-        * not really tested for objects on the right side of the lens
-        args:
+        Draw an axial ray from base of object through lens (at z=0).
+
+        When a stop is present, it will be a marginal ray set by the stop.
+
+        *Not tested for objects on the right side of the lens.*
+
+        Args:
             z_object - object distance from vertex           [m]
             h_object - object height above optical axis      [m]
             stop     - aperture stop data object
             virtual  - include lines to virtual image
-        returns
-            nothing
         """
         z_image = self.image_distance(z_object)
 
@@ -593,14 +640,13 @@ class Lens:
 
     def draw_principal_ray(self, z_object, h_object, stop=None, virtual=True):
         """
-        Draw an principal ray from top of object through lens (at z=0)
-        args:
+        Draw an principal ray from top of object through lens (at z=0).
+
+        Args:
             z_object - object distance from vertex           [m]
             h_object - object height above optical axis      [m]
             stop     - aperture stop data object
             virtual  - include lines to virtual image
-        returns
-            nothing
         """
         z_image = self.image_distance(z_object)
         h_image = h_object * z_image/z_object
@@ -623,14 +669,13 @@ class Lens:
 
     def draw_object_ray(self, z_object, h_object, stop=None, virtual=True):
         """
-        Draw horizontal ray from top of object through lens (at z=0)
-        args:
+        Draw horizontal ray from top of object through lens (at z=0).
+
+        Args:
             z_object - object distance from vertex           [m]
             h_object - object height above optical axis      [m]
             stop     - aperture stop data object
             virtual  - include lines to virtual image
-        returns
-            nothing
         """
         z_image = self.image_distance(z_object)
         h_image = h_object * z_image/z_object
@@ -644,15 +689,14 @@ class Lens:
 
     def draw_system(self, z_object, h_object, stop=None, virtual=True, rays=True):
         """
-        Draw a ray trace for a lens with diameter D located at z=0
-        args:
+        Draw a ray trace for an object through a thin lens.
+
+        Args:
             z_object - object distance from vertex           [m]
             h_object - object height above optical axis      [m]
             stop     - aperture stop data object
             virtual  - include lines to virtual image
             rays     - include rays in drawing
-        returns
-            nothing
         """
 
         self.draw()
@@ -677,32 +721,34 @@ class Lens:
 
 
 class Simple(Lens):
-    """
-    Convenience class to easily create a new thin lens
-    """
+    """Create a new thin lens with focal length."""
+
     def __init__(self, f):
         """
-        Create a thin lens with focal length f
-        args:
+        Create a thin lens with focal length f.
+
+        Args:
             f   - focal length of lens [m]
-        returns
+
+        Returns:
             Lens object
         """
         super().__init__(1.5, f, -f)
 
 
 class Shaped(Lens):
-    """
-    Convenience class to easily create a new thin lens
-    """
+    """Create a new thin lens with specific Coddington shape factor."""
+
     def __init__(self, n_lens, f, shape):
         """
-        Create a thin lens with specific focal length and shape
-        args:
+        Create a thin lens with specific focal length and shape.
+
+        Args:
             n_lens   - index of refraction of lens     [-]
             f        - focal length of thin lens       [m]
             shape    - Coddington shape of object      [-]
-        returns
+
+        Returns:
             Lens object
         """
         alpha = 2*f*(n_lens-1)
@@ -712,17 +758,17 @@ class Shaped(Lens):
 
 
 class ComaFree(Lens):
-    """
-    Convenience class to create a coma-free thin lens
-    """
+    """Create a coma-free thin lens."""
+
     def __init__(self, n_lens, f, z_object):
         """
-        Create a coma-free thin lens with for a specific object distance
-        args:
+        Create a coma-free thin lens with for a specific object distance.
+
+        Args:
             n_lens   - index of refraction of lens           [-]
             f        - focal length of thin lens             [m]
             z_object - object distance from vertex           [m]
-        returns:
+        Returns:
             lens shape that eliminates coma            [-]
         """
         z_image = 1/(1/z_object+1/f)
@@ -737,19 +783,17 @@ class ComaFree(Lens):
 
 
 class MinSpherical(Lens):
-    """
-    Convenience class to create a new thin lens with minimal
-    spherical aberration
-    """
+    """Create a thin lens with minimal spherical aberration."""
+
     def __init__(self, n_lens, f, z_object):
         """
-        Create a thin lens with minimal spherical aberration for
-        a specific object distance
-        args:
+        Create a thin lens with minimal spherical aberration.
+
+        Args:
             n_lens   - index of refraction of lens           [-]
             f        - focal length of thin lens             [m]
             z_object - object distance from vertex           [m]
-        returns:
+        Returns:
             lens shape that minimizes TSC              [-]
         """
         z_image = 1/(1/z_object+1/f)
