@@ -42,7 +42,6 @@ class Spherical:
             mu:  relative index of refraction (n_before/n_after)
         """
         self.vertex = vertex
-        self.c = 1/R
         self.R = R
         self.mu = n_before/n_after
         self.n_i = n_before
@@ -55,7 +54,7 @@ class Spherical:
         return a + b + c
 
     def __repr__(self):
-        return "Surface(%f,%f,%f,%f)" % (self.vertex, self.R, self.n_i, self.n_t)
+        return "Surface(%f,%f,%f,%f)" % (self.n_i, self.n_t, self.R, self.vertex)
 
     def draw(self):
         """
@@ -73,7 +72,7 @@ class Spherical:
         Return True if (x,y,z) is on surface
         """
         zz = z-self.vertex
-        return abs(self.c * (x**2+y**2+zz**2) - 2*zz) < 1e-8
+        return abs(1/self.R * (x**2+y**2+zz**2) - 2*zz) < 1e-8
 
     def normal(self, x, y, z, draw=True):
         """
@@ -89,15 +88,7 @@ class Spherical:
         return u, v, w
 
     def power(self):
-        """
-        Optical power of spherical lens surface
-        args:
-            n_i - refractive index of medium from which light hits surface
-            n_t - refractive index of medium from which light leaves surface
-            R   - radius of curvature of surface [m]
-        returns
-            optical power of surface [diopters]
-        """
+        """Return optical power of surface [diopters]"""
         return (self.n_t - self.n_i) / self.R
 
     def EFL(self):
@@ -203,7 +194,7 @@ class Spherical:
         returns
             image distance from surface [m]
         """
-        u_prime = self.mu*u - y*self.c*(1-self.mu)
+        u_prime = self.mu*u - y*(1-self.mu)/self.R
         return u_prime
 
     def refract_and_move(self, y, u, d):
@@ -220,7 +211,7 @@ class Spherical:
         returns
             image distance from surface [m]
         """
-        u_prime = self.mu*u - y*self.c*(1-self.mu)
+        u_prime = self.mu*u - y*(1-self.mu)/self.R
         y_prime = y + u_prime*d
         return y_prime, u_prime
 
@@ -242,8 +233,8 @@ class Spherical:
         u_axial_prime = self.refracted(y_axial, u_axial)
         u_chief_prime = self.refracted(y_chief, u_chief)
 
-        i_axial = self.c * y_axial + u_axial
-        i_chief = self.c * y_chief + u_chief
+        i_axial = y_axial/self.R + u_axial
+        i_chief = y_chief/self.R + u_chief
 
         factor = self.mu*(self.n_t-self.n_i)/(2*invariant)
         B_axial = factor * y_axial * (u_axial_prime + i_axial)
@@ -252,7 +243,7 @@ class Spherical:
         tsc = B_axial * i_axial**2
         cc = B_axial * i_axial*i_chief
         tac = B_axial * i_chief**2
-        tpc = (1-self.mu)*self.c*invariant/(2*self.n_i)
+        tpc = (1-self.mu)/self.R*invariant/(2*self.n_i)
         dc = B_chief*i_axial*i_chief+0.5*(u_chief_prime**2-u_chief**2)
         return np.array([tsc, cc, tac, tpc, dc])
 
