@@ -2,22 +2,13 @@
 # pylint: disable=too-many-locals
 
 """
-Useful routines for individual spherical surfaces
+Useful routines for individual spherical surfaces.
 
-    Use like this
-        import pyparaxial.surface as surface
-
+Use like this::
+    import pyparaxial.surface as surface
     s = surface.Spherical(1, 1.5, 100)
     efl = s.EFL()
 
-
-Todo:
-    lots of testing
-    documentation
-
-
-Scott Prahl
-Nov 2019
 """
 
 import numpy as np
@@ -25,7 +16,7 @@ import matplotlib.pyplot as plt
 
 class Spherical:
     """
-    A class to help to ray-trace spherical surfaces
+    A class to help to ray-trace spherical surfaces.
 
     A sphere is defined by the equation:
 
@@ -36,6 +27,8 @@ class Spherical:
 
     def __init__(self, n_before, n_after, R, vertex=0):
         """
+        Initialize a new spherical surface object.
+
         Args:
             vertex: position of vertex of surface
             R:   radius of the sphere
@@ -48,18 +41,14 @@ class Spherical:
         self.n_t = n_after
 
     def __str__(self):
+        """Describe self."""
         a = "vertex = %.3f" % (self.vertex)
         b = ", radius = %.3f" % self.R
         c = ", center = %.3f" % (self.vertex+self.R)
         return a + b + c
 
-    def __repr__(self):
-        return "Surface(%f,%f,%f,%f)" % (self.n_i, self.n_t, self.R, self.vertex)
-
     def draw(self):
-        """
-        Draw representation in the zy-plane
-        """
+        """Draw representation in the zy-plane."""
         theta = np.radians(np.linspace(-15, 15, 50))
         if self.R > 0:
             theta += np.pi
@@ -68,16 +57,12 @@ class Spherical:
         plt.plot(z, y, 'k')
 
     def on_surface(self, x, y, z):
-        """
-        Return True if (x,y,z) is on surface
-        """
+        """Return True if (x,y,z) is on surface."""
         zz = z-self.vertex
         return abs(1/self.R * (x**2+y**2+zz**2) - 2*zz) < 1e-8
 
     def normal(self, x, y, z, draw=True):
-        """
-        Return direction cosines of outward normal to point (x,y,z)
-        """
+        """Return direction cosines of outward normal to point (x,y,z)."""
         z0 = self.vertex+self.R  # center of sphere
         RR = abs(self.R)
         u = x/RR
@@ -88,80 +73,53 @@ class Spherical:
         return u, v, w
 
     def power(self):
-        """Return optical power of surface [diopters]"""
+        """Return optical power of surface [diopters]."""
         return (self.n_t - self.n_i) / self.R
 
     def EFL(self):
-        """
-        Effective focal length of spherical lens surface
-        args:
-            n_i - refractive index of medium from which light hits surface
-            n_t - refractive index of medium from which light leaves surface
-            R   - radius of curvature of surface [m]
-        returns
-            optical power of surface [diopters]
-        """
+        """Effective focal length of spherical lens surface [m]."""
         return 1/self.power()
 
     def BFL(self):
-        """
-        Back focal length of a lens surface
-        args:
-            n_i - refractive index of medium from which light hits surface
-            n_t - refractive index of medium from which light leaves surface
-            R   - radius of curvature of surface [m]
-        returns
-            back focal length [m]
-        """
+        """Back focal length of a lens surface [m]."""
         return self.n_t/self.power()
 
     def FFL(self):
-        """
-        Front focal length of a lens surface
-        args:
-            n_i - refractive index of medium from which light hits surface
-            n_t - refractive index of medium from which light leaves surface
-            R   - radius of curvature of surface [m]
-        returns
-            front focal length [m]
-        """
+        """Front focal length of a lens surface [m]."""
         return -self.n_i/self.power()
 
     def image_distance(self, z_object):
         """
-        Location of the image of an object created by spherical surface
-        args:
-            n_i   - refractive index of medium from which light hits surface
-            n_t   - refractive index of medium from which light leaves surface
-            R     - radius of curvature of surface [m]
+        Location of the image of an object created by spherical surface.
+
+        Args:
             z_object - distance from surface to object [m]
-        returns
+
+        Returns:
             image distance from surface [m]
         """
         return self.n_t/(self.n_i/z_object + self.power())
 
     def object_distance(self, z_image):
         """
-        Location of an object needed to create image by spherical surface
-        args:
-            n_i   - refractive index of medium from which light hits surface
-            n_t   - refractive index of medium from which light leaves surface
-            R     - radius of curvature of surface [m]
+        Location of an object needed to create image by spherical surface.
+
+        Args:
             z_image - distance from surface to object [m]
-        returns
+
+        Returns:
             object distance from surface [m]
         """
         return self.n_i/(self.n_t/z_image - self.power())
 
     def transverse_magnification(self, z_object):
         """
-        Magnification of the image by an object created by spherical surface
-        args:
-            n_i   - refractive index of medium from which light hits surface
-            n_t   - refractive index of medium from which light leaves surface
-            R     - radius of curvature of surface [m]
+        Magnification of the image by an object created by spherical surface.
+
+        Args:
             z_object - distance from surface to object [m]
-        returns
+
+        Returns:
             image distance from surface [m]
         """
         z_image = self.image_distance(z_object)
@@ -169,13 +127,12 @@ class Spherical:
 
     def axial_magnification(self, z_object):
         """
-        Magnification of the image by an object created by spherical surface
-        args:
-            n_i   - refractive index of medium from which light hits surface
-            n_t   - refractive index of medium from which light leaves surface
-            R     - radius of curvature of surface [m]
+        Magnification of the image by an object created by spherical surface.
+
+        Args:
             z_object - distance from surface to object [m]
-        returns
+
+        Returns:
             image distance from surface [m]
         """
         z_image = self.image_distance(z_object)
@@ -183,15 +140,18 @@ class Spherical:
 
     def refracted(self, y, u):
         """
-        Refracted angle of ray exiting  of the image by an object created by spherical surface
+        Refracted angle of ray exiting surface.
+
         (assumes principal ray passes through center of surface)
-        args:
+
+        Args:
             n_i      - refractive index of medium from which light hits surface
             n_t      - refractive index of transmitted medium
             R        - radius of curvature of surface          [m]
             u        - incident angle                          [m]
             y        - height ray hits surface                 [m]
-        returns
+
+        Returns:
             image distance from surface [m]
         """
         u_prime = self.mu*u - y*(1-self.mu)/self.R
@@ -199,16 +159,19 @@ class Spherical:
 
     def refract_and_move(self, y, u, d):
         """
-        Refracted angle of ray exiting  of the image by an object created by spherical surface
+        Refract at surface and then move a distance along optical axis.
+
         (assumes principal ray passes through center of surface)
-        args:
+
+        Args:
             n_i      - refractive index of medium from which light hits surface
             n_t      - refractive index of transmitted medium
             R        - radius of curvature of surface          [m]
             u        - incident angle                          [m]
             y        - height ray hits surface                 [m]
             d        - distance to move after refraction       [m]
-        returns
+
+        Returns:
             image distance from surface [m]
         """
         u_prime = self.mu*u - y*(1-self.mu)/self.R
@@ -217,8 +180,9 @@ class Spherical:
 
     def aberrations(self, y_axial, u_axial, y_chief, u_chief):
         """
-        Paraxial angle of ray exiting  of the image by an object created by spherical surface
-        args:
+        Seidel aberrations created by spherical surface.
+
+        Args:
             n_i      - refractive index of medium from which light hits surface
             n_t      - refractive index of transmitted medium
             R        - radius of curvature of surface          [m]
@@ -226,7 +190,8 @@ class Spherical:
             u_axial  - axial ray angle at surface              [radians]
             y_chief  - chief ray height at surface             [m]
             u_chief  - chief ray angle at surface              [radians]
-        returns
+
+        Returns:
             image distance from surface [m]
         """
         invariant = self.n_i * (y_chief*u_axial - y_axial*u_chief)
@@ -248,9 +213,13 @@ class Spherical:
         return np.array([tsc, cc, tac, tpc, dc])
 
 class Stop:
+    """Aperture stops."""
+
     def __init__(self, vertex, D):
         """
-        args:
+        Initialize an aperture stop.
+
+        Args:
             z        - position of aperture
             d        - diameter of aperture
         """
@@ -259,9 +228,12 @@ class Stop:
 
     def draw(self, text=''):
         """
-        Draw the aperture
+        Draw the aperture.
+
+        Args:
             text     - a label for the aperture
-        returns
+
+        Returns:
             nothing
         """
         bar = 2
@@ -274,9 +246,13 @@ class Stop:
         plt.text(z, -r, text, ha='right', va='top')
 
 class Object:
+    """An arrow class for objects."""
+
     def __init__(self, vertex, height):
         """
-        args:
+        Initialize the arrow object.
+
+        Args:
             vertex        - position of object
             height        - height of object
         """
@@ -285,11 +261,13 @@ class Object:
 
     def draw(self, text='', arrow_size=0.05):
         """
-        Draw a vertical arrow with base on the optical axis
-        args:
+        Draw a vertical arrow with base on the optical axis.
+
+        Args:
             text       - a label for the arrow
             arrow_size - relative size of arrow head
-        returns
+
+        Returns:
             nothing
         """
         z = self.vertex
