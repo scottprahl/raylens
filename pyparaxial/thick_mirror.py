@@ -33,7 +33,7 @@ def power(n_lens, R1, R2, t=0, n_env=1):
     """
     Optical power of a thick spherical mirror
     args:
-        n_lens - index of refraction of glass in mirror [-]       
+        n_lens - index of refraction of glass in mirror [-]
         R1     - radius of curvature of first surface   [m]
         R2     - radius of curvature of second surface  [m]
         t      - thickness of glass in mirror at center [m]
@@ -49,7 +49,7 @@ def EFL(n_lens, R1, R2, t=0, n_env=1):
     """
     Effective focal length of a thick spherical mirror
     args:
-        n_lens - index of refraction of glass in mirror [-]       
+        n_lens - index of refraction of glass in mirror [-]
         R1     - radius of curvature of first surface   [m]
         R2     - radius of curvature of second surface  [m]
         t      - thickness of glass in mirror at center [m]
@@ -64,7 +64,7 @@ def BFL(n_lens, R1, R2, t=0, n_env=1):
     """
     Back focal length of a thick spherical mirror
     args:
-        n_lens - index of refraction of glass in mirror [-]       
+        n_lens - index of refraction of glass in mirror [-]
         R1     - radius of curvature of first surface   [m]
         R2     - radius of curvature of second surface  [m]
         t      - thickness of glass in mirror at center [m]
@@ -80,7 +80,7 @@ def FFL(n_lens, R1, R2, t=0, n_env=1):
     """
     Front focal length of a thick spherical mirror
     args:
-        n_lens - index of refraction of glass in mirror [-]       
+        n_lens - index of refraction of glass in mirror [-]
         R1     - radius of curvature of first surface   [m]
         R2     - radius of curvature of second surface  [m]
         t      - thickness of glass in mirror at center [m]
@@ -96,7 +96,7 @@ def hiatus(n_lens, R1, R2, t=0, n_env=1):
     """
     Hiatus or distance of a thick spherical mirror
     args:
-        n_lens - index of refraction of glass in mirror [-]       
+        n_lens - index of refraction of glass in mirror [-]
         R1     - radius of curvature of first surface   [m]
         R2     - radius of curvature of second surface  [m]
         t      - thickness of glass in mirror at center [m]
@@ -111,7 +111,7 @@ def cardinal_points(n_lens, R1, R2, t=0, n_env=1):
     """
     Cardinal points relative to first of face of thick mirror
     args:
-        n_lens - index of refraction of glass in mirror [-]       
+        n_lens - index of refraction of glass in mirror [-]
         R1     - radius of curvature of first surface   [m]
         R2     - radius of curvature of second surface  [m]
         t      - thickness of glass in mirror at center [m]
@@ -131,7 +131,7 @@ def image_distance(n_lens, R1, R2, z_object, t=0, n_env=1):
     """
     Image location of an object created by thick mirror
     args:
-        n_lens - index of refraction of glass in mirror [-]       
+        n_lens - index of refraction of glass in mirror [-]
         R1     - radius of curvature of first surface   [m]
         R2     - radius of curvature of second surface  [m]
         t      - thickness of glass in mirror at center [m]
@@ -147,7 +147,7 @@ def object_distance(n_lens, R1, R2, z_image, t=0, n_env=1):
     """
     Location of an object needed to create image by thick mirror
     args:
-        n_lens - index of refraction of glass in mirror [-]       
+        n_lens - index of refraction of glass in mirror [-]
         R1     - radius of curvature of first surface   [m]
         R2     - radius of curvature of second surface  [m]
         t      - thickness of glass in mirror at center [m]
@@ -163,7 +163,7 @@ def transverse_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
     """
     Magnification of the image by an object created by thick mirror
     args:
-        n_lens - index of refraction of glass in mirror [-]       
+        n_lens - index of refraction of glass in mirror [-]
         R1     - radius of curvature of first surface   [m]
         R2     - radius of curvature of second surface  [m]
         t      - thickness of glass in mirror at center [m]
@@ -179,7 +179,7 @@ def axial_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
     """
     Magnification of the image by an object created by thick mirror
     args:
-        n_lens - index of refraction of glass in mirror [-]       
+        n_lens - index of refraction of glass in mirror [-]
         R1     - radius of curvature of first surface   [m]
         R2     - radius of curvature of second surface  [m]
         t      - thickness of glass in mirror at center [m]

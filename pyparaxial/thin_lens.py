@@ -65,7 +65,7 @@ class Lens:
 
     """
 
-    def __init__(self, n_lens, R1, R2, n_before=1, n_after=1, vertex=10, D=25):
+    def __init__(self, n_lens, R1, R2, n_before=1, n_after=1, vertex=0, D=25, abbe=65):
         """
         Create a thin lens data object using known radii of curvature.
 
@@ -85,6 +85,7 @@ class Lens:
         self.n_before = n_before
         self.n_after = n_after
         self.D = D
+        self.abbe = abbe
 
     def draw(self, text='', arrow_size=0.05):
         """
@@ -406,6 +407,42 @@ class Lens:
         z_t = pc + 3 * ac
         return z_t
 
+    def TAchC(self, z_object, h):
+        """
+        First order transverse axial color
+        args:
+            z_object - location of object                    [m]
+            h        - height of ray at lens                 [m]
+        returns
+            transverse axial color                           [m]
+        """
+        tachc = h**2*self.power()/(self.abbe * self.u_k_prime(z_object, h))
+        return tachc
+
+    def TchC(self, z_object, h):
+        """
+        First order lateral color
+        args:
+            z_object - location of object                    [m]
+            h        - height of ray at lens                 [m]
+        returns
+            lateral axial color                              [m]
+        """
+        return 0
+
+    def TAchC(self, z_object, h):
+        """
+        First order transverse axial color
+        args:
+            z_object - location of object                    [m]
+            h        - height of ray at lens                 [m]
+        returns
+            transverse axial color                           [m]
+        """
+        P = 1400 * self.abbe
+        tachc = h**2*self.power()/(self.abbe * self.u_k_prime(z_object, h))
+        return tachc
+
     def natural_stop(self, z_object):
         """
         Natural stop position to eliminate coma in a thin lens.
@@ -489,7 +526,7 @@ class Lens:
         blur = abs(tsc/2)
         return blur
 
-    def _min_chromatic_blur(self, abbe, h):
+    def _min_chromatic_blur(self, h):
         """
         Return the minimum chromatic blur diameter.
 
@@ -503,7 +540,7 @@ class Lens:
         efl = self.EFL()
         D = 2 * h
         f_number = efl/D
-        blur = efl/(2*abbe*f_number)
+        blur = efl/(2*self.abbe*f_number)
         return abs(blur)
 
     def _min_comatic_blur(self, z_object, h, H):
@@ -793,8 +830,9 @@ class MinSpherical(Lens):
             n_lens   - index of refraction of lens           [-]
             f        - focal length of thin lens             [m]
             z_object - object distance from vertex           [m]
+            
         Returns:
-            lens shape that minimizes TSC              [-]
+            Lens object that minimizes spherical aberrations
         """
         z_image = 1/(1/z_object+1/f)
         p = (1/z_image+1/z_object)/(1/z_object-1/z_image)
@@ -802,4 +840,31 @@ class MinSpherical(Lens):
         alpha = 2*f*(n_lens-1)
         R1 = alpha/(shape+1) if shape != -1 else np.inf
         R2 = alpha/(shape-1) if shape != 1 else np.inf
+        super().__init__(n_lens, R1, R2)
+
+class Aplanatic(Lens):
+    """
+    Convenience class to create a new aplanatic thin lens with no
+    spherical or comatic aberrations (Mahajan 5.10.5).  Note that
+    the index of refraction is no longer a free parameter, but is
+    determined by the choice of f and z_object.
+    """
+    def __init__(self, f, z_object):
+        """
+        News thin lens that minimizes transverse spherical aberration
+        args:
+            f        - focal length of thin lens       [m]
+            z_object - location of object              [m]
+        returns:
+            thin lens object that minimizes spherical and comatic
+        """
+        if z_object * f < 0:
+            n_lens = f/(z_object+f)
+            R1 = -(n_lens-1)/n_lens *f
+            R2 = -(n_lens-1)/(n_lens+1)*f
+        else:
+            n_lens = (z_object+f)/f
+            R1 = (n_lens-1)/(n_lens+1)*f
+            R2 = (n_lens-1)/n_lens *f
+
         super().__init__(n_lens, R1, R2)

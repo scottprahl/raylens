@@ -190,7 +190,7 @@ class Lens:
 
     def back_surface(self):
         """
-        Surface object for the front surface
+        Surface object for the back surface
         """
         s = surface.Spherical(self.n_lens, self.n_after, self.R2, self.vertex+self.t)
         return s
@@ -287,3 +287,87 @@ class Lens:
         bfl = self.BFL()
         plt.plot([ffl, bfl], [0, 0], 'o', color='black', markersize=6)
         plt.axhline(0, color='black', linestyle='-.')
+
+class ComaFree(Lens):
+    """
+    Convenience class to create a coma-free thin lens
+    """
+    def __init__(self, n_lens, f, t, z_object):
+        """
+        New thick lens with no coma for a specific object distance
+        args:
+            n_lens   - index of refraction of lens     [-]
+            f        - focal length of thin lens       [m]
+            z_object - location of object              [m]
+        returns:
+            lens shape that eliminates coma            [-]
+        """
+        z_image = 1/(1/z_object+1/f)
+        p = (1/z_image+1/z_object)/(1/z_object-1/z_image)
+        G = (2*n_lens+1)/(4*n_lens)
+        W = (n_lens+1)/(4*n_lens*(n_lens-1))
+        shape = -G/W * p
+        alpha = 2*f*(n_lens-1)
+        R1 = alpha/(shape+1) if shape != -1 else np.inf
+
+        denom = n_lens*(2*n_lens+1)-2*(n_lens+2)
+        if denom == 0:
+            R2 = np.inf
+        else:
+            R2 = (n_lens-1)*(2*(n_lens+2)*f-(2*n_lens+1)*t)/denom
+        super().__init__(n_lens, R1, R2, t)
+
+
+class MinSpherical(Lens):
+    """
+    Convenience class to create a new thick lens with minimal
+    spherical aberration (Riedl 2009, eqn 4.5)
+    """
+    def __init__(self, n_lens, f, t, z_object):
+        """
+        News thin lens that minimizes spherical aberration
+        args:
+            n_lens   - index of refraction of lens     [-]
+            f        - focal length of thin lens       [m]
+            z_object - location of object              [m]
+        returns:
+            lens shape that minimizes TSC              [-]
+        """
+        z_image = 1/(1/z_object+1/f)
+        p = (1/z_image+1/z_object)/(1/z_object-1/z_image)
+        shape = -2*(n_lens**2-1)*p/(n_lens+2)
+        alpha = 2*f*(n_lens-1)
+        R1 = alpha/(shape+1) if shape != -1 else np.inf
+
+        denom = n_lens*(2*n_lens+1)-2*(n_lens+2)
+        if denom == 0:
+            R2 = np.inf
+        else:
+            R2 = (n_lens-1)*(2*(n_lens+2)*f-(2*n_lens+1)*t)/denom
+        super().__init__(n_lens, R1, R2, t)
+
+class Aplanatic(Lens):
+    """
+    Convenience class to create a new aplanatic thin lens with no
+    spherical or comatic aberrations (Mahajan 5.10.5).  Note that
+    the index of refraction is no longer a free parameter, but is
+    determined by the choice of f and z_object.
+    """
+    def __init__(self, f, z_object, t):
+        """
+        News thin lens that minimizes transverse spherical aberration
+        args:
+            f        - focal length of thin lens       [m]
+            z_object - location of object              [m]
+        returns:
+            lens object that minimizes spherical and comatic
+        """
+        if z_object * f < 0:
+            n_lens = f/(z_object+f)
+            R1 = -(n_lens-1)/n_lens *f
+            R2 = (n_lens-1) * (f + t)/(1 + n_lens)
+        else:
+            n_lens = (z_object+f)/f
+            R1 = (n_lens-1)/(n_lens+1)*f
+            R2 = (n_lens-1) * (f + t - t/n_lens)/n_lens
+        super().__init__(n_lens, R1, R2)
