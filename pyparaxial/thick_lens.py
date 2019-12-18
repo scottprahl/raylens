@@ -6,32 +6,14 @@
 # pylint: disable=too-many-public-methods
 
 """
-Useful routines for a single thin lens
+Useful routines for a single thick lens.
 
-    Use like this
-        import pyparaxial.thiself.n_lens as thin
+Use like this:
+        import pyparaxial.thick_lens as thick
 
-Relations between the third-order aberration names:
-
-Seidel   Smith    OSLO
-   S_1     TSC     SA3   W040   transverse spherical contribution
-   S_2      CC    CMA3   W131   sagittal coma contribution
-   S_3     TAC    AST3   W222   transverse astigmatism contribution
-   S_4     TPC    PTZ3   W220?  transverse Petzval contribution
-   S_5      DC    DIS3   W311   distortion contribution
-
-            SC           longitudinal spherical contribution
-           3CC           tangential coma contribution
-            AC           longitudinal astigmatism contribution
-            PC           longitudinal Petzval contribution
-
-Relation
 Todo:
-    lots of testing
-    documentation
-
-Scott Prahl
-Dec 2019
+*    lots of testing
+*    documentation
 """
 
 
@@ -44,12 +26,12 @@ import pyparaxial.ray as ray
 
 
 class Lens:
-    """
-    A class to do calculations for a paraxial thick lens
-    """
+    """A class to do calculations for a paraxial thick lens."""
 
     def __init__(self, n_lens, R1, R2, t, n_before=1, n_after=1, vertex=0, D=25):
         """
+        Initialize thick lens object.
+        
         Args:
             n_lens:   index of refraction of thin lens               [-]
             R1:       radius curvature of front surface              [m]
@@ -70,33 +52,28 @@ class Lens:
 
     def power(self):
         """Effective power of a thick lens [diopters]."""
-        
         phi1 = (self.n_lens - self.n_before)/self.R1
         phi2 = (self.n_after - self.n_lens)/self.R2
         return phi1 + phi2 - self.t*phi1*phi2/self.n_lens
 
     def EFL(self):
         """Effective focal length of a thick lens [m]."""
-        
         return 1/self.power()
 
     def BFL(self):
         """Back focal length of a thick lens [m]."""
-        
         phi = self.power()
         phi1 = (self.n_lens - self.n_before)/self.R1
         return (1-self.t*phi1*self.n_after/self.n_lens)/phi
 
     def FFL(self):
         """Front focal length of a thick lens [m]."""
-        
         phi = self.power()
         phi2 = (self.n_after - self.n_lens)/self.R2
         return (self.t*phi2*self.n_before/self.n_lens-1)/phi
 
     def hiatus(self):
-        """Hiatus or distance between principal planes [m]."""
-        
+        """Distance or hiatus between principal planes [m]."""
         phi = self.power()
         phi1 = (self.n_lens - self.n_before)/self.R1
         phi2 = (self.n_after - self.n_lens)/self.R2
@@ -137,16 +114,11 @@ class Lens:
 
     def object_distance(self, z_image):
         """
-        Object location of an image created with a thick lens
-        UNTESTED!!!!
+        Object location of an image created with a thick lens.
+
         Args:
-            n_lens   - index of refraction of lens
-            R1       - radius of curvature of first surface [m]
-            R2       - radius of curvature of second surface [m]
-            z_image  - location of image [m]
-            t        - thickness of lens at center [m]
-            n_before - index of refraction before lens
-            n_after  - index of refraction after lens
+            z_image: location of image relative to front vertex [m]
+            
         Returns:
             object position [m]
         """
@@ -156,9 +128,11 @@ class Lens:
 
     def transverse_magnification(self, z_object):
         """
-        Transverse magnification of an object passing through a thick lens
+        Transverse magnification of a thick lens.
+        
         Args:
-            z_object- location of object [m]
+            z_object: location of object relative to front vertex [m]
+            
         Returns:
             transverse magnification of image [m]
         """
@@ -167,14 +141,11 @@ class Lens:
 
     def axial_magnification(self, z_object):
         """
-        Transverse magnification of an object passing through a thick lens
+        Transverse magnification of an object passing through a thick lens.
+        
         Args:
-            n_lens  - index of refraction of lens
-            R1      - radius of curvature of first surface [m]
-            R2      - radius of curvature of second surface [m]
             z_object- location of object [m]
-            t       - thickness of lens at center [m]
-            n_env   - index of refraction of environment
+
         Returns:
             transverse magnification of image [m]
         """
@@ -182,22 +153,19 @@ class Lens:
         return z_image**2/z_object**2
 
     def front_surface(self):
-        """
-        Surface object for the front surface
-        """
+        """Create surface object for the front surface."""
         s = surface.Spherical(self.n_before, self.n_lens, self.R1, self.vertex)
         return s
 
     def back_surface(self):
-        """
-        Surface object for the back surface
-        """
+        """Create surface object for the back surface."""
         s = surface.Spherical(self.n_lens, self.n_after, self.R2, self.vertex+self.t)
         return s
 
     def lens_polygon(self):
         """
-        Create a lens polygon in the zy-plane
+        Create a lens polygon in the zy-plane.
+        
         Returns:
             a polygon to attach to an axis
         """
@@ -235,17 +203,15 @@ class Lens:
 
     def draw_system(self, z_object, h_object, stop=None, virtual=True, rays=True):
         """
-        Draw a ray trace for a lens with diameter D located at z=0
+        Draw a ray trace for a lens with diameter D located at z=0.
+        
         Args:
             z_object   - position of object
             h_object   - height of object
             stop   - aperture object
             virtual    - include lines to virtual image
             rays       - include rays in drawing
-        Returns:
-            nothing
         """
-
         fig, ax = plt.subplots()
         p = self.lens_polygon()
         ax.add_patch(p)
@@ -289,17 +255,18 @@ class Lens:
         plt.axhline(0, color='black', linestyle='-.')
 
 class ComaFree(Lens):
-    """
-    Convenience class to create a coma-free thin lens
-    """
+    """A class for coma-free thick lenses."""
+    
     def __init__(self, n_lens, f, t, z_object):
         """
-        New thick lens with no coma for a specific object distance
-        args:
+        Initialize a thick lens having no coma for a specified conditions.
+        
+        Args:
             n_lens   - index of refraction of lens     [-]
             f        - focal length of thin lens       [m]
             z_object - location of object              [m]
-        returns:
+            
+        Returns:
             lens shape that eliminates coma            [-]
         """
         z_image = 1/(1/z_object+1/f)
@@ -319,14 +286,15 @@ class ComaFree(Lens):
 
 
 class MinSpherical(Lens):
-    """
-    Convenience class to create a new thick lens with minimal
-    spherical aberration (Riedl 2009, eqn 4.5)
-    """
+    """Thick lens with minimum spherical aberration."""
+    
     def __init__(self, n_lens, f, t, z_object):
         """
-        News thin lens that minimizes spherical aberration
-        args:
+        Create thick lens with minimal spherical aberration.
+
+        Equations from Riedl 2009, eqn 4.5)
+
+        Args:
             n_lens   - index of refraction of lens     [-]
             f        - focal length of thin lens       [m]
             z_object - location of object              [m]
@@ -347,19 +315,23 @@ class MinSpherical(Lens):
         super().__init__(n_lens, R1, R2, t)
 
 class Aplanatic(Lens):
-    """
-    Convenience class to create a new aplanatic thin lens with no
-    spherical or comatic aberrations (Mahajan 5.10.5).  Note that
-    the index of refraction is no longer a free parameter, but is
-    determined by the choice of f and z_object.
-    """
+    """Aplanatic thick lens with no coma or spherical aberration."""
+
     def __init__(self, f, z_object, t):
         """
-        News thin lens that minimizes transverse spherical aberration
-        args:
+        Initialize a new aplanatic thick lens for specific conditions.
+        
+        Create an aplanatic thin lens with no spherical or comatic 
+        aberrations using equations from Mahajan 5.10.5.  
+        
+        Note that the index of refraction is no longer a free parameter, 
+        but is determined by the choice of f and z_object.
+
+        Args:
             f        - focal length of thin lens       [m]
             z_object - location of object              [m]
-        returns:
+            
+        Returns:
             lens object that minimizes spherical and comatic
         """
         if z_object * f < 0:
