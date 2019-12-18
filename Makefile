@@ -18,3 +18,19 @@ help:
 # "make mode" option.  $(O) is meant as a shortcut for $(SPHINXOPTS).
 %: Makefile
 	@$(SPHINXBUILD) -M $@ "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
+
+clean:
+	rm -rf _build api
+	
+check:
+	-pylint pyparaxial/ray.py
+	-pep257 pyparaxial/ray.py
+	-pylint pyparaxial/surface.py
+	-pep257 pyparaxial/surface.py
+	-pylint pyparaxial/mirror.py
+	-pep257 pyparaxial/mirror.py
+	-pylint pyparaxial/thin_lens.py
+	-pep257 pyparaxial/thin_lens.py
+	-pylint pyparaxial/thick_lens.py
+	-pep257 pyparaxial/thick_lens.py
+	
