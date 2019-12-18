@@ -1,4 +1,4 @@
-Pyparaxial documentation
+raylens documentation
 ======================================
 
 .. toctree::
@@ -18,12 +18,12 @@ Pyparaxial documentation
 
 .. include:: README.md
 
-.. automodapi:: pyparaxial.thin_lens
+.. automodapi:: raylens.thin_lens
 
-.. automodapi:: pyparaxial.ray
+.. automodapi:: raylens.ray
 
-.. automodapi:: pyparaxial.thick_lens
+.. automodapi:: raylens.thick_lens
 
-.. automodapi:: pyparaxial.surface
+.. automodapi:: raylens.surface
 
-.. automodapi:: pyparaxial.mirror
+.. automodapi:: raylens.mirror

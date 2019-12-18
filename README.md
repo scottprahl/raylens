@@ -1,4 +1,4 @@
-pyparaxial
+raylens
 ===========
 
 A basic collection of routines to calculate parameters for lenses.
@@ -20,27 +20,27 @@ Installation
 
 Use pip
 
-    pip install pyparaxial
+    pip install raylens
 
 Alternatively you can install from github
 
-    git clone https://github.com/scottprahl/pyparaxial.git
+    git clone https://github.com/scottprahl/raylens.git
 
-and add the pyparaxial directory to your PYTHONPATH
+and add the raylens directory to your PYTHONPATH
 
 Contribute
 ----------
 
-- Source Code: <https://github.com/scottprahl/pyparaxial/>
+- Source Code: <https://github.com/scottprahl/raylens/>
 
 Support
 -------
 
 If you are having issues, please let us know by submitting your problem to 
 
-- Issue Tracker: <https://github.com/scottprahl/pyparaxial/issues>
+- Issue Tracker: <https://github.com/scottprahl/raylens/issues>
 
 License
 -------
 
-pyparaxial is licensed under the BSD license.
+raylens is licensed under the BSD license.

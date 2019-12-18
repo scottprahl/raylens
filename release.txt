@@ -7,9 +7,9 @@ Releasing a new version
   pyroma -d .
 
 # versioning
-update the version in setup.py and pyparaxial/__init__.py
+update the version in setup.py and raylens/__init__.py
 
-  git commit setup.py pyparaxial/__init__.py -m 'update version'
+  git commit setup.py raylens/__init__.py -m 'update version'
   git push
 
 update CHANGELOG.txt using `git shortlog`
@@ -28,6 +28,6 @@ update CHANGELOG.txt using `git shortlog`
 # test the install by removing local developer version
 # installing, then uninstalling, then restoring developer version
   conda develop -u .
-  pip install pyparaxial
-  pip uninstall pyparaxial
+  pip install raylens
+  pip uninstall raylens
   conda develop .

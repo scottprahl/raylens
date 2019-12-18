@@ -10,7 +10,7 @@ Useful routines for a single thin lens.
 
 Use like this::
 
-    import pyparaxial.thin_lens as thin
+    import raylens.thin_lens as thin
 
 find the image distance for DCX lens with f=100::
 
@@ -65,7 +65,7 @@ Todo:
 
 import numpy as np
 import matplotlib.pyplot as plt
-import pyparaxial.surface as surface
+import raylens.surface as surface
 
 class Lens:
     """

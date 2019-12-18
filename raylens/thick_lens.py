@@ -9,7 +9,7 @@
 Useful routines for a single thick lens.
 
 Use like this:
-        import pyparaxial.thick_lens as thick
+        import raylens.thick_lens as thick
 
 Todo:
 *    lots of testing
@@ -21,8 +21,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon
 
-import pyparaxial.surface as surface
-import pyparaxial.ray as ray
+import raylens.surface as surface
+import raylens.ray as ray
 
 
 class Lens:

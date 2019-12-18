@@ -7,7 +7,7 @@
 Useful routines for individual spherical surfaces
 
     Use like this
-        import pyparaxial.one_surface
+        import raylens.one_surface
 
 Todo:
     lots of testing

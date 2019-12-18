@@ -4,7 +4,7 @@
 Useful routines for mirror surfaces
 
     Use like this
-        import pyparaxial.thick_mirror
+        import raylens.thick_mirror
 
 Todo:
     lots of testing

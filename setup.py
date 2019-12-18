@@ -11,11 +11,11 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 from setuptools import setup
 
 setup(
-	name='pyparaxial',
-	packages=['pyparaxial'],
+	name='raylens',
+	packages=['raylens'],
 	version='0.1.0',
 	description='Simple Lens Calculations',
-	url='https://github.com/scottprahl/pyparaxial.git',  
+	url='https://github.com/scottprahl/raylens.git',  
 	author='Scott Prahl',
 	author_email='scott.prahl@oit.edu',
 	license='MIT',

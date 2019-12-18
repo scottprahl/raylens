@@ -5,7 +5,7 @@
 Useful routines for individual spherical surfaces.
 
 Use like this::
-    import pyparaxial.surface as surface
+    import raylens.surface as surface
     s = surface.Spherical(1, 1.5, 100)
     efl = s.EFL()
 

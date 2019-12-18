@@ -4,7 +4,7 @@
 Useful routines for lenses with two spherical surfaces
 
     Use like this
-        import pyparaxial.two_lenses
+        import raylens.two_lenses
 
 Todo:
     lots of testing

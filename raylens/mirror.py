@@ -4,11 +4,11 @@
 Useful routines for mirror surfaces.
 
 Use like this::
-    import pyparaxial.mirror as mirror
+    import raylens.mirror as mirror
 
 """
 
-import pyparaxial.surface as surface
+import raylens.surface as surface
 
 class Spherical(surface.Spherical):
     """

@@ -23,14 +23,14 @@ clean:
 	rm -rf _build api
 	
 check:
-	-pylint pyparaxial/ray.py
-	-pep257 pyparaxial/ray.py
-	-pylint pyparaxial/surface.py
-	-pep257 pyparaxial/surface.py
-	-pylint pyparaxial/mirror.py
-	-pep257 pyparaxial/mirror.py
-	-pylint pyparaxial/thin_lens.py
-	-pep257 pyparaxial/thin_lens.py
-	-pylint pyparaxial/thick_lens.py
-	-pep257 pyparaxial/thick_lens.py
+	-pylint raylens/ray.py
+	-pep257 raylens/ray.py
+	-pylint raylens/surface.py
+	-pep257 raylens/surface.py
+	-pylint raylens/mirror.py
+	-pep257 raylens/mirror.py
+	-pylint raylens/thin_lens.py
+	-pep257 raylens/thin_lens.py
+	-pylint raylens/thick_lens.py
+	-pep257 raylens/thick_lens.py
 	

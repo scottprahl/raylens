@@ -1,17 +1,17 @@
 """
 ================================================================================
-pyparaxial: simple calculations with spherical surfaces and lenses
+raylens: simple calculations with spherical surfaces and lenses
 ================================================================================
 
-    http://github.com/scottprahl/pyparaxial
+    http://github.com/scottprahl/raylens
 
 Usage:
 
-import pyparaxial.one_surface
-import pyparaxial.thin_lens
-import pyparaxial.two_lenses
-import pyparaxial.thick_lens
-import pyparaxial.mirror
+import raylens.one_surface
+import raylens.thin_lens
+import raylens.two_lenses
+import raylens.thick_lens
+import raylens.mirror
 
 """
 __author__ = 'Scott Prahl'

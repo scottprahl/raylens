@@ -17,7 +17,7 @@
 
 # -- Project information -----------------------------------------------------
 
-project = 'Pyparaxial'
+project = 'raylens'
 copyright = '2019, Scott Prahl'
 author = 'Scott Prahl'
 

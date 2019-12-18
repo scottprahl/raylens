@@ -7,7 +7,7 @@
 Useful routines for groups of spherical surfaces
 
     Use like this
-        import pyparaxial.layout as layout
+        import raylens.layout as layout
 
 Todo:
     add drawing
@@ -25,7 +25,7 @@ __all__ = [
 import numpy as np
 import matplotlib.pyplot as plt
 
-import pyparaxial.surface as surface
+import raylens.surface as surface
 
 
 def raytrace(n, R, d, y_object, u_object):
