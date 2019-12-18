@@ -8,20 +8,24 @@
 """
 Useful routines for a single thin lens.
 
-    Use like this
-        import pyparaxial.thiself.n_lens as thin
+Use like this::
 
-    # find the image distance for DCX lens with f=100
+    import pyparaxial.thin_lens as thin
+
+find the image distance for DCX lens with f=100::
+
     n = 1.5
     R1 = 100
     R2 = -100
     lens = thin.Lens(1.5, 100, -100)
 
-    # same thing but now specifying just the focal length
+same thing but now specifying just the focal length::
+
     f = 100
     lens = thin.Simple(f)
 
-    # same thing but explicitly specifying the Coddington shape (=0)
+same thing but explicitly specifying the Coddington shape (=0)::
+
     n = 1.5
     f = 100
     shape = 0
@@ -30,25 +34,32 @@ Useful routines for a single thin lens.
 
 Relations between the third-order aberration names:
 
-Seidel   Smith    OSLO
-   S_1     TSC     SA3   W040   transverse spherical contribution
-   S_2      CC    CMA3   W131   sagittal coma contribution
-   S_3     TAC    AST3   W222   transverse astigmatism contribution
-   S_4     TPC    PTZ3   W220?  transverse Petzval contribution
-   S_5      DC    DIS3   W311   distortion contribution
++--------+--------+--------+--------+---------------------------------------+
+|Seidel  | Smith  |  OSLO  |  Wave  |                                       |
++--------+--------+--------+--------+---------------------------------------+
+|   S_1  |   TSC  |   SA3  |   W040 | transverse spherical contribution     |
++--------+--------+--------+--------+---------------------------------------+
+|   S_2  |    CC  |  CMA3  |   W131 | sagittal coma contribution            |
++--------+--------+--------+--------+---------------------------------------+
+|   S_3  |   TAC  |  AST3  |   W222 | transverse astigmatism contribution   |
++--------+--------+--------+--------+---------------------------------------+
+|   S_4  |   TPC  |  PTZ3  |  W220? | transverse Petzval contribution       |
++--------+--------+--------+--------+---------------------------------------+
+|   S_5  |    DC  |  DIS3  |   W311 | distortion contribution               |
++--------+--------+--------+--------+---------------------------------------+
+|        |    SC  |        |        | longitudinal spherical contribution   |
++--------+--------+--------+--------+---------------------------------------+
+|        |   3CC  |        |        | tangential coma contribution          |
++--------+--------+--------+--------+---------------------------------------+
+|        |    AC  |        |        | longitudinal astigmatism contribution |
++--------+--------+--------+--------+---------------------------------------+
+|        |    PC  |        |        | longitudinal Petzval contribution     |
++--------+--------+--------+--------+---------------------------------------+
 
-            SC           longitudinal spherical contribution
-           3CC           tangential coma contribution
-            AC           longitudinal astigmatism contribution
-            PC           longitudinal Petzval contribution
-
-Relation
 Todo:
-    lots of testing
-    documentation
 
-Scott Prahl
-Dec 2019
+* lots of testing
+* documentation
 """
 
 
@@ -409,39 +420,55 @@ class Lens:
 
     def TAchC(self, z_object, h):
         """
-        First order transverse axial color
-        args:
+        First-order transverse axial color.
+
+        Args:
             z_object - location of object                    [m]
             h        - height of ray at lens                 [m]
-        returns
-            transverse axial color                           [m]
         """
         tachc = h**2*self.power()/(self.abbe * self.u_k_prime(z_object, h))
         return tachc
+
+    def LchC(self, z_object, h):
+        """
+        First-order longitudinal axial color.
+
+        Args:
+            z_object - location of object                    [m]
+            h        - height of ray at lens                 [m]
+        """
+        return self.TSchC(z_object, h)//(-self.u_k_prime(z_object, h))
 
     def TchC(self, z_object, h):
         """
-        First order lateral color
-        args:
+        First-order lateral color.
+
+        Args:
             z_object - location of object                    [m]
             h        - height of ray at lens                 [m]
-        returns
-            lateral axial color                              [m]
         """
         return 0
 
-    def TAchC(self, z_object, h):
+    def TSchC(self, z_object, h):
         """
-        First order transverse axial color
-        args:
+        Transverse secondary spectrum contribution.
+
+        Args:
             z_object - location of object                    [m]
             h        - height of ray at lens                 [m]
-        returns
-            transverse axial color                           [m]
         """
         P = 1400 * self.abbe
-        tachc = h**2*self.power()/(self.abbe * self.u_k_prime(z_object, h))
-        return tachc
+        return P * self.TAchC(z_object, h)
+
+    def SchC(self, z_object, h):
+        """
+        Longitudinal secondary spectrum contribution.
+
+        Args:
+            z_object - location of object                    [m]
+            h        - height of ray at lens                 [m]
+        """
+        return self.TSchC(z_object, h)//(-self.u_k_prime(z_object, h))
 
     def natural_stop(self, z_object):
         """
@@ -735,7 +762,6 @@ class Lens:
             virtual  - include lines to virtual image
             rays     - include rays in drawing
         """
-
         self.draw()
 
         obj = surface.Object(z_object, h_object)
@@ -830,7 +856,7 @@ class MinSpherical(Lens):
             n_lens   - index of refraction of lens           [-]
             f        - focal length of thin lens             [m]
             z_object - object distance from vertex           [m]
-            
+
         Returns:
             Lens object that minimizes spherical aberrations
         """
@@ -844,18 +870,24 @@ class MinSpherical(Lens):
 
 class Aplanatic(Lens):
     """
-    Convenience class to create a new aplanatic thin lens with no
-    spherical or comatic aberrations (Mahajan 5.10.5).  Note that
-    the index of refraction is no longer a free parameter, but is
+    Create an aplanatic thin lens.
+
+    An aplanatic thin lens has no spherical or comatic aberrations
+    (Mahajan 5.10.5).
+
+    Note that the index of refraction is no longer a free parameter, but is
     determined by the choice of f and z_object.
     """
+
     def __init__(self, f, z_object):
         """
-        News thin lens that minimizes transverse spherical aberration
-        args:
+        Initialize an aplanatic thin lens.
+
+        Args:
             f        - focal length of thin lens       [m]
             z_object - location of object              [m]
-        returns:
+
+        Returns:
             thin lens object that minimizes spherical and comatic
         """
         if z_object * f < 0:
