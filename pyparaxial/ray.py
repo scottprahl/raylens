@@ -2,33 +2,25 @@
 # pylint: disable=too-many-locals
 
 """
-Useful routines for individual spherical surfaces
+Useful routines for individual spherical surfaces.
 
-    Use like this
-        import pyparaxial.ray as ray
-
+Use like this::
+    import pyparaxial.ray as ray
     r = ray.Paraxial(1, 1.5, 100)
     efl = s.EFL()
 
-
-Todo:
-    lots of testing
-    documentation
-
-Scott Prahl
-Dec 2019
 """
 
 import numpy as np
 import matplotlib.pyplot as plt
 
 class Paraxial():
-    """
-    A 2D ray specified by a starting point (z,y) and paraxial anglew
-    """
+    """A 2D ray specified by a starting point (z,y) and paraxial angle u."""
 
     def __init__(self, z, y, u):
         """
+        Initialize a paraxial ray.
+        
         Args:
             z: position along optical axis   [m]
             y: height above optical axis     [m]
@@ -39,14 +31,13 @@ class Paraxial():
         self.u = u
 
     def __str__(self):
+        """Describe self."""
         return "z=%.2f y=%.2f u=%.4f" % (self.y, self.z, self.u)
-
-    def __repr__(self):
-        return "ParaxialRay(%f,%f,%f)" % (self.z, self.y, self.u)
 
     def move_to_plane(self, t, draw=True):
         """
-        Move ray to new coordinate along optical axis
+        Move ray to new coordinate along optical axis.
+        
         Args:
             t:    distance to move along optical axis   [m]
             draw: boolean if drawing is desired         [True]
@@ -62,8 +53,10 @@ class Paraxial():
 
     def move_and_bend(self, surface, t, draw=True):
         """
-        Move ray to surface and refract at that surface
+        Move ray to surface and refract at that surface.
+        
         Feder section A (complicated because we use direction cosines)
+        
         Args:
             surface: Surface object
             t:       distance to move along optical axis   [m]
@@ -76,12 +69,12 @@ class Paraxial():
         self.u = up
 
 class Exact:
-    """
-    A 3D ray specified by a starting point and a set of direction cosines
-    """
+    """A 3D ray specified by a starting point and a set of direction cosines."""
 
     def __init__(self, xyz, uvw):
         """
+        Initialize a 3D ray.
+        
         Args:
             xyz: array describing the starting point for the ray
             uvw: array with the direction cosines
@@ -94,19 +87,16 @@ class Exact:
         self.w = uvw[2]
 
     def __str__(self):
+        """Describe self with implicit check on direction cosines."""
         a = "xyz=[%.3f,%.3f,%.3f]" % (self.x, self.y, self.z)
         b = "uvw=[%.3f,%.3f,%.3f]" % (self.u, self.v, self.w)
         length = np.sqrt(self.u**2 + self.v**2 + self.w**2)
         return a + ", " + b + " norm=%.4f" % length
 
-    def __repr__(self):
-        a = "[%f,%f,%f]" % (self.x, self.y, self.z)
-        b = "[%f,%f,%f]" % (self.u, self.v, self.w)
-        return "ExactRay(" + a + ", " + b + ")"
-
     def move_to_plane(self, t, draw=True):
         """
-        Move ray to new coordinate along optical axis
+        Move ray to new coordinate along optical axis.
+        
         Args:
             t:    distance to move along optical axis   [m]
             draw: boolean if drawing is desired         [True]
@@ -126,14 +116,15 @@ class Exact:
 
     def move_and_bend(self, surface, t, draw=True):
         """
-        Move ray to surface and refract at that surface
+        Move ray to surface and refract at that surface.
+        
         1951 Feder paper (equations 1-9)
+        
         Args:
             surface: Surface object
             t:       distance to move along optical axis   [m]
             draw:    boolean if drawing is desired         [True]
         """
-
         original_z = self.z
         self.z -= surface.vertex + t
 
