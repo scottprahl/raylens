@@ -558,7 +558,6 @@ class Lens:
         Return the minimum chromatic blur diameter.
 
         Args:
-            abbe     - Abbe number                           [-]
             h        - height of ray at lens                 [m]
 
         Returns:
@@ -598,12 +597,11 @@ class Lens:
         """
         return abs(2*self.TAC(z_object, h, H))
 
-    def blurs(self, abbe, z_object, h, H):
+    def blurs(self, z_object, h, H):
         """
         Spherical, Chromatic, Comatic, and Astigmatic blur diameters.
 
         Args:
-            abbe     - Abbe number                           [-]
             z_object - object distance from vertex           [m]
             h        - height of ray at lens                 [m]
             H        - height of ray in image plane          [m]
@@ -612,7 +610,7 @@ class Lens:
             min_comatic_blur_diameter                        [m]
         """
         sph_blur = self._min_spherical_blur(z_object, h)
-        chr_blur = self._min_chromatic_blur(abbe, h)
+        chr_blur = self._min_chromatic_blur(h)
         com_blur = self._min_comatic_blur(z_object, h, H)
         ast_blur = self._min_astigmatic_blur(z_object, h, H)
         return np.array([sph_blur, chr_blur, com_blur, ast_blur])

@@ -1,9 +1,11 @@
 pyparaxial
-========
+===========
 
 A basic collection of routines to calculate parameters for lenses.
 
-## Usage
+Usage
+--------
+
 For examples, see the doc directory
 
 
