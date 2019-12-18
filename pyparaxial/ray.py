@@ -20,7 +20,7 @@ class Paraxial():
     def __init__(self, z, y, u):
         """
         Initialize a paraxial ray.
-        
+
         Args:
             z: position along optical axis   [m]
             y: height above optical axis     [m]
@@ -37,7 +37,7 @@ class Paraxial():
     def move_to_plane(self, t, draw=True):
         """
         Move ray to new coordinate along optical axis.
-        
+
         Args:
             t:    distance to move along optical axis   [m]
             draw: boolean if drawing is desired         [True]
@@ -54,9 +54,9 @@ class Paraxial():
     def move_and_bend(self, surface, t, draw=True):
         """
         Move ray to surface and refract at that surface.
-        
+
         Feder section A (complicated because we use direction cosines)
-        
+
         Args:
             surface: Surface object
             t:       distance to move along optical axis   [m]
@@ -74,7 +74,7 @@ class Exact:
     def __init__(self, xyz, uvw):
         """
         Initialize a 3D ray.
-        
+
         Args:
             xyz: array describing the starting point for the ray
             uvw: array with the direction cosines
@@ -96,7 +96,7 @@ class Exact:
     def move_to_plane(self, t, draw=True):
         """
         Move ray to new coordinate along optical axis.
-        
+
         Args:
             t:    distance to move along optical axis   [m]
             draw: boolean if drawing is desired         [True]
@@ -117,9 +117,9 @@ class Exact:
     def move_and_bend(self, surface, t, draw=True):
         """
         Move ray to surface and refract at that surface.
-        
+
         1951 Feder paper (equations 1-9)
-        
+
         Args:
             surface: Surface object
             t:       distance to move along optical axis   [m]

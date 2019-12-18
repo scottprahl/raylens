@@ -31,7 +31,7 @@ class Lens:
     def __init__(self, n_lens, R1, R2, t, n_before=1, n_after=1, vertex=0, D=25):
         """
         Initialize thick lens object.
-        
+
         Args:
             n_lens:   index of refraction of thin lens               [-]
             R1:       radius curvature of front surface              [m]
@@ -99,7 +99,7 @@ class Lens:
     def image_distance(self, z_object):
         """
         Image location of an object passing through a thick lens.
-        
+
         Args:
             z_object - location of object [m]
 
@@ -118,7 +118,7 @@ class Lens:
 
         Args:
             z_image: location of image relative to front vertex [m]
-            
+
         Returns:
             object position [m]
         """
@@ -129,10 +129,10 @@ class Lens:
     def transverse_magnification(self, z_object):
         """
         Transverse magnification of a thick lens.
-        
+
         Args:
             z_object: location of object relative to front vertex [m]
-            
+
         Returns:
             transverse magnification of image [m]
         """
@@ -142,7 +142,7 @@ class Lens:
     def axial_magnification(self, z_object):
         """
         Transverse magnification of an object passing through a thick lens.
-        
+
         Args:
             z_object- location of object [m]
 
@@ -165,7 +165,7 @@ class Lens:
     def lens_polygon(self):
         """
         Create a lens polygon in the zy-plane.
-        
+
         Returns:
             a polygon to attach to an axis
         """
@@ -204,7 +204,7 @@ class Lens:
     def draw_system(self, z_object, h_object, stop=None, virtual=True, rays=True):
         """
         Draw a ray trace for a lens with diameter D located at z=0.
-        
+
         Args:
             z_object   - position of object
             h_object   - height of object
@@ -256,16 +256,16 @@ class Lens:
 
 class ComaFree(Lens):
     """A class for coma-free thick lenses."""
-    
+
     def __init__(self, n_lens, f, t, z_object):
         """
         Initialize a thick lens having no coma for a specified conditions.
-        
+
         Args:
             n_lens   - index of refraction of lens     [-]
             f        - focal length of thin lens       [m]
             z_object - location of object              [m]
-            
+
         Returns:
             lens shape that eliminates coma            [-]
         """
@@ -287,7 +287,7 @@ class ComaFree(Lens):
 
 class MinSpherical(Lens):
     """Thick lens with minimum spherical aberration."""
-    
+
     def __init__(self, n_lens, f, t, z_object):
         """
         Create thick lens with minimal spherical aberration.
@@ -320,17 +320,17 @@ class Aplanatic(Lens):
     def __init__(self, f, z_object, t):
         """
         Initialize a new aplanatic thick lens for specific conditions.
-        
-        Create an aplanatic thin lens with no spherical or comatic 
-        aberrations using equations from Mahajan 5.10.5.  
-        
-        Note that the index of refraction is no longer a free parameter, 
+
+        Create an aplanatic thin lens with no spherical or comatic
+        aberrations using equations from Mahajan 5.10.5.
+
+        Note that the index of refraction is no longer a free parameter,
         but is determined by the choice of f and z_object.
 
         Args:
             f        - focal length of thin lens       [m]
             z_object - location of object              [m]
-            
+
         Returns:
             lens object that minimizes spherical and comatic
         """
