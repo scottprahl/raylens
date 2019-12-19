@@ -64,7 +64,7 @@ class Paraxial():
         """
         self.move_to_plane(t, draw=draw)
 
-        up = surface.c * (1 - surface.mu) * self.y + surface.mu * self.u
+        up = (1 - surface.mu)/surface.R * self.y + surface.mu * self.u
 
         self.u = up
 
@@ -132,8 +132,8 @@ class Exact:
         M1z = self.z + e*self.w
         M12 = self.x**2+self.y**2+self.z**2-e**2
 
-        E1 = np.sqrt(self.w**2-surface.c*(surface.c*M12-2*M1z))
-        L = e + (surface.c*M12-2*M1z)/(self.w+E1)
+        E1 = np.sqrt(self.w**2-(M12/surface.R-2*M1z)/surface.R)
+        L = e + (M12/surface.R-2*M1z)/(self.w+E1)
 
         xp = self.x + L * self.u
         yp = self.y + L * self.v
@@ -141,9 +141,9 @@ class Exact:
 
         E1p = np.sqrt(1-surface.mu**2*(1-E1**2))
         g1 = E1p - surface.mu * E1
-        self.u = surface.mu * self.u - g1 * surface.c * xp
-        self.v = surface.mu * self.v - g1 * surface.c * yp
-        self.w = surface.mu * self.w - g1 * surface.c * zp + g1
+        self.u = surface.mu * self.u - g1 / surface.R * xp
+        self.v = surface.mu * self.v - g1 / surface.R * yp
+        self.w = surface.mu * self.w - g1 / surface.R * zp + g1
 
         zp += surface.vertex
         if draw:

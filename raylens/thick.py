@@ -9,7 +9,7 @@
 Useful routines for a single thick lens.
 
 Use like this:
-        import raylens.thick_lens as thick
+        import raylens.thick as thick
 
 Todo:
 *    lots of testing
@@ -19,7 +19,7 @@ Todo:
 
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.patches import Polygon
+import matplotlib.patches
 
 import raylens.surface as surface
 import raylens.ray as ray
@@ -199,7 +199,7 @@ class Lens:
         # close polygon
         pts[-1, 0] = pts[0, 0]
         pts[-1, 1] = pts[0, 1]
-        return Polygon(pts, True, facecolor='blue', alpha=0.1)
+        return matplotlib.patches.Polygon(pts, True, facecolor='blue', alpha=0.1)
 
     def draw_system(self, z_object, h_object, stop=None, virtual=True, rays=True):
         """

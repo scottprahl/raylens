@@ -8,9 +8,9 @@ raylens: simple calculations with spherical surfaces and lenses
 Usage:
 
 import raylens.one_surface
-import raylens.thin_lens
+import raylens.thin
 import raylens.two_lenses
-import raylens.thick_lens
+import raylens.thick
 import raylens.mirror
 
 """

@@ -10,7 +10,7 @@ Useful routines for a single thin lens.
 
 Use like this::
 
-    import raylens.thin_lens as thin
+    import raylens.thin as thin
 
 find the image distance for DCX lens with f=100::
 

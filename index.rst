@@ -2,7 +2,7 @@ raylens documentation
 ======================================
 
 .. toctree::
-   :maxdepth: 1
+   :maxdepth: 3
    :titlesonly:
    
    README.md
@@ -14,16 +14,25 @@ raylens documentation
    doc/03b-thin-lens-aberrations.ipynb
    doc/03c-thin-lens-natural-stop.ipynb
    doc/03d-thin-lens-stop-shifting.ipynb
+   doc/04-thick-lens.ipynb
+   doc/04-two-lenses.ipynb
    
 
 .. include:: README.md
 
-.. automodapi:: raylens.thin_lens
+.. automodapi:: raylens.thin
 
 .. automodapi:: raylens.ray
 
-.. automodapi:: raylens.thick_lens
+.. automodapi:: raylens.thick
 
 .. automodapi:: raylens.surface
 
 .. automodapi:: raylens.mirror
+
+Indices and tables
+==================
+
+* :ref:`genindex`
+* :ref:`modindex`
+* :ref:`search`

@@ -21,6 +21,8 @@ help:
 
 clean:
 	rm -rf _build api
+	rm -rf raylens/__pycache__
+	rm -rf raylens/*.pyc
 	
 check:
 	-pylint raylens/ray.py
@@ -29,8 +31,8 @@ check:
 	-pep257 raylens/surface.py
 	-pylint raylens/mirror.py
 	-pep257 raylens/mirror.py
-	-pylint raylens/thin_lens.py
-	-pep257 raylens/thin_lens.py
-	-pylint raylens/thick_lens.py
-	-pep257 raylens/thick_lens.py
+	-pylint raylens/thin.py
+	-pep257 raylens/thin.py
+	-pylint raylens/thick.py
+	-pep257 raylens/thick.py
 	
