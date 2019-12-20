@@ -687,7 +687,7 @@ class Lens:
 
         if stop:
             h_stop = stop.D/2
-            z_stop = stop.vertex
+            z_stop = stop.vertex - self.vertex
             if z_object < z_stop < self.vertex:
                 h_lens = h_stop * z_object/(z_object-z_stop)
             if self.vertex < z_stop < z_image:
@@ -718,7 +718,7 @@ class Lens:
         h_lens = 0
 
         if stop:
-            z_stop = stop.vertex
+            z_stop = stop.vertex - self.vertex
             if z_object < z_stop < 0:
                 h_lens = -h_object * z_stop/(z_object-z_stop)
             if 0 < z_stop < z_image:
