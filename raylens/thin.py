@@ -103,8 +103,8 @@ class Lens:
         Draw a simple lens.
 
         Args:
-            text       - a label for the lens
-            arrow_size - relative size of arrow on lens
+            text:        a label for the lens
+            arrow_size:  relative size of arrow on lens
 
         Returns:
             nothing
@@ -144,7 +144,7 @@ class Lens:
         Cardinal points relative to vertex of a thin lenses.
 
         Args:
-            f - focal length of thin lens  [m]
+            f:  focal length of thin lens  [m]
 
         Returns:
             [Front focal point, front face of lens, first principal plane,
@@ -157,7 +157,7 @@ class Lens:
         Image location of an object after passing through a thin lens.
 
         Args:
-            z_object - object distance from vertex  [m]
+            z_object:  object distance from vertex  [m]
 
         Returns:
             image distance from lens vertex         [m]
@@ -169,7 +169,7 @@ class Lens:
         Object location needed for an image to be created by a thin lenses.
 
         Args:
-            z_image  - image distance from vertex   [m]
+            z_image:   image distance from vertex   [m]
 
         Returns:
             object distance from lens vertex        [m]
@@ -185,7 +185,7 @@ class Lens:
         Coddington position factor for a lens (aka conjugate factor).
 
         Args:
-            z_object - object distance from vertex  [m]
+            z_object:  object distance from vertex  [m]
         """
         z_image = self.image_distance(z_object)
         return (1/z_image+1/z_object)/(1/z_object-1/z_image)
@@ -195,7 +195,7 @@ class Lens:
         Transverse magnification of an object passing through a thin lens.
 
         Args:
-            z_object - object distance from vertex  [m]
+            z_object:  object distance from vertex  [m]
 
         Returns:
             transverse magnification of image       [-]
@@ -207,7 +207,7 @@ class Lens:
         Longitudinal magnification of an object passing through a thin lens.
 
         Args:
-            z_object - object distance from vertex  [m]
+            z_object:  object distance from vertex  [m]
 
         Returns:
             axial magnification of image            [-]
@@ -219,8 +219,8 @@ class Lens:
         Calculate the final slope of the axial ray.
 
         Args:
-            z_object - object distance from vertex           [m]
-            h        - height of ray at lens                 [m]
+            z_object:  object distance from vertex           [m]
+            h:         height of ray at lens                 [m]
 
         Returns:
             Transverse Spherical Aberration                  [m]
@@ -236,8 +236,8 @@ class Lens:
         (eqn TL 10** on page 96 matches OSLO perfectly).
 
         Args:
-            z_object - object distance from vertex           [m]
-            h        - height of ray at lens                 [m]
+            z_object:  object distance from vertex           [m]
+            h:         height of ray at lens                 [m]
 
         Returns:
             Transverse Spherical Aberration                  [m]
@@ -268,9 +268,9 @@ class Lens:
         (eqn TL 10** on page 96 matches OSLO perfectly).
 
         Args:
-            z_object - object distance from vertex           [m]
-            h        - height of ray at lens                 [m]
-            H        - distance to axis in image plane       [m]
+            z_object:  object distance from vertex           [m]
+            h:         height of ray at lens                 [m]
+            H:         distance to axis in image plane       [m]
 
         Returns:
             sagital coma                                     [m]
@@ -293,9 +293,9 @@ class Lens:
         Transverse Astigmatism for a thin lens.
 
         Args:
-            z_object - object distance from vertex           [m]
-            h        - height of ray at lens                 [m]
-            H        - distance to axis in image plane       [m]
+            z_object:  object distance from vertex           [m]
+            h:         height of ray at lens                 [m]
+            H:         distance to axis in image plane       [m]
 
         Returns:
             Astigmatism                                      [m]
@@ -311,9 +311,9 @@ class Lens:
         Petzval curvature for a thin lens.
 
         Args:
-            z_object - object distance from vertex           [m]
-            h        - height of ray at lens                 [m]
-            H        - distance to axis in image plane       [m]
+            z_object:  object distance from vertex           [m]
+            h:         height of ray at lens                 [m]
+            H:         distance to axis in image plane       [m]
 
         Returns:
             Petzval curvature                                [m]
@@ -328,9 +328,9 @@ class Lens:
         Distortion for a thin lens.
 
         Args:
-            z_object - object distance from vertex           [m]
-            h        - height of ray at lens                 [m]
-            H        - distance to axis in image plane       [m]
+            z_object:  object distance from vertex           [m]
+            h:         height of ray at lens                 [m]
+            H:         distance to axis in image plane       [m]
 
         Returns:
             Distortion                                       [m]
@@ -342,8 +342,8 @@ class Lens:
         Longitudinal Spherical Aberration for a thin lens.
 
         Args:
-            z_object - object distance from vertex           [m]
-            h        - height of ray at lens                 [m]
+            z_object:  object distance from vertex           [m]
+            h:         height of ray at lens                 [m]
 
         Returns:
             Longitudinal Spherical Aberration                [m]
@@ -360,9 +360,9 @@ class Lens:
         (eqn TL 10** on page 96 matches OSLO perfectly).
 
         Args:
-            z_object - object distance from vertex           [m]
-            h        - height of ray at lens                 [m]
-            H        - distance to axis in image plane       [m]
+            z_object:  object distance from vertex           [m]
+            h:         height of ray at lens                 [m]
+            H:         distance to axis in image plane       [m]
 
         Returns:
             tangential coma                                  [m]
@@ -374,9 +374,9 @@ class Lens:
         Longitudinal astigmatism for a thin lens.
 
         Args:
-            z_object - object distance from vertex           [m]
-            h        - height of ray at lens                 [m]
-            H        - distance to axis in image plane       [m]
+            z_object:  object distance from vertex           [m]
+            h:         height of ray at lens                 [m]
+            H:         distance to axis in image plane       [m]
 
         Returns:
             tangential coma                                  [m]
@@ -390,9 +390,9 @@ class Lens:
         Longitudinal Petzval for a thin lens.
 
         Args:
-            z_object - object distance from vertex           [m]
-            h        - height of ray at lens                 [m]
-            H        - distance to axis in image plane       [m]
+            z_object:  object distance from vertex           [m]
+            h:         height of ray at lens                 [m]
+            H:         distance to axis in image plane       [m]
 
         Returns:
             tangential coma                                  [m]
@@ -406,9 +406,9 @@ class Lens:
         Tangential curvature of a thin lens.
 
         Args:
-            z_object - object distance from vertex           [m]
-            h        - height of ray at lens                 [m]
-            H        - distance to axis in image plane       [m]
+            z_object:  object distance from vertex           [m]
+            h:         height of ray at lens                 [m]
+            H:         distance to axis in image plane       [m]
 
         Returns:
             Tangential Curvature                             [m]
@@ -423,8 +423,8 @@ class Lens:
         First-order transverse axial color.
 
         Args:
-            z_object - location of object                    [m]
-            h        - height of ray at lens                 [m]
+            z_object:  location of object                    [m]
+            h:         height of ray at lens                 [m]
         """
         tachc = h**2*self.power()/(self.abbe * self.u_k_prime(z_object, h))
         return tachc
@@ -434,8 +434,8 @@ class Lens:
         First-order longitudinal axial color.
 
         Args:
-            z_object - location of object                    [m]
-            h        - height of ray at lens                 [m]
+            z_object:  location of object                    [m]
+            h:         height of ray at lens                 [m]
         """
         return self.TSchC(z_object, h)//(-self.u_k_prime(z_object, h))
 
@@ -444,8 +444,8 @@ class Lens:
         First-order lateral color.
 
         Args:
-            z_object - location of object                    [m]
-            h        - height of ray at lens                 [m]
+            z_object:  location of object                    [m]
+            h:         height of ray at lens                 [m]
         """
         return 0
 
@@ -454,8 +454,8 @@ class Lens:
         Transverse secondary spectrum contribution.
 
         Args:
-            z_object - location of object                    [m]
-            h        - height of ray at lens                 [m]
+            z_object:  location of object                    [m]
+            h:         height of ray at lens                 [m]
         """
         P = 1400 * self.abbe
         return P * self.TAchC(z_object, h)
@@ -465,8 +465,8 @@ class Lens:
         Longitudinal secondary spectrum contribution.
 
         Args:
-            z_object - location of object                    [m]
-            h        - height of ray at lens                 [m]
+            z_object:  location of object                    [m]
+            h:         height of ray at lens                 [m]
         """
         return self.TSchC(z_object, h)//(-self.u_k_prime(z_object, h))
 
@@ -477,7 +477,7 @@ class Lens:
         Equations from Hopkins 1950 page 103.
 
         Args:
-            z_object - object distance from vertex           [m]
+            z_object:  object distance from vertex           [m]
 
         Returns:
             Natural stop position                            [m]
@@ -503,8 +503,8 @@ class Lens:
         Return the location for minimum spherical blur.
 
         Args:
-            z_object - object distance from vertex           [m]
-            h        - height of ray at lens                 [m]
+            z_object:  object distance from vertex           [m]
+            h:         height of ray at lens                 [m]
 
         Returns:
             location of minimum spherical blur               [m]
@@ -525,9 +525,9 @@ class Lens:
         the tangential focus.
 
         Args:
-            z_object - object distance from vertex           [m]
-            h        - height of ray at lens                 [m]
-            H        - height of ray in image plane          [m]
+            z_object:  object distance from vertex           [m]
+            h:         height of ray at lens                 [m]
+            H:         height of ray in image plane          [m]
 
         Returns:
             location of minimum astigmatic blur              [m]
@@ -543,8 +543,8 @@ class Lens:
         Return the minimum spherical blur diameter.
 
         Args:
-            z_object - object distance from vertex           [m]
-            h        - height of ray at lens                 [m]
+            z_object:  object distance from vertex           [m]
+            h:         height of ray at lens                 [m]
 
         Returns:
             min_blur_diameter                                [m]
@@ -558,7 +558,7 @@ class Lens:
         Return the minimum chromatic blur diameter.
 
         Args:
-            h        - height of ray at lens                 [m]
+            h:         height of ray at lens                 [m]
 
         Returns:
             min_chromatic_blur_diameter                      [m]
@@ -574,9 +574,9 @@ class Lens:
         Return the minimum comatic blur diameter.
 
         Args:
-            z_object - object distance from vertex           [m]
-            h        - height of ray at lens                 [m]
-            H        - height of ray in image plane          [m]
+            z_object:  object distance from vertex           [m]
+            h:         height of ray at lens                 [m]
+            H:         height of ray in image plane          [m]
 
         Returns:
             min_comatic_blur_diameter                        [m]
@@ -588,9 +588,9 @@ class Lens:
         Return the minimum astigmatic blur diameter.
 
         Args:
-            z_object - object distance from vertex           [m]
-            h        - height of ray at lens                 [m]
-            H        - height of ray in image plane          [m]
+            z_object:  object distance from vertex           [m]
+            h:         height of ray at lens                 [m]
+            H:         height of ray in image plane          [m]
 
         Returns:
             min_comatic_blur_diameter                        [m]
@@ -602,9 +602,9 @@ class Lens:
         Spherical, Chromatic, Comatic, and Astigmatic blur diameters.
 
         Args:
-            z_object - object distance from vertex           [m]
-            h        - height of ray at lens                 [m]
-            H        - height of ray in image plane          [m]
+            z_object:  object distance from vertex           [m]
+            h:         height of ray at lens                 [m]
+            H:         height of ray in image plane          [m]
 
         Returns:
             min_comatic_blur_diameter                        [m]
@@ -620,10 +620,10 @@ class Lens:
         Return the third-order aberrations for a thin lens in air.
 
         Args:
-            z_object - object distance from vertex           [m]
-            h        - height of ray at lens                 [m]
-            H        - height of ray in image plane          [m]
-            seidel   - set to True to get Seidel coefficients
+            z_object:  object distance from vertex           [m]
+            h:         height of ray at lens                 [m]
+            H:         height of ray in image plane          [m]
+            seidel:    set to True to get Seidel coefficients
 
         Returns:
             [TSC,CC,TAC,TPC,DC]                              [m]
@@ -640,10 +640,10 @@ class Lens:
         Return the aberrations based on stop position.
 
         Args:
-            z_object - object distance from vertex           [m]
-            h        - height of ray at lens                 [m]
-            H        - height of ray in image plane          [m]
-            z_stop   - location of stop (relative to lens)   [m]
+            z_object:  object distance from vertex           [m]
+            h:         height of ray at lens                 [m]
+            H:         height of ray in image plane          [m]
+            z_stop:    location of stop (relative to lens)   [m]
 
         Returns:
             stop-shifted Seidel aberration                   [m]
@@ -676,10 +676,10 @@ class Lens:
         *Not tested for objects on the right side of the lens.*
 
         Args:
-            z_object - object distance from vertex           [m]
-            h_object - object height above optical axis      [m]
-            stop     - aperture stop data object
-            virtual  - include lines to virtual image
+            z_object:  object distance from vertex           [m]
+            h_object:  object height above optical axis      [m]
+            stop:      aperture stop data object
+            virtual:   include lines to virtual image
         """
         z_image = self.image_distance(z_object)
 
@@ -694,21 +694,23 @@ class Lens:
                 h_lens = h_stop * z_image/(z_image-z_stop)
 
         if z_image > 0:
-            plt.plot([z_object, self.vertex, z_image], [0, h_lens, 0], 'b')
+            z = np.array([z_object, 0, z_image]) + self.vertex
+            plt.plot(z, [0, h_lens, 0], 'b')
         else:
-            plt.plot([z_object, self.vertex, -z_image], [0, h_lens, 2*h_lens], 'b')
+            z = np.array([z_object, 0, -z_image]) + self.vertex
+            plt.plot(z, [0, h_lens, 2*h_lens], 'b')
             if virtual:
-                plt.plot([self.vertex, z_image], [h_lens, 0], ':b')
+                plt.plot([self.vertex, z_image+self.vertex], [h_lens, 0], ':b')
 
     def draw_principal_ray(self, z_object, h_object, stop=None, virtual=True):
         """
         Draw an principal ray from top of object through lens (at z=0).
 
         Args:
-            z_object - object distance from vertex           [m]
-            h_object - object height above optical axis      [m]
-            stop     - aperture stop data object
-            virtual  - include lines to virtual image
+            z_object:  object distance from vertex           [m]
+            h_object:  object height above optical axis      [m]
+            stop:      aperture stop data object
+            virtual:   include lines to virtual image
         """
         z_image = self.image_distance(z_object)
         h_image = h_object * z_image/z_object
@@ -723,46 +725,50 @@ class Lens:
                 h_lens = -h_image * z_stop/(z_image-z_stop)
 
         if z_image > 0:
-            plt.plot([z_object, 0, z_image], [h_object, h_lens, h_image], 'r')
+            z = np.array([z_object, 0, z_image]) + self.vertex
+            plt.plot(z, [h_object, h_lens, h_image], 'r')
         else:
-            plt.plot([z_object, 0, -z_image], [h_object, h_lens, -h_image+2*h_lens], 'r')
+            z = np.array([z_object, 0, -z_image]) + self.vertex
+            plt.plot(z, [h_object, h_lens, -h_image+2*h_lens], 'r')
             if virtual:
-                plt.plot([0, z_image], [h_lens, h_image], ':r')
+                plt.plot([self.vertex, z_image+self.vertex], [h_lens, h_image], ':r')
 
     def draw_object_ray(self, z_object, h_object, stop=None, virtual=True):
         """
         Draw horizontal ray from top of object through lens (at z=0).
 
         Args:
-            z_object - object distance from vertex           [m]
-            h_object - object height above optical axis      [m]
-            stop     - aperture stop data object
-            virtual  - include lines to virtual image
+            z_object:  object distance from vertex           [m]
+            h_object:  object height above optical axis      [m]
+            stop:      aperture stop data object
+            virtual:   include lines to virtual image
         """
         z_image = self.image_distance(z_object)
         h_image = h_object * z_image/z_object
 
         if z_image > 0:
-            plt.plot([z_object, 0, z_image], [h_object, h_object, h_image], 'g')
+            z = np.array([z_object, 0, z_image]) + self.vertex
+            plt.plot(z, [h_object, h_object, h_image], 'g')
         else:
-            plt.plot([z_object, 0, -z_image], [h_object, h_object, 2*h_object-h_image], 'g')
+            z = np.array([z_object, 0, -z_image]) + self.vertex
+            plt.plot(z, [h_object, h_object, 2*h_object-h_image], 'g')
             if virtual:
-                plt.plot([0, z_image], [h_object, h_image], ':g')
+                plt.plot([self.vertex, z_image+self.vertex], [h_object, h_image], ':g')
 
     def draw_system(self, z_object, h_object, stop=None, virtual=True, rays=True):
         """
         Draw a ray trace for an object through a thin lens.
 
         Args:
-            z_object - object distance from vertex           [m]
-            h_object - object height above optical axis      [m]
-            stop     - aperture stop data object
-            virtual  - include lines to virtual image
-            rays     - include rays in drawing
+            z_object:  object distance from vertex           [m]
+            h_object:  object height above optical axis      [m]
+            stop:      aperture stop data object
+            virtual:   include lines to virtual image
+            rays:      include rays in drawing
         """
         self.draw()
 
-        obj = surface.Object(z_object, h_object)
+        obj = surface.Object(z_object+self.vertex, h_object)
         obj.draw()
 
         if stop:
@@ -774,40 +780,42 @@ class Lens:
             self.draw_principal_ray(z_object, h_object, stop, virtual=virtual)
             z_image = self.image_distance(z_object)
             h_image = h_object * z_image/z_object
-            img = surface.Object(z_image, h_image)
+            img = surface.Object(z_image+self.vertex, h_image)
             img.draw()
 
-        plt.plot([self.FFL(), self.BFL()], [0, 0], 'o', color='black', markersize=6)
+        plt.plot([self.EFL()+self.vertex], [0], 'o', color='black', markersize=6)
         plt.axhline(0, color='black', linestyle='-.')
 
 
 class Simple(Lens):
     """Create a new thin lens with focal length."""
 
-    def __init__(self, f):
+    def __init__(self, f, vertex=0):
         """
         Create a thin lens with focal length f.
 
         Args:
-            f   - focal length of lens [m]
+            f:         focal length of lens                  [m]
+            vertex:    location of lens on optical axis      [m]
 
         Returns:
             Lens object
         """
-        super().__init__(1.5, f, -f)
+        super().__init__(1.5, f, -f, vertex=vertex)
 
 
 class Shaped(Lens):
     """Create a new thin lens with specific Coddington shape factor."""
 
-    def __init__(self, n_lens, f, shape):
+    def __init__(self, n_lens, f, shape, vertex=0):
         """
         Create a thin lens with specific focal length and shape.
 
         Args:
-            n_lens   - index of refraction of lens     [-]
-            f        - focal length of thin lens       [m]
-            shape    - Coddington shape of object      [-]
+            n_lens:    index of refraction of lens           [-]
+            f:         focal length of lens                  [m]
+            z_object:  object distance from lens vertex      [m]
+            vertex:    location of lens on optical axis      [m]
 
         Returns:
             Lens object
@@ -815,20 +823,22 @@ class Shaped(Lens):
         alpha = 2*f*(n_lens-1)
         R1 = alpha/(shape+1) if shape != -1 else np.inf
         R2 = alpha/(shape-1) if shape != 1 else np.inf
-        super().__init__(n_lens, R1, R2)
+        super().__init__(n_lens, R1, R2, vertex=vertex)
 
 
 class ComaFree(Lens):
     """Create a coma-free thin lens."""
 
-    def __init__(self, n_lens, f, z_object):
+    def __init__(self, n_lens, f, z_object, vertex=0):
         """
         Create a coma-free thin lens with for a specific object distance.
 
         Args:
-            n_lens   - index of refraction of lens           [-]
-            f        - focal length of thin lens             [m]
-            z_object - object distance from vertex           [m]
+            n_lens:    index of refraction of lens           [-]
+            f:         focal length of lens                  [m]
+            z_object:  object distance from lens vertex      [m]
+            vertex:    location of lens on optical axis      [m]
+
         Returns:
             lens shape that eliminates coma            [-]
         """
@@ -840,20 +850,21 @@ class ComaFree(Lens):
         alpha = 2*f*(n_lens-1)
         R1 = alpha/(shape+1) if shape != -1 else np.inf
         R2 = alpha/(shape-1) if shape != 1 else np.inf
-        super().__init__(n_lens, R1, R2)
+        super().__init__(n_lens, R1, R2, vertex=vertex)
 
 
 class MinSpherical(Lens):
     """Create a thin lens with minimal spherical aberration."""
 
-    def __init__(self, n_lens, f, z_object):
+    def __init__(self, n_lens, f, z_object, vertex=0):
         """
         Create a thin lens with minimal spherical aberration.
 
         Args:
-            n_lens   - index of refraction of lens           [-]
-            f        - focal length of thin lens             [m]
-            z_object - object distance from vertex           [m]
+            n_lens:    index of refraction of lens           [-]
+            f:         focal length of lens                  [m]
+            z_object:  object distance from lens vertex      [m]
+            vertex:    location of lens on optical axis      [m]
 
         Returns:
             Lens object that minimizes spherical aberrations
@@ -864,7 +875,7 @@ class MinSpherical(Lens):
         alpha = 2*f*(n_lens-1)
         R1 = alpha/(shape+1) if shape != -1 else np.inf
         R2 = alpha/(shape-1) if shape != 1 else np.inf
-        super().__init__(n_lens, R1, R2)
+        super().__init__(n_lens, R1, R2, vertex=vertex)
 
 class Aplanatic(Lens):
     """
@@ -877,13 +888,14 @@ class Aplanatic(Lens):
     determined by the choice of f and z_object.
     """
 
-    def __init__(self, f, z_object):
+    def __init__(self, f, z_object, vertex=0):
         """
         Initialize an aplanatic thin lens.
 
         Args:
-            f        - focal length of thin lens       [m]
-            z_object - location of object              [m]
+            f:         focal length of lens                  [m]
+            z_object:  object distance from lens vertex      [m]
+            vertex:    location of lens on optical axis      [m]
 
         Returns:
             thin lens object that minimizes spherical and comatic
@@ -897,4 +909,4 @@ class Aplanatic(Lens):
             R1 = (n_lens-1)/(n_lens+1)*f
             R2 = (n_lens-1)/n_lens *f
 
-        super().__init__(n_lens, R1, R2)
+        super().__init__(n_lens, R1, R2, vertex=vertex)
