@@ -1,46 +1,56 @@
-thin lens stuff
+consider using yapf
+Change units to mm
 
-    test non-zero vertex
+thin lens
+
+    Create narrative for thin lens in index.rst
+
+    Figure out how to handle afocal cases
+
+    Review all Return: strings!
+
+    test non-zero vertex aberrations
+    test non-zero vertex aberrations with stop
 
     test basic implementation of before and after n
 
+    test aplanatic lens
+
     track down errors in marjaron aberrations (05-aberrations.ipynb)
+    test chromatic aberrations
+
+    test non-zero vertex drawing with stop
+    add optional dotted line for marginal ray
+    support choosing line color when drawing rays
+    fix arrow head stuff ... maybe use arrow class?
 
     add function to return L-H' points
-    
-    test chromatic aberrations
-    
-    test aplanatic lens
+    add function for tan(u)-H'
+    add function to graph TSA
 
 thick lens stuff
 
-    get non-zero vertex working
+    test non-zero vertex working
     
-    add aberrations
-    
-    add blurs
-    
-    add stop-shift
+    test better support for before and after n
     
     add paraxial/exact ray trace
 
-    add better support for before and after n
+    add Seidel aberrations
+    add chromatic aberrations
+    add blurs
+    add stop-shift
 
-    test function to create coma free lens
-
-    test function to create min spherical lens
-    
+    test coma free lens
+    test min spherical lens
     test aplanatic lens
 
     add function to return pts for ray trace through thick lens
 
-    add function to return aberrations for thick lens
-
     add function to return L-H'
     
-    add chromatic aberrations
-    
     finish list() for Thorlabs lenses (add kind and diameter)
+    create display() for Thorlabs lenses (add kind and diameter)
 
 06-multi-surface.ipynb
 
@@ -61,5 +71,11 @@ surface.py
 two_lenses.py
 
     bring into the world of objects
+    
+    add galilean and newton telescopes
+    
+    add ramsden and huygens eyepieces
+    
+    
     
 
