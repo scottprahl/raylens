@@ -1,0 +1,65 @@
+thin lens stuff
+
+    test non-zero vertex
+
+    test basic implementation of before and after n
+
+    track down errors in marjaron aberrations (05-aberrations.ipynb)
+
+    add function to return L-H' points
+    
+    test chromatic aberrations
+    
+    test aplanatic lens
+
+thick lens stuff
+
+    get non-zero vertex working
+    
+    add aberrations
+    
+    add blurs
+    
+    add stop-shift
+    
+    add paraxial/exact ray trace
+
+    add better support for before and after n
+
+    test function to create coma free lens
+
+    test function to create min spherical lens
+    
+    test aplanatic lens
+
+    add function to return pts for ray trace through thick lens
+
+    add function to return aberrations for thick lens
+
+    add function to return L-H'
+    
+    add chromatic aberrations
+    
+    finish list() for Thorlabs lenses (add kind and diameter)
+
+06-multi-surface.ipynb
+
+    test chromatic aberrations
+
+mirror stuff
+
+    add thick mirror implementations
+    
+    add drawing to mirror.py and test (02-mirror.ipynb)
+
+    test mirror aberrations  (02-mirror.ipynb)
+
+surface.py
+
+    better drawing?
+    
+two_lenses.py
+
+    bring into the world of objects
+    
+
