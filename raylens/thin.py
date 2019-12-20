@@ -753,7 +753,10 @@ class Lens:
             z = np.array([z_object, 0, -z_image]) + self.vertex
             plt.plot(z, [h_object, h_object, 2*h_object-h_image], 'g')
             if virtual:
-                plt.plot([self.vertex, z_image+self.vertex], [h_object, h_image], ':g')
+                if self.EFL() > 0:
+                    plt.plot([self.vertex, z_image+self.vertex], [h_object, h_image], ':g')
+                else:
+                    plt.plot([self.vertex, self.EFL()+self.vertex], [h_object, 0], ':g')
 
     def draw_system(self, z_object, h_object, stop=None, virtual=True, rays=True):
         """
