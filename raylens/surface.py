@@ -274,7 +274,12 @@ class Object:
         h = self.height
         dh = arrow_size*h
 
-        plt.plot([z-dh, z, z+dh], [h-dh, h, h-dh], 'k')
-        plt.plot([z, z], [0, h], color='k')
+        plt.plot([z, z], [0, h], color='k', lw=3)
+
+        if h>0:
+            plt.scatter([z], [h], color='k', marker=10, s=90)
+        else:
+            plt.scatter([z], [h], color='k', marker=11, s=90)
+
         if text != '':
             plt.text(z, 0, text, ha='center', va='top')

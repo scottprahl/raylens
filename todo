@@ -17,17 +17,15 @@ thin lens
     track down errors in marjaron aberrations (05-aberrations.ipynb)
     test chromatic aberrations
 
-    add labels to axes in draw_system()
-    fix arrow head stuff 
-    make axial and marginal rays constant color
     support choosing line color when drawing rays
+    make axial and marginal rays constant color
     add optional dotted lines for aperture stops?
     add optional dotted line for marginal ray
 
     add function to return L-H' points
     add function for tan(u)-H'
     add function to graph TSA
-
+    
 thick lens stuff
 
     test non-zero vertex working
@@ -51,6 +49,10 @@ thick lens stuff
     
     finish list() for Thorlabs lenses (add kind and diameter)
     create display() for Thorlabs lenses (add kind and diameter)
+
+    add Amici lens
+    add Bravais lens
+    fix aplanatic lens
 
 06-multi-surface.ipynb
 

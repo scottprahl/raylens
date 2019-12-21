@@ -99,26 +99,29 @@ class Lens:
         self.D = D
         self.abbe = abbe
 
-    def draw(self, text='', arrow_size=0.05):
+    def draw(self, text=''):
         """
         Draw a simple lens.
 
         Args:
             text:        a label for the lens
-            arrow_size:  relative size of arrow on lens
 
         Returns:
             nothing
         """
         z = self.vertex
         f = self.EFL()
-        r = abs(self.D/2)
+        r = self.D/2
 
-        dh = arrow_size*r * np.sign(f)
-        plt.plot([z-dh, z, z+dh], [r-dh, r, r-dh], color='black')
-        plt.plot([z-dh, z, z+dh], [-r+dh, -r, -r+dh], color='black')
+        plt.plot([z, z], [-r, r], color='k', lw=3)
 
-        plt.plot([z, z], [-r, r], color='k')
+        if f<0:
+            plt.scatter([z], [r], color='k', marker=7, s=90)
+            plt.scatter([z], [-r], color='k', marker=6, s=90)
+        else:
+            plt.scatter([z], [r], color='k', marker=10, s=90)
+            plt.scatter([z], [-r], color='k', marker=11, s=90)
+
         if text != '':
             plt.text(z, -r, text, ha='center', va='top')
 
@@ -868,6 +871,9 @@ class Lens:
         plt.plot([self.EFL()+self.vertex], [0], 'o', color='black', markersize=6)
 
         plt.axhline(0, color='black', linestyle='-.')
+        plt.xlabel("Position along Optical Axis [mm]")
+        plt.ylabel("Height above Optical Axis [mm]")
+        plt.title("z$_{object}$=%.0fmm, f=%.0fmm" % (z_object,self.EFL()) )
 
 
 class Simple(Lens):
