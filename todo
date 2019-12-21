@@ -14,8 +14,6 @@ thin lens
 
     test basic implementation of before and after n
 
-    test aplanatic lens
-
     track down errors in marjaron aberrations (05-aberrations.ipynb)
     test chromatic aberrations
 

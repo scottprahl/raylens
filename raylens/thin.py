@@ -845,8 +845,8 @@ class ComaFree(Lens):
         Returns:
             lens shape that eliminates coma            [-]
         """
-        z_image = 1/(1/z_object+1/f)
-        p = (1/z_image+1/z_object)/(1/z_object-1/z_image)
+        lens = Simple(f)
+        p = lens.position(z_object)
         G = (2*n_lens+1)/(4*n_lens)
         W = (n_lens+1)/(4*n_lens*(n_lens-1))
         shape = -G/W * p
@@ -872,8 +872,8 @@ class MinSpherical(Lens):
         Returns:
             Lens object that minimizes spherical aberrations
         """
-        z_image = 1/(1/z_object+1/f)
-        p = (1/z_image+1/z_object)/(1/z_object-1/z_image)
+        lens = Simple(f)
+        p = lens.position(z_object)
         shape = -2*(n_lens**2-1)*p/(n_lens+2)
         alpha = 2*f*(n_lens-1)
         R1 = alpha/(shape+1) if shape != -1 else np.inf
@@ -885,7 +885,7 @@ class Aplanatic(Lens):
     Create an aplanatic thin lens.
 
     An aplanatic thin lens has no spherical or comatic aberrations
-    (Mahajan 5.10.5).
+    (Mahajan, Optical Imaging and Aberrations, Vol 1, section 5.10.5).
 
     Note that the index of refraction is no longer a free parameter, but is
     determined by the choice of f and z_object.
@@ -903,13 +903,16 @@ class Aplanatic(Lens):
         Returns:
             thin lens object that minimizes spherical and comatic
         """
-        if z_object * f < 0:
+        lens = Simple(f)
+        z_image = lens.image_distance(z_object)
+            
+        if lens.position(z_object) > 0:
             n_lens = f/(z_object+f)
-            R1 = -(n_lens-1)/n_lens *f
-            R2 = -(n_lens-1)/(n_lens+1)*f
+            R1 = z_object
+            R2 = z_image/(n_lens+1)
         else:
-            n_lens = (z_object+f)/f
-            R1 = (n_lens-1)/(n_lens+1)*f
-            R2 = (n_lens-1)/n_lens *f
+            n_lens = 1 + z_object/f
+            R1 = z_object/(n_lens+1)
+            R2 = z_image
 
         super().__init__(n_lens, R1, R2, vertex=vertex)
