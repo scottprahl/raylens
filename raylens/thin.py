@@ -63,6 +63,7 @@ Todo:
 """
 
 
+import matplotlib.patches
 import numpy as np
 import matplotlib.pyplot as plt
 import raylens.surface as surface
@@ -112,8 +113,8 @@ class Lens:
         z = self.vertex
         f = self.EFL()
         r = abs(self.D/2)
-        dh = arrow_size*r * np.sign(f)
 
+        dh = arrow_size*r * np.sign(f)
         plt.plot([z-dh, z, z+dh], [r-dh, r, r-dh], color='black')
         plt.plot([z-dh, z, z+dh], [-r+dh, -r, -r+dh], color='black')
 
@@ -667,6 +668,78 @@ class Lens:
 
         return np.array([S1_star, S2_star, S3_star, S4_star, S5_star])
 
+    def nominal_thickness(self, edge=1):
+        """
+        Return a plausible thickness for a lens.
+
+        The surface curvature and the lens diameter do not determine the
+        thickness of the lens.  However, physical constraints on the lens
+        require the negative lenses to have at least a millimeter of thickness
+        and usually one-tenth of the lens diameter.  Positive lenses should
+        have edges that are at least a millimeter thick to prevent chipping.
+
+        Solutions are based on equations in Kingslake, Lens Design Fundamentals,
+        section 2.4.3 which has formulas for diameter from thickness.
+
+        Args:
+            edge:      minimal thickness or edge thickness           [m]
+        """
+
+        if self.EFL()<0:
+            t = self.D/10
+            if t < edge :
+                t = edge
+            return t
+
+        Y = min([self.D/2,abs(0.9*self.R1),abs(0.9*self.R2)])
+        temp1 = 2*np.sqrt((self.R1**2 - Y**2)*(self.R2**2 - Y**2))
+
+        if self.R1>0 and self.R2<0:
+            temp2 = -np.sqrt(self.R1**2 + self.R2**2 - 2*Y**2 + temp1)
+        else:
+            temp2 = np.sqrt(self.R1**2 + self.R2**2 - 2*Y**2 - temp1)
+
+        return self.R1 - self.R2 + temp2 + edge
+
+    def polygon(self):
+        """
+        Create a lens polygon in the zy-plane.
+
+        Returns:
+            a polygon to attach to an axis
+        """
+        N = 15
+        pts = np.zeros((2*N+1, 2))
+
+        t = self.nominal_thickness()
+
+        # front face
+        max_theta = abs(np.arcsin(self.D/2/self.R1))
+        theta1 = np.linspace(-max_theta, max_theta, N)
+
+        if self.R1 > 0:
+            pts[0:N, 0] = self.vertex + abs(self.R1)*(1 - np.cos(theta1))
+        else:
+            pts[0:N, 0] = self.vertex - abs(self.R1)*(1 - np.cos(theta1))
+
+        pts[0:N, 1] = abs(self.R1)*np.sin(theta1)
+
+        # back face
+        max_theta = abs(np.arcsin(self.D/2/self.R2))
+        theta2 = np.linspace(max_theta, -max_theta, N)
+
+        if self.R2 > 0:
+            pts[N:2*N, 0] = self.vertex + t + abs(self.R2)*(1 - np.cos(theta2))
+        else:
+            pts[N:2*N, 0] = self.vertex + t - abs(self.R2)*(1 - np.cos(theta2))
+
+        pts[N:2*N, 1] = abs(self.R2)*np.sin(theta2)
+
+        # close polygon
+        pts[-1, 0] = pts[0, 0]
+        pts[-1, 1] = pts[0, 1]
+        return matplotlib.patches.Polygon(pts, True, facecolor='blue', alpha=0.1)
+
     def draw_axial_ray(self, z_object, h_object, stop=None, virtual=True):
         """
         Draw an axial ray from base of object through lens (at z=0).
@@ -758,7 +831,7 @@ class Lens:
                 else:
                     plt.plot([self.vertex, self.EFL()+self.vertex], [h_object, 0], ':g')
 
-    def draw_system(self, z_object, h_object, stop=None, virtual=True, rays=True):
+    def draw_system(self, z_object, h_object, stop=None, virtual=True, rays=True, arrows=True):
         """
         Draw a ray trace for an object through a thin lens.
 
@@ -769,7 +842,13 @@ class Lens:
             virtual:   include lines to virtual image
             rays:      include rays in drawing
         """
-        self.draw()
+        fig, ax = plt.subplots()
+
+        if arrows:
+            self.draw()
+        else:
+            p = self.polygon()
+            ax.add_patch(p)
 
         obj = surface.Object(z_object+self.vertex, h_object)
         obj.draw()
@@ -787,6 +866,7 @@ class Lens:
             img.draw()
 
         plt.plot([self.EFL()+self.vertex], [0], 'o', color='black', markersize=6)
+
         plt.axhline(0, color='black', linestyle='-.')
 
 
@@ -905,7 +985,7 @@ class Aplanatic(Lens):
         """
         lens = Simple(f)
         z_image = lens.image_distance(z_object)
-            
+
         if lens.position(z_object) > 0:
             n_lens = f/(z_object+f)
             R1 = z_object
