@@ -107,7 +107,7 @@ class Lens:
         Returns:
             image position [m]
         """
-        ffl, vertex, pp1, pp2, back, bfl = self.cardinal_points()
+        _, vertex, pp1, pp2, _, _ = self.cardinal_points()
         z = z_object - (pp1 - vertex)
         z_prime = self.n_after/(self.n_before/z + self.power())
         z_image = z_prime + (pp2 - pp1)
@@ -214,7 +214,7 @@ class Lens:
             virtual    - include lines to virtual image
             rays       - include rays in drawing
         """
-        fig, ax = plt.subplots()
+        _, ax = plt.subplots()
         p = self.polygon()
         ax.add_patch(p)
 
@@ -556,7 +556,7 @@ class Thorlabs(Lens):
 
         super().__init__(n, r1, r2, t, D=D, abbe=abbe, vertex=vertex)
 
-    def list():
+    def list(self):
         """List all Thorlabs lenses."""
         for name in thorlabs_singlet_dict:
             lens = Thorlabs(name)

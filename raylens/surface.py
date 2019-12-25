@@ -133,26 +133,23 @@ class Spherical:
             z_object - distance from surface to object [m]
 
         Returns:
-            image distance from surface [m]
+            axial magnification after passing through surface
         """
         z_image = self.image_distance(z_object)
         return (z_image**2/self.n_t)/(z_object**2/self.n_i)
 
-    def refracted(self, y, u):
+    def refract(self, y, u):
         """
-        Refracted angle of ray exiting surface.
+        Refract at surface and return exit angle.
 
         (assumes principal ray passes through center of surface)
 
         Args:
-            n_i      - refractive index of medium from which light hits surface
-            n_t      - refractive index of transmitted medium
-            R        - radius of curvature of surface          [m]
-            u        - incident angle                          [m]
+            u        - incident angle                          [radians]
             y        - height ray hits surface                 [m]
 
         Returns:
-            image distance from surface [m]
+            refracted angle [radians]
         """
         u_prime = self.mu*u - y*(1-self.mu)/self.R
         return u_prime
@@ -164,15 +161,12 @@ class Spherical:
         (assumes principal ray passes through center of surface)
 
         Args:
-            n_i      - refractive index of medium from which light hits surface
-            n_t      - refractive index of transmitted medium
-            R        - radius of curvature of surface          [m]
-            u        - incident angle                          [m]
+            u        - incident angle                          [radians]
             y        - height ray hits surface                 [m]
             d        - distance to move after refraction       [m]
 
         Returns:
-            image distance from surface [m]
+            height and angle after bending and moving          [radians, m]
         """
         u_prime = self.mu*u - y*(1-self.mu)/self.R
         y_prime = y + u_prime*d
@@ -183,9 +177,6 @@ class Spherical:
         Seidel aberrations created by spherical surface.
 
         Args:
-            n_i      - refractive index of medium from which light hits surface
-            n_t      - refractive index of transmitted medium
-            R        - radius of curvature of surface          [m]
             y_axial  - axial ray height at surface             [m]
             u_axial  - axial ray angle at surface              [radians]
             y_chief  - chief ray height at surface             [m]
@@ -195,8 +186,8 @@ class Spherical:
             image distance from surface [m]
         """
         invariant = self.n_i * (y_chief*u_axial - y_axial*u_chief)
-        u_axial_prime = self.refracted(y_axial, u_axial)
-        u_chief_prime = self.refracted(y_chief, u_chief)
+        u_axial_prime = self.refract(y_axial, u_axial)
+        u_chief_prime = self.refract(y_chief, u_chief)
 
         i_axial = y_axial/self.R + u_axial
         i_chief = y_chief/self.R + u_chief
@@ -236,11 +227,11 @@ class Stop:
         Returns:
             nothing
         """
-        bar = 2
+        tbar = 2
         r = abs(self.D/2)
         z = self.vertex
-        plt.plot([z-bar, z+bar], [r, r], color='b')
-        plt.plot([z-bar, z+bar], [-r, -r], color='b')
+        plt.plot([z-tbar, z+tbar], [r, r], color='b')
+        plt.plot([z-tbar, z+tbar], [-r, -r], color='b')
         plt.plot([z, z], [r, 5*r], color='b')
         plt.plot([z, z], [-r, -5*r], color='b')
         plt.text(z, -r, text, ha='right', va='top')
@@ -259,7 +250,7 @@ class Object:
         self.vertex = vertex
         self.height = height
 
-    def draw(self, text='', arrow_size=0.05):
+    def draw(self, text=''):
         """
         Draw a vertical arrow with base on the optical axis.
 
@@ -272,11 +263,10 @@ class Object:
         """
         z = self.vertex
         h = self.height
-        dh = arrow_size*h
 
         plt.plot([z, z], [0, h], color='k', lw=3)
 
-        if h>0:
+        if h > 0:
             plt.scatter([z], [h], color='k', marker=10, s=90)
         else:
             plt.scatter([z], [h], color='k', marker=11, s=90)

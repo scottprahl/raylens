@@ -1,2 +1,16 @@
-include *.txt
+include conf.py
+include Makefile
+include index.rst
+
+include CHANGELOG.txt
+include LICENSE.txt
+include MANIFEST.in
+include README.md
+
 include doc/*.ipynb
+include raylens/__init__.py
+include raylens/mirror.py
+include raylens/thick.py
+include raylens/thin.py
+include raylens/ray.py
+include raylens/surface.py

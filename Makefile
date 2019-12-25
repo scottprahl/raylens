@@ -23,6 +23,7 @@ clean:
 	rm -rf _build api
 	rm -rf raylens/__pycache__
 	rm -rf raylens/*.pyc
+	rm -rf raylens.egg-info
 	
 check:
 	-pylint raylens/ray.py
