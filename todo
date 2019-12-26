@@ -7,8 +7,6 @@ thin lens
 
     Figure out how to handle afocal cases
 
-    Review all Return: strings!
-
     test non-zero vertex aberrations
     test non-zero vertex aberrations with stop
 
@@ -76,7 +74,5 @@ two_lenses.py
     add galilean and newton telescopes
     
     add ramsden and huygens eyepieces
-    
-    
-    
+
 
