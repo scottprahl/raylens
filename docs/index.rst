@@ -5,20 +5,17 @@ raylens documentation
    :maxdepth: 3
    :titlesonly:
    
-   README.md
-   doc/01-surface.ipynb
-   doc/01a-ray-trace.ipynb
-   doc/02-mirror.ipynb
-   doc/03-thin-lens.ipynb
-   doc/03a-thin-lens-aberrations.ipynb
-   doc/03b-thin-lens-aberrations.ipynb
-   doc/03c-thin-lens-natural-stop.ipynb
-   doc/03d-thin-lens-stop-shifting.ipynb
-   doc/04-thick-lens.ipynb
-   doc/04-two-lenses.ipynb
-   
-
-.. include:: README.md
+   README.rst
+   01-surface.ipynb
+   01a-ray-trace.ipynb
+   02-mirror.ipynb
+   03-thin-lens.ipynb
+   03a-thin-lens-aberrations.ipynb
+   03b-thin-lens-aberrations.ipynb
+   03c-thin-lens-natural-stop.ipynb
+   03d-thin-lens-stop-shifting.ipynb
+   04-thick-lens.ipynb
+   04-two-lenses.ipynb
 
 .. automodapi:: raylens.thin
 

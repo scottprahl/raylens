@@ -20,7 +20,8 @@ help:
 	@$(SPHINXBUILD) -M $@ "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
 
 clean:
-	rm -rf _build api
+	rm -rf docs/_build 
+	rm -rf docs/api
 	rm -rf raylens/__pycache__
 	rm -rf raylens/*.pyc
 	rm -rf raylens.egg-info
