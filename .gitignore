@@ -3,6 +3,7 @@
 raylens/__pycache__/
 raylens/_build/
 dist/*
-doc/.ipynb_checkpoints/
+docs/.ipynb_checkpoints/
+docs/api/
 raylens.egg-info/
 _build/
