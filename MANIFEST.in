@@ -1,16 +1,20 @@
-include conf.py
 include Makefile
-include index.rst
 
 include CHANGELOG.txt
 include LICENSE.txt
 include MANIFEST.in
 include README.md
 
-include doc/*.ipynb
+include docs/*.ipynb
+include docs/conf.py
+include docs/index.rst
 include raylens/__init__.py
 include raylens/mirror.py
 include raylens/thick.py
 include raylens/thin.py
 include raylens/ray.py
 include raylens/surface.py
+
+exclude release.txt
+exclude todo
+exclude docs/outline.txt
