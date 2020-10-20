@@ -1,11 +1,11 @@
-raylens documentation
-======================================
+.. include:: ../README.rst
+
+Beam Size in an Image
+=====================
 
 .. toctree::
-   :maxdepth: 3
-   :titlesonly:
-   
-   README.rst
+   :maxdepth: 2
+
    01-surface.ipynb
    01a-ray-trace.ipynb
    02-mirror.ipynb
@@ -16,20 +16,21 @@ raylens documentation
    03d-thin-lens-stop-shifting.ipynb
    04-thick-lens.ipynb
    04-two-lenses.ipynb
+   06-multi-lens-aberrations.ipynb
 
-.. automodapi:: raylens.thin
 
-.. automodapi:: raylens.ray
-
-.. automodapi:: raylens.thick
-
-.. automodapi:: raylens.surface
-
+API
+===
+.. automodapi:: raylens.layout
 .. automodapi:: raylens.mirror
+.. automodapi:: raylens.ray
+.. automodapi:: raylens.raytrace1
+.. automodapi:: raylens.surface
+.. automodapi:: raylens.thick
+.. automodapi:: raylens.thick_mirror
+.. automodapi:: raylens.thin
+.. automodapi:: raylens.two_lenses
 
-Indices and tables
-==================
-
-* :ref:`genindex`
-* :ref:`modindex`
-* :ref:`search`
+Changelog
+=========
+.. include:: ../CHANGELOG.rst

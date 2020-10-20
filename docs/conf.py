@@ -1,29 +1,22 @@
-# Configuration file for the Sphinx documentation builder.
-#
-# This file only contains a selection of the most common options. For a full
-# list see the documentation:
-# https://www.sphinx-doc.org/en/master/usage/configuration.html
-
-# -- Path setup --------------------------------------------------------------
-
 # If extensions (or modules to document with autodoc) are in another directory,
 # add these directories to sys.path here. If the directory is relative to the
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 #
-# import os
-# import sys
-# sys.path.insert(0, os.path.abspath('.'))
-
+import os
+import sys
+sys.path.insert(0, os.path.abspath('.'))
+sys.path.insert(0, os.path.abspath('..'))
 
 # -- Project information -----------------------------------------------------
 
 project = 'raylens'
-copyright = '2019, Scott Prahl'
+copyright = '2020, Scott Prahl'
 author = 'Scott Prahl'
 
 # The full version, including alpha/beta/rc tags
-release = '0.5.0'
+release = '0.4.0'
 
+master_doc = 'index'
 
 # -- General configuration ---------------------------------------------------
 
@@ -36,12 +29,15 @@ extensions = [
     'sphinx.ext.viewcode',
     'sphinx.ext.mathjax',
     'sphinx_automodapi.automodapi',
+    'sphinx_automodapi.smart_resolver',
     'nbsphinx',
 ]
 numpydoc_show_class_members = False
 napoleon_google_docstring = True
-napoleon_use_param = False
+napoleon_numpy_docstring = True
+napoleon_use_param = True
 napoleon_use_ivar = True
+napoleon_use_keyword = True
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ['_templates']
@@ -49,7 +45,8 @@ templates_path = ['_templates']
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
 # This pattern also affects html_static_path and html_extra_path.
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', '**.ipynb_checkpoints']
+exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', '.tox', '**.ipynb_checkpoints',
+                    'sources/*', 'first_version/*']
 
 # I execute the notebooks manually in advance. If notebooks test the code,
 # they should be run at build time.
@@ -57,14 +54,14 @@ nbsphinx_execute = 'never'
 nbsphinx_allow_errors = True
 
 # Add type of source files
-source_suffix = ['.rst', '.md', '.ipynb']
+source_suffix = ['.rst', '.ipynb']
 
 # -- Options for HTML output -------------------------------------------------
 
 # The theme to use for HTML and HTML Help pages.  See the documentation for
 # a list of builtin themes.
 #
-html_theme = 'nature'
+html_theme = 'sphinx_rtd_theme'
 
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
