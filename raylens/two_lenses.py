@@ -6,7 +6,7 @@ Useful routines for lenses with two spherical surfaces
     Use like this
         import raylens.two_lenses
 
-Todo:
+Todo::
     lots of testing
     documentation
 

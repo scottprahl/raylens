@@ -4,6 +4,7 @@
 # pylint: disable=unused-argument
 # pylint: disable=no-self-use
 # pylint: disable=too-many-public-methods
+# pylint: disable=too-many-instance-attributes
 
 """
 Useful routines for a single thick lens.

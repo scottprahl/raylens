@@ -1,5 +1,6 @@
 # pylint: disable=invalid-name
 # pylint: disable=too-many-locals
+# pylint: disable=too-few-public-methods
 
 """
 Useful routines for individual spherical surfaces.

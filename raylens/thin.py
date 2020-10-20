@@ -4,6 +4,7 @@
 # pylint: disable=unused-argument
 # pylint: disable=no-self-use
 # pylint: disable=too-many-public-methods
+# pylint: disable=too-many-instance-attributes
 
 """
 Useful routines for a single thin lens.
@@ -55,11 +56,6 @@ Relations between the third-order aberration names:
 +--------+--------+--------+--------+---------------------------------------+
 |        |    PC  |        |        | longitudinal Petzval contribution     |
 +--------+--------+--------+--------+---------------------------------------+
-
-Todo:
-
-* lots of testing
-* documentation
 """
 
 import numpy as np
@@ -560,7 +556,7 @@ class Lens:
 
     def aberrations(self, z_object, h_lens, H, seidel=False):
         """
-        Return the transverse third-order aberrations (all in mm).
+        Return the transverse third-order aberrations.
 
         By default, Smith aberrations are returned, if Seidel
         aberrations [S1,S2,S3,S4,S5] are desired, pass seidel=True.

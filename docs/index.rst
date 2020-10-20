@@ -17,6 +17,9 @@ Beam Size in an Image
    04-thick-lens.ipynb
    04-two-lenses.ipynb
    06-multi-lens-aberrations.ipynb
+   1-raytrace-basics.ipynb
+   2-prism.ipynb
+   paraxial-testing.ipynb
 
 
 API
