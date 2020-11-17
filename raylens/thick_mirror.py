@@ -42,7 +42,7 @@ def power(n_lens, R1, R2, t=0, n_env=1):
         optical power of mirror                        [diopters]
     """
     n=n_lens/n_env
-    return -2*(d-d*n+n*R1)*(d-d*n+n*(R1-R2)+R2)/(n*R2*R1**2)
+    return -2*(t-t*n+n*R1)*(t-t*n+n*(R1-R2)+R2)/(n*R2*R1**2)
 
 
 def EFL(n_lens, R1, R2, t=0, n_env=1):
@@ -124,7 +124,7 @@ def cardinal_points(n_lens, R1, R2, t=0, n_env=1):
     bfl = BFL(n_lens, R1, R2, t, n_env)
     ffl = FFL(n_lens, R1, R2, t, n_env)
     sep = hiatus(n_lens, R1, R2, t, n_env)
-    return [ffl, 0, ffl+efl, ffl+efl+sep, d, d+bfl]
+    return [ffl, 0, ffl+efl, ffl+efl+sep, t, t+bfl]
 
 
 def image_distance(n_lens, R1, R2, z_object, t=0, n_env=1):
