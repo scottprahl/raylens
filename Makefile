@@ -28,6 +28,7 @@ clean:
 check:
 	-pylint raylens/ray.py
 	-pep257 raylens/ray.py
+	-pydocstyle raylens/ray.py
 	-pylint raylens/surface.py
 	-pep257 raylens/surface.py
 	-pylint raylens/mirror.py
