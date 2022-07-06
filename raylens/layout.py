@@ -19,15 +19,9 @@ Scott Prahl
 Dec 2019
 """
 
-__all__ = [
-    'raytrace',
-    'aberrations'
-]
-
 import numpy as np
 import matplotlib.pyplot as plt
-
-from raylens import surface
+from raylens import ray, surface, layout
 
 
 def raytrace(n, R, d, y_object, u_object):
@@ -35,12 +29,12 @@ def raytrace(n, R, d, y_object, u_object):
     Paraxial angle of ray exiting  of the image by an object created by spherical surface
 
     Args:
-        n:        - refractive index of transmitted medium
-        R:        - radius of curvature of surface          [m]
-        y_axial:  - axial ray height at surface             [m]
-        u_axial:  - axial ray angle at surface              [radians]
-        y_chief:  - chief ray height at surface             [m]
-        u_chief:  - chief ray angle at surface              [radians]
+        n:         refractive index of transmitted medium
+        R:         radius of curvature of surface          [m]
+        y_axial:   axial ray height at surface             [m]
+        u_axial:   axial ray angle at surface              [radians]
+        y_chief:   chief ray height at surface             [m]
+        u_chief:   chief ray angle at surface              [radians]
 
     Returns:
         Smith aberrations [tsc,cc,tac,tpc,dc]              [m]
@@ -70,12 +64,12 @@ def aberrations(n, R, y_axial, u_axial, y_chief, u_chief, seidel=False):
     Paraxial angle of ray exiting  of the image by an object created by spherical surface
 
     Args:
-        n:        - refractive index of transmitted medium
-        R:        - radius of curvature of surface          [m]
-        y_axial:  - axial ray height at surface             [m]
-        u_axial:  - axial ray angle at surface              [radians]
-        y_chief:  - chief ray height at surface             [m]
-        u_chief:  - chief ray angle at surface              [radians]
+        n:         refractive index of transmitted medium
+        R:         radius of curvature of surface          [m]
+        y_axial:   axial ray height at surface             [m]
+        u_axial:   axial ray angle at surface              [radians]
+        y_chief:   chief ray height at surface             [m]
+        u_chief:   chief ray angle at surface              [radians]
 
     Returns:
         Smith aberrations [tsc,cc,tac,tpc,dc]              [m]
@@ -111,5 +105,260 @@ def aberrations(n, R, y_axial, u_axial, y_chief, u_chief, seidel=False):
         return -2*n[-1]*u_axial[-1]*a
     return a
 
+class Optical():
+    """Base class for surface, thin, thick, and multi-surface layouts."""
+
+    def __init__(self):
+        """
+        Create a thin lens with focal length f.
+       """
+        self.axis = None
+
+    def trace(self, z_start, y_start, u_start, z_final, draw=True, **kwargs):
+        """
+        Trace a paraxial ray through a system.
+
+        Args:
+            z_start:  starting position relative to lens      [mm]
+            y_start:  starting height above optical axis      [mm]
+            u_start:  starting angle                          [radians]
+            z_final:  final position on optical axis          [mm]
+       """
+        r = raylens.ray.Paraxial(z_start, y_start, u_start)
+        r.move(z_final-z_start, draw=draw, **kwargs)
+
+    def starting_axial_angle(self, z_start):
+        """
+        Return the starting axial angle of 10°.
+
+        Args:
+            z_start:  starting position relative to lens      [mm]
+       """
+        return np.radians(10)
+
+    def starting_chief_angle(self, z_start, y_start):
+        """
+        Return the starting chief angle.
+
+        Args:
+            z_start:  starting position relative to lens      [mm]
+            y_start:  starting height above optical axis      [mm]
+        """
+        return y_start/z_start
+
+    def draw_system(self, z_start, y_start, z_final, rays=True):
+        """
+        Draw non-aberrated rays from an object through a thin lens.
+
+        Args:
+            stop:      aperture stop data object
+            virtual:   include lines to virtual image
+            rays:      include rays in drawing
+        """
+        _, self.axis = plt.subplots()
+
+        if rays:
+            # axial ray
+            u_start = self.starting_axial_angle(z_start)
+            self.trace(z_start, 0, u_start, z_final, color='green')
+
+            # horizontal ray
+            u_start = 0
+            self.trace(z_start, y_start, u_start, z_final, color='blue')
+
+            # principal ray
+            u_start = self.starting_chief_angle(z_start, y_start)
+            self.trace(z_start, y_start, u_start, z_final, color='red')
+
+        plt.axhline(0, color='black', linestyle='-.')
+        plt.xlabel("Position along Optical Axis [mm]")
+        plt.ylabel("Height above Optical Axis [mm]")
 
 
+class Spherical(Optical):
+    """Create an optical system with one spherical surface."""
+
+    def __init__(self, spherical):
+        """Initialize a single surface system."""
+        self.surface = spherical
+        super().__init__()
+
+    def trace(self, z_start, y_start, u_start, z_final, draw=True, **kwargs):
+        """Trace a ray through a single spherical surface."""
+        print("doing spherical trace")
+        r = raylens.ray.Paraxial(z_start, y_start, u_start)
+        v = self.surface.vertex
+        r.move(v-z_start, draw=draw, **kwargs)
+        r.bend(self.surface)
+        r.move(z_final-v, draw=draw, **kwargs)
+
+    def starting_axial_angle(self, z_start):
+        """Return the starting axial angle."""
+        return -(self.surface.R/2)/(self.surface.vertex-z_start)
+
+    def starting_chief_angle(self, z_start, y_start):
+        """Return the starting chief angle."""
+        return y_start/(self.surface.vertex-z_start)
+
+    def draw_system(self, z_start, y_start, z_final, rays=True):
+        """
+        Draw paraxial rays from a starting point through a spherical surface.
+
+        Args:
+            stop:      aperture stop data object
+            virtual:   include lines to virtual image
+            rays:      include rays in drawing
+        """
+        super().draw_system(z_start, y_start, z_final, rays=rays)
+
+        plt.title("$n_i$=%.4f, $n_t$=%.4f, R=%.0fmm" % (self.surface.n_i, self.surface.n_t, self.surface.R))
+
+        self.surface.draw()
+
+        # plot focal points
+        bfl = self.surface.BFL() + self.surface.vertex
+        ffl = self.surface.FFL() + self.surface.vertex
+        plt.plot([ffl, bfl], [0, 0], 'o', color='black', markersize=6)
+
+
+class Thin(Optical):
+    """Create a new thin lens system."""
+
+    def __init__(self, lens, stop=None):
+        """
+        Create a thin lens with focal length f.
+
+        Args:
+            z_start:  starting position relative to lens      [mm]
+            y_start:  starting height above optical axis      [mm]
+            y_start:  starting angle above optical axis       [radians]
+            lens:     thin lens object
+            z_final:  final z-position
+       """
+        self.lens = lens
+        self.stop = stop
+        super().__init__()
+
+    def trace(self, z_start, y_start, u_start, z_final, draw=True, **kwargs):
+        """
+        Trace paraxial rays from a starting point through lens to a final plane.
+
+        Propagate rays through a lens using the paraxial approximation but
+        and assuming that any bending takes place in a plane containing the
+        lens vertex.
+
+        If more than one ray is traced, then the returned heights are a 2D
+        array with each row corresponding to a different ray.
+
+        Args:
+            z_start:   starting position on optical axis   [mm]
+            y_start:   starting height above optical axis  [mm]
+            u_start:   starting angle                      [mm]
+            z_final:   ending position on the optical axis [mm]
+
+        Returns:
+            z, y
+        """
+        print("doing lens trace")
+        z_lens = self.lens.vertex
+        r = raylens.ray.Paraxial(z_start, y_start, u_start)
+        r.move(z_lens-z_start, draw=draw, **kwargs)
+        r.bend(self.lens.front_surface())
+        r.move(self.lens.t, draw=draw, **kwargs)
+        r.bend(self.lens.back_surface())
+        r.move(z_final-z_lens-self.lens.t, draw=draw, **kwargs)
+
+    def start_angle(self, z_start, y_start, z_final, y_final):
+        """Return starting angle to reach final point after lens."""
+        ds = self.lens.vertex - z_start
+        df = z_final - self.lens.vertex
+        phi = self.lens.power()
+        u_start = (y_final - y_start + df*y_start*phi)/(ds + df - df*ds*phi)
+        return u_start
+
+    def starting_axial_angle(self, z_start):
+        """Return the starting axial angle."""
+        y_start = 0
+        y_lens = self.lens.D/2
+        z_lens = self.lens.vertex
+
+        # marginal angle when lens is the stop
+        u_start = -y_lens/(z_lens-z_start)
+
+        if self.stop:
+            y_stop = self.stop.D/2
+            z_stop = self.stop.vertex
+            if z_start < z_stop < z_lens:
+                u_start = y_stop/(z_stop-z_start)
+            if z_lens < z_stop:
+                u_start = self.start_angle(z_start, y_start, z_stop, y_stop)
+        return u_start
+
+    def starting_chief_angle(self, z_start, y_start):
+        """Return the starting chief angle."""
+        z_lens = self.lens.vertex
+
+        # chief angle when lens is the stop
+        u_start = y_start/(z_lens-z_start)
+
+        if self.stop:
+            y_stop = self.stop.D/2
+            z_stop = self.stop.vertex
+            if z_start < z_stop < z_lens:
+                u_start = -y_start/(z_stop-z_start)
+            if z_lens < z_stop:
+                u_start = self.start_angle(z_start, y_start, z_stop, y_stop)
+        return u_start
+
+    def draw_system(self, z_start, y_start, z_final, rays=True):
+        """
+        Draw non-aberrated rays from an object through a thin lens.
+
+        Args:
+            stop:      aperture stop data object
+            rays:      include rays in drawing
+        """
+        super().draw_system(z_start, y_start, z_final, rays=rays)
+
+        f = self.lens.EFL()
+        plt.title("f=%.0fmm" % f)
+
+        self.lens.draw(self.axis)
+
+        # plot focal point
+        plt.plot([f+self.lens.vertex], [0], 'o', color='black', markersize=6)
+
+#        obj = surface.Object(z_start, y_start)
+#        obj.draw()
+
+        if self.stop:
+            self.stop.draw()
+
+    def draw_object_image(self, z_object, y_object, rays=True, virtual=True):
+        """Draw object and image."""
+        v = self.lens.vertex
+        z_image = self.lens.image_distance(z_object) + v
+        y_image = self.lens.transverse_magnification(z_object) * y_object
+
+        bfl = self.lens.BFL() + v
+        ffl = self.lens.FFL() + v
+
+        z_start = z_object + v
+        z_final = max([z_object, z_image, bfl, ffl])
+        self.draw_system(z_start, y_object, z_final, rays=rays)
+        
+        if rays and virtual and z_image < v:
+            # axial ray
+            u_start = self.starting_axial_angle(z_start)
+            y_lens = u_start*z_object
+            plt.plot([v, z_image], [y_lens, 0], color='green', linestyle=':')
+
+            # horizontal ray
+            if bfl > v:
+                plt.plot([v, z_image], [y_object, y_image], color='blue', linestyle=':')
+            else: # negative lens
+                plt.plot([v, bfl], [y_object, 0], color='blue', linestyle=':')
+
+            # principal ray
+            if z_image < z_object:
+                plt.plot([z_object, z_image], [y_object, y_image], color='red', linestyle=':')

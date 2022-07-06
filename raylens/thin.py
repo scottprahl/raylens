@@ -62,7 +62,7 @@ Relations between the third-order aberration names:
 import numpy as np
 import matplotlib.patches
 import matplotlib.pyplot as plt
-from raylens import surface
+from raylens import surface, layout
 
 
 class Lens:
@@ -86,6 +86,7 @@ class Lens:
             n_after:  index of refraction of medium behind lens      [-]
             vertex:   location of thin lens on optical axis          [mm]
             D:        diameter of lens                               [mm]
+
         """
         self.vertex = vertex
         self.R1 = R1
@@ -95,16 +96,15 @@ class Lens:
         self.n_after = n_after
         self.D = D
         self.abbe = abbe
+        self.t = 0
 
-    def draw(self, text=''):
+    def draw(self, axis, text=''):
         """
         Draw a simple lens.
 
         Args:
             text:        a label for the lens
 
-        Returns:
-            nothing
         """
         z = self.vertex
         f = self.EFL()
@@ -147,6 +147,7 @@ class Lens:
         Returns:
             [Front focal point, front vertex of lens, first principal plane,
             second principal plane, back vertex of lens, back focal point]
+
         """
         pts = np.array([self.FFL(), 0, 0, 0, 0, self.BFL()])
         return pts + self.vertex
@@ -157,6 +158,7 @@ class Lens:
 
         Args:
             z_object:  object distance from vertex  [mm]
+
         """
         return self.n_after/(1/self.EFL() + self.n_before/z_object)
 
@@ -166,6 +168,7 @@ class Lens:
 
         Args:
             z_image:   image distance from vertex   [mm]
+
         """
         return self.n_before/(self.n_after/z_image - 1/self.EFL())
 
@@ -189,6 +192,7 @@ class Lens:
 
         Args:
             z_object:  object distance from vertex  [mm]
+
         """
         return (self.image_distance(z_object)/self.n_after)/(z_object/self.n_before)
 
@@ -198,6 +202,7 @@ class Lens:
 
         Args:
             z_object:  object distance from vertex  [mm]
+
         """
         return self.n_after/self.n_before*self.transverse_magnification(z_object)**2
 
@@ -653,6 +658,7 @@ class Lens:
 
         Args:
             N: number of points for front and back surfaces
+
         """
         pts = np.zeros((2*N, 2))
 
@@ -682,9 +688,19 @@ class Lens:
 
         return pts
 
-    def paraxial_raytrace(self, z_start, y_start, u_start, z_final):
+    def front_surface(self):
+        """Return Spherical object for front surface."""
+        s = surface.Spherical(self.n_before, self.n_lens, self.R1, vertex=self.vertex)
+        return s
+
+    def back_surface(self):
+        """Return Spherical object for back surface."""
+        s = surface.Spherical(self.n_lens, self.n_after, self.R2, vertex=self.vertex)
+        return s
+
+    def raytrace(self, z_start, y_start, u_start, z_final):
         """
-        Trace ray from a starting point through lens to a final plane.
+        Trace paraxial rays from a starting point through lens to a final plane.
 
         Propagate rays through a lens using the paraxial approximation but
         and assuming that any bending takes place in a plane containing the
@@ -701,6 +717,7 @@ class Lens:
 
         Returns:
             z, y
+
         """
         z_lens = self.vertex
         y_lens = y_start + u_start * (z_lens - z_start)
@@ -708,118 +725,180 @@ class Lens:
         if not np.isscalar(y_lens) and np.isscalar(y_start):
             y_start = np.full_like(y_lens, y_start)
 
-        s1 = surface.Spherical(self.n_before, self.n_lens, self.R1, vertex=self.vertex)
+        s1 = self.front_surface()
         u_lens = s1.refract(y_lens, u_start)
 
-        s2 = surface.Spherical(self.n_lens, self.n_after, self.R2, vertex=self.vertex)
+        s2 = self.back_surface()
         y_final, _ = s2.refract_and_move(y_lens, u_lens, (z_final-z_lens))
 
         z = np.array([z_start, z_lens, z_final])
-        y = np.array([y_start, y_lens, y_final]).T
+        y = np.array([y_start, y_lens, y_final]).T.tolist()
 
         return z, y
 
-    def draw_axial_ray(self, z_object, y_object, stop=None, virtual=True, **kwargs):
+#     def draw_axial_ray(self, z_object, y_object, stop=None, virtual=True, **kwargs):
+#         """
+#         Draw a paraxial axial ray from base of object through lens.
+#
+#         When a stop is present, the ray will be a marginal ray set by the stop.
+#
+#         *Not tested for objects on the right side of the lens.*
+#
+#         Args:
+#             z_object:  object distance from vertex           [mm]
+#             y_object:  object height above optical axis      [mm]
+#             stop:      aperture stop data object
+#             virtual:   include lines to virtual image
+#
+#         """
+#         z_image = self.image_distance(z_object)
+#
+#         y_lens = self.D/2
+#
+#         if stop:
+#             y_stop = stop.D/2
+#             z_stop = stop.vertex - self.vertex
+#             if z_object < z_stop < self.vertex:
+#                 y_lens = y_stop * z_object/(z_object-z_stop)
+#             if self.vertex < z_stop < z_image:
+#                 y_lens = y_stop * z_image/(z_image-z_stop)
+#
+#         if z_image > 0:
+#             z = np.array([z_object, 0, z_image]) + self.vertex
+#             plt.plot(z, [0, y_lens, 0], **kwargs)
+#             return
+#
+#         z = np.array([z_object, 0, -z_image]) + self.vertex
+#         plt.plot(z, [0, y_lens, 2*y_lens], **kwargs)
+#         if virtual:
+#             plt.plot([self.vertex, z_image+self.vertex], [y_lens, 0],
+#                      **kwargs, linestyle=':')
+#
+#     def draw_principal_ray(self, z_object, y_object, stop=None, virtual=True, **kwargs):
+#         """
+#         Draw a paraxial principal ray from top of object through lens.
+#
+#         Args:
+#             z_object:  object distance from vertex           [mm]
+#             y_object:  object height above optical axis      [mm]
+#             stop:      aperture stop data object
+#             virtual:   include lines to virtual image
+#
+#         """
+#         z_image = self.image_distance(z_object)
+#         y_image = y_object * z_image/z_object
+#
+#         y_lens = 0
+#
+#         if stop:
+#             z_stop = stop.vertex - self.vertex
+#             if z_object < z_stop < 0:
+#                 y_lens = -y_object * z_stop/(z_object-z_stop)
+#             if 0 < z_stop < z_image:
+#                 y_lens = -y_image * z_stop/(z_image-z_stop)
+#
+#         if z_image > 0:
+#             z = np.array([z_object, 0, z_image]) + self.vertex
+#             plt.plot(z, [y_object, y_lens, y_image], **kwargs)
+#             return
+#
+#         z = np.array([z_object, 0, -z_image]) + self.vertex
+#         plt.plot(z, [y_object, y_lens, -y_image+2*y_lens], **kwargs)
+#         if virtual:
+#             plt.plot([self.vertex, z_image+self.vertex], [y_lens, y_image],
+#                      **kwargs, linestyle=':')
+#
+#     def draw_horizontal_ray(self, z_object, y_object, stop=None, virtual=True, **kwargs):
+#         """
+#         Draw a paraxial horizontal ray from top of object through lens.
+#
+#         Args:
+#             z_object:  object distance from vertex           [mm]
+#             y_object:  object height above optical axis      [mm]
+#             stop:      aperture stop data object
+#             virtual:   include lines to virtual image
+#
+#         """
+#         z_image = self.image_distance(z_object)
+#         y_image = y_object * z_image/z_object
+#
+#         if z_image > 0:
+#             z = np.array([z_object, 0, z_image]) + self.vertex
+#             plt.plot(z, [y_object, y_object, y_image], **kwargs)
+#             return
+#
+#         z = np.array([z_object, 0, -z_image]) + self.vertex
+#         plt.plot(z, [y_object, y_object, 2*y_object-y_image], **kwargs)
+#         if not virtual:
+#             return
+#
+#         if self.EFL() > 0:
+#             plt.plot([self.vertex, z_image+self.vertex], [y_object, y_image],
+#                      **kwargs, linestyle=':')
+#         else:
+#             plt.plot([self.vertex, self.EFL()+self.vertex], [y_object, 0],
+#                      **kwargs, linestyle=':')
+#
+#     def draw_system(self, z_object, y_object, stop=None, virtual=True, rays=True, arrows=True):
+#         """
+#         Draw non-aberrated rays from an object through a thin lens.
+#
+#         Args:
+#             z_object:  object distance from vertex           [mm]
+#             y_object:  object height above optical axis      [mm]
+#             stop:      aperture stop data object
+#             virtual:   include lines to virtual image
+#             rays:      include rays in drawing
+#
+#         """
+#         _, ax = plt.subplots()
+#
+#         if arrows:
+#             self.draw(ax)
+#         else:
+#             pts = self.polygon()
+#             p = matplotlib.patches.Polygon(pts, True, facecolor='blue', alpha=0.1)
+#             ax.add_patch(p)
+#
+#         obj = raylens.surface.Object(z_object+self.vertex, y_object)
+#         obj.draw()
+#
+#         if stop:
+#             stop.draw()
+#
+#         if rays:
+#             z_image = self.image_distance(z_object)
+#             y_image = y_object * z_image/z_object
+#             img = raylens.surface.Object(z_image+self.vertex, y_image)
+#             img.draw()
+#
+#             self.draw_axial_ray(z_object, y_object, stop,
+#                                 virtual=virtual, color='red')
+#             self.draw_horizontal_ray(
+#                 z_object, y_object, stop, virtual=virtual, color='blue')
+#             self.draw_principal_ray(
+#                 z_object, y_object, stop, virtual=virtual, color='blue')
+#
+#         plt.plot([self.EFL()+self.vertex], [0],
+#                  'o', color='black', markersize=6)
+#
+#         plt.axhline(0, color='black', linestyle='-.')
+#         plt.xlabel("Position along Optical Axis [mm]")
+#         plt.ylabel("Height above Optical Axis [mm]")
+#         plt.title("z$_{object}$=%.0fmm, f=%.0fmm" % (z_object, self.EFL()))
+
+    def draw_system(self, z_start, y_start, z_final, rays=True):
         """
-        Draw a paraxial axial ray from base of object through lens.
-
-        When a stop is present, the ray will be a marginal ray set by the stop.
-
-        *Not tested for objects on the right side of the lens.*
+        Draw non-aberrated rays from an object through a thin lens.
 
         Args:
-            z_object:  object distance from vertex           [mm]
-            y_object:  object height above optical axis      [mm]
             stop:      aperture stop data object
-            virtual:   include lines to virtual image
+            rays:      include rays in drawing
         """
-        z_image = self.image_distance(z_object)
+        lay = layout.Thin(self)
+        lay.draw_system(z_start, y_start, z_final, rays=rays)
 
-        y_lens = self.D/2
-
-        if stop:
-            y_stop = stop.D/2
-            z_stop = stop.vertex - self.vertex
-            if z_object < z_stop < self.vertex:
-                y_lens = y_stop * z_object/(z_object-z_stop)
-            if self.vertex < z_stop < z_image:
-                y_lens = y_stop * z_image/(z_image-z_stop)
-
-        if z_image > 0:
-            z = np.array([z_object, 0, z_image]) + self.vertex
-            plt.plot(z, [0, y_lens, 0], **kwargs)
-            return
-
-        z = np.array([z_object, 0, -z_image]) + self.vertex
-        plt.plot(z, [0, y_lens, 2*y_lens], **kwargs)
-        if virtual:
-            plt.plot([self.vertex, z_image+self.vertex], [y_lens, 0],
-                     **kwargs, linestyle=':')
-
-    def draw_principal_ray(self, z_object, y_object, stop=None, virtual=True, **kwargs):
-        """
-        Draw a paraxial principal ray from top of object through lens.
-
-        Args:
-            z_object:  object distance from vertex           [mm]
-            y_object:  object height above optical axis      [mm]
-            stop:      aperture stop data object
-            virtual:   include lines to virtual image
-        """
-        z_image = self.image_distance(z_object)
-        y_image = y_object * z_image/z_object
-
-        y_lens = 0
-
-        if stop:
-            z_stop = stop.vertex - self.vertex
-            if z_object < z_stop < 0:
-                y_lens = -y_object * z_stop/(z_object-z_stop)
-            if 0 < z_stop < z_image:
-                y_lens = -y_image * z_stop/(z_image-z_stop)
-
-        if z_image > 0:
-            z = np.array([z_object, 0, z_image]) + self.vertex
-            plt.plot(z, [y_object, y_lens, y_image], **kwargs)
-            return
-
-        z = np.array([z_object, 0, -z_image]) + self.vertex
-        plt.plot(z, [y_object, y_lens, -y_image+2*y_lens], **kwargs)
-        if virtual:
-            plt.plot([self.vertex, z_image+self.vertex], [y_lens, y_image],
-                     **kwargs, linestyle=':')
-
-    def draw_horizontal_ray(self, z_object, y_object, stop=None, virtual=True, **kwargs):
-        """
-        Draw a paraxial horizontal ray from top of object through lens.
-
-        Args:
-            z_object:  object distance from vertex           [mm]
-            y_object:  object height above optical axis      [mm]
-            stop:      aperture stop data object
-            virtual:   include lines to virtual image
-        """
-        z_image = self.image_distance(z_object)
-        y_image = y_object * z_image/z_object
-
-        if z_image > 0:
-            z = np.array([z_object, 0, z_image]) + self.vertex
-            plt.plot(z, [y_object, y_object, y_image], **kwargs)
-            return
-
-        z = np.array([z_object, 0, -z_image]) + self.vertex
-        plt.plot(z, [y_object, y_object, 2*y_object-y_image], **kwargs)
-        if not virtual:
-            return
-
-        if self.EFL() > 0:
-            plt.plot([self.vertex, z_image+self.vertex], [y_object, y_image],
-                     **kwargs, linestyle=':')
-        else:
-            plt.plot([self.vertex, self.EFL()+self.vertex], [y_object, 0],
-                     **kwargs, linestyle=':')
-
-    def draw_system(self, z_object, y_object, stop=None, virtual=True, rays=True, arrows=True):
+    def draw_object_image(self, z_object, y_object, rays=True, virtual=True):
         """
         Draw non-aberrated rays from an object through a thin lens.
 
@@ -830,41 +909,8 @@ class Lens:
             virtual:   include lines to virtual image
             rays:      include rays in drawing
         """
-        _, ax = plt.subplots()
-
-        if arrows:
-            self.draw()
-        else:
-            pts = self.polygon()
-            p = matplotlib.patches.Polygon(pts, True, facecolor='blue', alpha=0.1)
-            ax.add_patch(p)
-
-        obj = surface.Object(z_object+self.vertex, y_object)
-        obj.draw()
-
-        if stop:
-            stop.draw()
-
-        if rays:
-            z_image = self.image_distance(z_object)
-            y_image = y_object * z_image/z_object
-            img = surface.Object(z_image+self.vertex, y_image)
-            img.draw()
-
-            self.draw_axial_ray(z_object, y_object, stop,
-                                virtual=virtual, color='red')
-            self.draw_horizontal_ray(
-                z_object, y_object, stop, virtual=virtual, color='blue')
-            self.draw_principal_ray(
-                z_object, y_object, stop, virtual=virtual, color='blue')
-
-        plt.plot([self.EFL()+self.vertex], [0],
-                 'o', color='black', markersize=6)
-
-        plt.axhline(0, color='black', linestyle='-.')
-        plt.xlabel("Position along Optical Axis [mm]")
-        plt.ylabel("Height above Optical Axis [mm]")
-        plt.title("z$_{object}$=%.0fmm, f=%.0fmm" % (z_object, self.EFL()))
+        lay = layout.Thin(self)
+        lay.draw_object_image(z_object, y_object)
 
 
 class Simple(Lens):
@@ -877,6 +923,7 @@ class Simple(Lens):
         Args:
             f:         focal length of lens                  [mm]
             vertex:    location of lens on optical axis      [mm]
+
         """
         super().__init__(1.5, f, -f, vertex=vertex)
 
@@ -893,6 +940,7 @@ class Shaped(Lens):
             f:         focal length of lens                  [mm]
             z_object:  object distance from lens vertex      [mm]
             vertex:    location of lens on optical axis      [mm]
+
         """
         alpha = 2*f*(n_lens-1)
         R1 = alpha/(shape+1) if shape != -1 else np.inf
@@ -912,6 +960,7 @@ class ComaFree(Lens):
             f:         focal length of lens                  [mm]
             z_object:  object distance from lens vertex      [mm]
             vertex:    location of lens on optical axis      [mm]
+
         """
         lens = Simple(f)
         p = lens.position(z_object)
@@ -936,6 +985,7 @@ class MinSpherical(Lens):
             f:         focal length of lens                  [mm]
             z_object:  object distance from lens vertex      [mm]
             vertex:    location of lens on optical axis      [mm]
+
         """
         lens = Simple(f)
         p = lens.position(z_object)
@@ -965,6 +1015,7 @@ class Aplanatic(Lens):
             f:         focal length of lens                  [mm]
             z_object:  object distance from lens vertex      [mm]
             vertex:    location of lens on optical axis      [mm]
+
         """
         lens = Simple(f)
         z_image = lens.image_distance(z_object)

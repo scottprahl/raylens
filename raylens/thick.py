@@ -18,13 +18,10 @@ Todo:
 *    documentation
 """
 
-
 import numpy as np
-import matplotlib.pyplot as plt
 import matplotlib.patches
 
-from raylens import ray, surface
-
+from raylens import surface, layout
 
 class Lens:
     """A class to do calculations for a paraxial thick lens."""
@@ -204,59 +201,88 @@ class Lens:
         pts[-1, 1] = pts[0, 1]
         return matplotlib.patches.Polygon(pts, True, facecolor='blue', alpha=0.1)
 
-    def draw_system(self, z_object, h_object, stop=None, virtual=True, rays=True):
+    def draw(self, axis):
+        """Draw self."""
+        p = self.polygon()
+        axis.add_patch(p)
+
+#     def draw_system(self, z_object, h_object, stop=None, virtual=True, rays=True):
+#         """
+#         Draw a ray trace for a lens with diameter D located at z=0.
+#
+#         Args:
+#             z_object   - position of object
+#             h_object   - height of object
+#             stop   - aperture object
+#             virtual    - include lines to virtual image
+#             rays       - include rays in drawing
+#         """
+#         _, ax = plt.subplots()
+#         p = self.polygon()
+#         ax.add_patch(p)
+#
+#         obj = raylens.surface.Object(z_object, h_object)
+#         obj.draw()
+#
+#         if stop:
+#             stop.draw()
+#
+#         if rays:
+#             z_image = self.image_distance(z_object)
+#             s1 = self.front_surface()
+#             s2 = self.back_surface()
+#
+#             # axial ray
+#             r = raylens.ray.Paraxial(z_object, np.inf, self.D/2/z_object)
+#             r.move_and_bend(s1, s1.vertex-z_object)
+#             r.move_and_bend(s2, self.t)
+#             r.move(z_image - s2.vertex)
+#
+#             # principal ray
+#             r = raylens.ray.Paraxial(z_object, h_object, -h_object/z_object)
+#             r.move_and_bend(s1, s1.vertex-z_object)
+#             r.move_and_bend(s2, self.t)
+#             r.move(z_image - s2.vertex)
+#
+#             # object ray
+#             r = raylens.ray.Paraxial(z_object, h_object, 0)
+#             r.move_and_bend(s1, s1.vertex-z_object)
+#             r.move_and_bend(s2, self.t)
+#             r.move(z_image - s2.vertex)
+#
+#             h_image = h_object * z_image/z_object
+#             img = raylens.surface.Object(z_image, h_image)
+#             img.draw()
+#
+#         ffl = self.FFL()
+#         bfl = self.BFL()
+#         plt.plot([ffl, bfl], [0, 0], 'o', color='black', markersize=6)
+#         plt.axhline(0, color='black', linestyle='-.')
+
+    def draw_system(self, z_start, y_start, z_final, rays=True):
         """
-        Draw a ray trace for a lens with diameter D located at z=0.
+        Draw non-aberrated rays from an object through a thin lens.
 
         Args:
-            z_object   - position of object
-            h_object   - height of object
-            stop   - aperture object
-            virtual    - include lines to virtual image
-            rays       - include rays in drawing
+            stop:      aperture stop data object
+            rays:      include rays in drawing
         """
-        _, ax = plt.subplots()
-        p = self.polygon()
-        ax.add_patch(p)
+        lay = layout.Thin(self)
+        lay.draw_system(z_start, y_start, z_final, rays=rays)
 
-        obj = surface.Object(z_object, h_object)
-        obj.draw()
+    def draw_object_image(self, z_object, y_object, rays=True, virtual=True):
+        """
+        Draw non-aberrated rays from an object through a thin lens.
 
-        if stop:
-            stop.draw()
-
-        if rays:
-            z_image = self.image_distance(z_object)
-            s1 = self.front_surface()
-            s2 = self.back_surface()
-
-            # axial ray
-            r = ray.Paraxial(z_object, np.inf, self.D/2/z_object)
-            r.move_and_bend(s1, s1.vertex-z_object)
-            r.move_and_bend(s2, self.t)
-            r.move_to_plane(z_image - s2.vertex)
-
-            # principal ray
-            r = ray.Paraxial(z_object, h_object, -h_object/z_object)
-            r.move_and_bend(s1, s1.vertex-z_object)
-            r.move_and_bend(s2, self.t)
-            r.move_to_plane(z_image - s2.vertex)
-
-            # object ray
-            r = ray.Paraxial(z_object, h_object, 0)
-            r.move_and_bend(s1, s1.vertex-z_object)
-            r.move_and_bend(s2, self.t)
-            r.move_to_plane(z_image - s2.vertex)
-
-            h_image = h_object * z_image/z_object
-            img = surface.Object(z_image, h_image)
-            img.draw()
-
-        ffl = self.FFL()
-        bfl = self.BFL()
-        plt.plot([ffl, bfl], [0, 0], 'o', color='black', markersize=6)
-        plt.axhline(0, color='black', linestyle='-.')
-
+        Args:
+            z_object:  object distance from vertex           [mm]
+            y_object:  object height above optical axis      [mm]
+            stop:      aperture stop data object
+            virtual:   include lines to virtual image
+            rays:      include rays in drawing
+        """
+        lay = layout.Thin(self)
+        lay.draw_object_image(z_object, y_object)
 
 class ComaFree(Lens):
     """A class for coma-free thick lenses."""
