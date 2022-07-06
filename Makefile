@@ -18,30 +18,32 @@ html: Makefile
 	@$(SPHINXBUILD) -M html "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
 
 clean:
-	rm -rf docs/_build/*
-	rm -rf docs/_build/.buildinfo
-	rm -rf docs/_build/.doctrees/
+	rm -rf docs/_build
 	rm -rf docs/api
+	rm -rf docs/.ipynb_checkpoints
 	rm -rf raylens/__pycache__
 	rm -rf raylens/*.pyc
 	rm -rf raylens.egg-info
 	rm -rf dist
 	
-check:
+lintcheck:
 	-pylint raylens/ray.py
-	-pydocstyle raylens/ray.py
 	-pylint raylens/surface.py
-	-pydocstyle raylens/surface.py
 	-pylint raylens/mirror.py
-	-pydocstyle raylens/mirror.py
 	-pylint raylens/thin.py
-	-pydocstyle raylens/thin.py
 	-pylint raylens/thick.py
+
+doccheck:
+	-pydocstyle raylens/ray.py
+	-pydocstyle raylens/surface.py
+	-pydocstyle raylens/mirror.py
+	-pydocstyle raylens/thin.py
 	-pydocstyle raylens/thick.py
 
 rcheck:
 	make clean
-	make check
+	make lintcheck
+	make doccheck
 	touch docs/*ipynb
 	touch docs/*rst
 	make html

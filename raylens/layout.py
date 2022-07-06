@@ -6,10 +6,12 @@
 """
 Useful routines for groups of spherical surfaces
 
-    Use like this
-        import raylens.layout as layout
+Use like this::
+
+    from raylens import layout
 
 Todo::
+
     add drawing
     documentation
 
@@ -25,20 +27,22 @@ __all__ = [
 import numpy as np
 import matplotlib.pyplot as plt
 
-import raylens.surface as surface
+from raylens import surface
 
 
 def raytrace(n, R, d, y_object, u_object):
     """
     Paraxial angle of ray exiting  of the image by an object created by spherical surface
-    args:
-        n        - refractive index of transmitted medium
-        R        - radius of curvature of surface          [m]
-        y_axial  - axial ray height at surface             [m]
-        u_axial  - axial ray angle at surface              [radians]
-        y_chief  - chief ray height at surface             [m]
-        u_chief  - chief ray angle at surface              [radians]
-    returns
+
+    Args:
+        n:        - refractive index of transmitted medium
+        R:        - radius of curvature of surface          [m]
+        y_axial:  - axial ray height at surface             [m]
+        u_axial:  - axial ray angle at surface              [radians]
+        y_chief:  - chief ray height at surface             [m]
+        u_chief:  - chief ray angle at surface              [radians]
+
+    Returns:
         Smith aberrations [tsc,cc,tac,tpc,dc]              [m]
     """
 
@@ -64,14 +68,16 @@ def raytrace(n, R, d, y_object, u_object):
 def aberrations(n, R, y_axial, u_axial, y_chief, u_chief, seidel=False):
     """
     Paraxial angle of ray exiting  of the image by an object created by spherical surface
-    args:
-        n        - refractive index of transmitted medium
-        R        - radius of curvature of surface          [m]
-        y_axial  - axial ray height at surface             [m]
-        u_axial  - axial ray angle at surface              [radians]
-        y_chief  - chief ray height at surface             [m]
-        u_chief  - chief ray angle at surface              [radians]
-    returns
+
+    Args:
+        n:        - refractive index of transmitted medium
+        R:        - radius of curvature of surface          [m]
+        y_axial:  - axial ray height at surface             [m]
+        u_axial:  - axial ray angle at surface              [radians]
+        y_chief:  - chief ray height at surface             [m]
+        u_chief:  - chief ray angle at surface              [radians]
+
+    Returns:
         Smith aberrations [tsc,cc,tac,tpc,dc]              [m]
     """
 

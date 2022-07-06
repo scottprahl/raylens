@@ -5,6 +5,7 @@
 # pylint: disable=no-self-use
 # pylint: disable=too-many-public-methods
 # pylint: disable=too-many-instance-attributes
+# pylint: disable=consider-using-f-string
 
 """
 Useful routines for a single thick lens.
@@ -22,8 +23,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches
 
-import raylens.surface as surface
-import raylens.ray as ray
+from raylens import ray, surface
 
 
 class Lens:

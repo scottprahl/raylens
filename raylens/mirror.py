@@ -1,5 +1,6 @@
 # pylint: disable=invalid-name
 # pylint: disable=line-too-long
+# pylint: disable=consider-using-f-string
 """
 Useful routines for mirror surfaces.
 
@@ -8,7 +9,7 @@ Use like this::
 
 """
 
-import raylens.surface as surface
+from raylens import surface
 
 class Spherical(surface.Spherical):
     """

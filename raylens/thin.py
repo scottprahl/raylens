@@ -5,6 +5,7 @@
 # pylint: disable=no-self-use
 # pylint: disable=too-many-public-methods
 # pylint: disable=too-many-instance-attributes
+# pylint: disable=consider-using-f-string
 
 """
 Useful routines for a single thin lens.
@@ -61,7 +62,7 @@ Relations between the third-order aberration names:
 import numpy as np
 import matplotlib.patches
 import matplotlib.pyplot as plt
-import raylens.surface as surface
+from raylens import surface
 
 
 class Lens:
@@ -410,7 +411,8 @@ class Lens:
         """
         Return the transverse secondary spectrum contribution [mm].
 
-        NEEDS WORK TO ESTIMATE P
+        NEEDS WORK TO ESTIMATE
+
         Args:
             z_object:  location of object                    [mm]
             h_lens:    height of ray at lens                 [mm]
@@ -633,10 +635,7 @@ class Lens:
             edge:      minimal thickness or edge thickness           [mm]
         """
         if self.EFL() < 0:
-            t = self.D/10
-            if t < edge:
-                t = edge
-            return t
+            return max(self.D/10, edge)
 
         Y = min([self.D/2, abs(0.9*self.R1), abs(0.9*self.R2)])
         temp1 = 2*np.sqrt((self.R1**2 - Y**2)*(self.R2**2 - Y**2))
