@@ -1,35 +1,35 @@
-"""
-Copyright 2020 Scott Prahl
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-"""
-
+import re
+import os.path
 from setuptools import setup
 
-setup(
-	name='raylens',
-	packages=['raylens'],
-	version='0.1.0',
-	description='Simple Lens Calculations',
-	url='https://github.com/scottprahl/raylens.git',  
-	author='Scott Prahl',
-	author_email='scott.prahl@oit.edu',
-	license='MIT',
-	classifiers=[
-		'Development Status :: 1 - Alpha',
-		'License :: OSI Approved :: MIT License',
-		'Intended Audience :: Science/Research',
-		'Programming Language :: Python',
-		'Topic :: Scientific/Engineering :: Physics',
-	],
-	keywords=['surface', 'thin lens', 'paraxial', 'power', 'aberration', 'seidel'],
-	install_requires=['numpy','matplotlib'],
-	long_description=
-	"""
-	A collection of routines for working with lenses.
-	""",
-)
+project = 'raylens'
+
+
+def get_init_property(prop):
+    """Return property from __init__.py."""
+    here = os.path.abspath(os.path.dirname(__file__))
+    file_name = os.path.join(here, project, '__init__.py')
+    regex = r'{}\s*=\s*[\'"]([^\'"]*)[\'"]'.format(prop)
+    with open(file_name, 'r', encoding='utf-8') as file:
+        result = re.search(regex, file.read())
+    return result.group(1)
+
+
+def get_contents(filename):
+    """Return contents of filename relative to the location of this file."""
+    here = os.path.abspath(os.path.dirname(__file__))
+    fn = os.path.join(here, filename)
+    with open(fn, 'r', encoding='utf-8') as f:
+        contents = f.read()
+    return contents
+
+
+setup(name=project,
+      long_description=get_contents('README.rst'),
+      long_description_content_type='text/x-rst',
+      version=get_init_property('__version__'),
+      author=get_init_property('__author__'),
+      author_email=get_init_property('__email__'),
+      license=get_init_property('__license__'),
+      url=get_init_property('__url__')
+      )

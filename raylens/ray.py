@@ -1,6 +1,6 @@
 # pylint: disable=invalid-name
 # pylint: disable=too-many-locals
-
+# pylint: disable=consider-using-f-string
 """
 Useful routines for individual spherical surfaces.
 
