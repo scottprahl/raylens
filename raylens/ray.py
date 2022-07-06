@@ -6,8 +6,7 @@ Useful routines for individual spherical surfaces.
 
 Use like this::
     import raylens.ray as ray
-    r = ray.Paraxial(1, 1.5, 100)
-    efl = s.EFL()
+    r = ray.Paraxial(-10, 5, 0.1)
 
 """
 
@@ -34,7 +33,7 @@ class Paraxial():
         """Describe self."""
         return "z=%.2f y=%.2f u=%.4f" % (self.y, self.z, self.u)
 
-    def move_to_plane(self, t, draw=True):
+    def move(self, t, draw=True, **kwargs):
         """
         Move ray to new coordinate along optical axis.
 
@@ -46,27 +45,33 @@ class Paraxial():
         zp = self.z + t
 
         if draw:
-            plt.plot([self.z, zp], [self.y, yp])
+            plt.plot([self.z, zp], [self.y, yp], **kwargs)
 
         self.y = yp
         self.z = zp
 
-    def move_and_bend(self, surface, t, draw=True):
+    def bend(self, surface):
         """
-        Move ray to surface and refract at that surface.
+        Refract ray at surface.
 
         Feder section A (complicated because we use direction cosines)
+
+        Args:
+            surface: Surface object
+        """
+        self.u = (1 - surface.mu)/surface.R * self.y + surface.mu * self.u
+
+    def move_and_bend(self, surface, t, draw=True, **kwargs):
+        """
+        Move ray to surface and refract at that surface.
 
         Args:
             surface: Surface object
             t:       distance to move along optical axis   [m]
             draw:    boolean if drawing is desired         [True]
         """
-        self.move_to_plane(t, draw=draw)
-
-        up = (1 - surface.mu)/surface.R * self.y + surface.mu * self.u
-
-        self.u = up
+        self.move(t, draw=draw, **kwargs)
+        self.bend(surface)
 
 class Exact:
     """A 3D ray specified by a starting point and a set of direction cosines."""
@@ -93,7 +98,7 @@ class Exact:
         length = np.sqrt(self.u**2 + self.v**2 + self.w**2)
         return a + ", " + b + " norm=%.4f" % length
 
-    def move_to_plane(self, t, draw=True):
+    def move(self, t, draw=True):
         """
         Move ray to new coordinate along optical axis.
 
