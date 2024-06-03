@@ -60,16 +60,18 @@ class Spherical:
 
     def on_surface(self, x, y, z):
         """Return True if (x,y,z) is on surface."""
-        zz = z-self.vertex
-        return abs(1/self.R * (x**2+y**2+zz**2) - 2*zz) < 1e-8
+        zz = z - self.vertex
+        return abs(x**2 + y**2 + zz**2 - self.R**2) < 1e-8
 
     def normal(self, x, y, z, draw=True):
-        """Return direction cosines of outward normal to point (x,y,z)."""
-        z0 = self.vertex+self.R  # center of sphere
+        """Return direction cosines of outward normal at point (x,y,z)."""
+        if not self.on_surface(x,y,z):
+            raise ValueError('point must be on the spherical surface')
+        z0 = self.vertex + self.R  # center of sphere
         RR = abs(self.R)
         u = x/RR
         v = y/RR
-        w = (z-z0)/RR
+        w = (z-self.vertex)/RR
         if draw:
             plt.plot([z0, z], [0, y], 'b:')
         return u, v, w

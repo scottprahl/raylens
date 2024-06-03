@@ -26,18 +26,15 @@ clean:
 	rm -rf dist
 	
 lint:
+	-ruff check
 	-pylint raylens/ray.py
 	-pylint raylens/surface.py
 	-pylint raylens/mirror.py
 	-pylint raylens/thin.py
 	-pylint raylens/thick.py
 
-doccheck:
-	-pydocstyle raylens/ray.py
-	-pydocstyle raylens/surface.py
-	-pydocstyle raylens/mirror.py
-	-pydocstyle raylens/thin.py
-	-pydocstyle raylens/thick.py
+test:
+	pytest tests/test_surface.py
 
 rcheck:
 	make clean
@@ -48,4 +45,5 @@ rcheck:
 	check-manifest
 	pyroma -d .
 
-.PHONY: clean realclean rcheck html
+
+.PHONY: clean test rcheck html
