@@ -20,7 +20,7 @@ __copyright__ = '2020-2024, Scott Prahl'
 __license__ = 'MIT'
 __url__ = 'https://github.com/scottprahl/raylens'
 
-from . import one_surface
+from . import surface
 from . import thin
 from . import two_lenses
 from . import thick
