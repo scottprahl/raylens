@@ -1,7 +1,7 @@
 raylens
 ===========
 
-A basic collection of routines to calculate parameters for lenses.
+Routines for paraxial and exact ray tracing for lenses and mirrors.
 
 Usage
 --------
@@ -21,17 +21,6 @@ Installation
 Use pip
 
     pip install raylens
-
-Alternatively you can install from github
-
-    git clone https://github.com/scottprahl/raylens.git
-
-and add the raylens directory to your PYTHONPATH
-
-Contribute
-----------
-
-- Source Code: <https://github.com/scottprahl/raylens/>
 
 Support
 -------

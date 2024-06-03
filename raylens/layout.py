@@ -2,6 +2,7 @@
 # pylint: disable=line-too-long
 # pylint: disable=too-many-locals
 # pylint: disable=too-many-arguments
+# pylint: disable=consider-using-f-string
 
 """
 Useful routines for groups of spherical surfaces
@@ -21,12 +22,12 @@ Dec 2019
 
 import numpy as np
 import matplotlib.pyplot as plt
-from raylens import ray, surface, layout
+from raylens import ray, surface
 
 
 def raytrace(n, R, d, y_object, u_object):
     """
-    Paraxial angle of ray exiting  of the image by an object created by spherical surface
+    Paraxial angle of ray exiting the image by an object created by spherical surface.
 
     Args:
         n:         refractive index of transmitted medium
@@ -51,10 +52,9 @@ def raytrace(n, R, d, y_object, u_object):
     y[1] = y[0] + u[0] * d[0]
     u[1] = u[0]
 
-    last_surface = len(R)-1
-    first_surface = 1
     for i in range(1, len(R)-1):
-        y[i+1],u[i+1] = surface.refract_and_move(n[i-1],n[i],R[i],y[i],u[i],d[i])
+        s = surface.Spherical(n[i-1],n[i],R[i])
+        y[i+1], u[i+1] = s.refract_and_move(y[i],u[i],d[i])
 
     return y,u
 
@@ -124,7 +124,7 @@ class Optical():
             u_start:  starting angle                          [radians]
             z_final:  final position on optical axis          [mm]
        """
-        r = raylens.ray.Paraxial(z_start, y_start, u_start)
+        r = ray.Paraxial(z_start, y_start, u_start)
         r.move(z_final-z_start, draw=draw, **kwargs)
 
     def starting_axial_angle(self, z_start):
@@ -186,7 +186,7 @@ class Spherical(Optical):
     def trace(self, z_start, y_start, u_start, z_final, draw=True, **kwargs):
         """Trace a ray through a single spherical surface."""
         print("doing spherical trace")
-        r = raylens.ray.Paraxial(z_start, y_start, u_start)
+        r = ray.Paraxial(z_start, y_start, u_start)
         v = self.surface.vertex
         r.move(v-z_start, draw=draw, **kwargs)
         r.bend(self.surface)
@@ -261,7 +261,7 @@ class Thin(Optical):
         """
         print("doing lens trace")
         z_lens = self.lens.vertex
-        r = raylens.ray.Paraxial(z_start, y_start, u_start)
+        r = ray.Paraxial(z_start, y_start, u_start)
         r.move(z_lens-z_start, draw=draw, **kwargs)
         r.bend(self.lens.front_surface())
         r.move(self.lens.t, draw=draw, **kwargs)
@@ -346,7 +346,7 @@ class Thin(Optical):
         z_start = z_object + v
         z_final = max([z_object, z_image, bfl, ffl])
         self.draw_system(z_start, y_object, z_final, rays=rays)
-        
+
         if rays and virtual and z_image < v:
             # axial ray
             u_start = self.starting_axial_angle(z_start)

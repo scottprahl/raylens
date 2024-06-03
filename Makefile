@@ -1,6 +1,3 @@
-# Minimal makefile for Sphinx documentation
-#
-
 # You can set these variables from the command line, and also
 # from the environment for the first two.
 SPHINXOPTS    ?=
@@ -18,6 +15,8 @@ html: Makefile
 	@$(SPHINXBUILD) -M html "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
 
 clean:
+	rm -rf .pytest_cache .ruff_cache 
+	rm -rf _build _static
 	rm -rf docs/_build
 	rm -rf docs/api
 	rm -rf docs/.ipynb_checkpoints
@@ -26,7 +25,7 @@ clean:
 	rm -rf raylens.egg-info
 	rm -rf dist
 	
-lintcheck:
+lint:
 	-pylint raylens/ray.py
 	-pylint raylens/surface.py
 	-pylint raylens/mirror.py
@@ -42,8 +41,7 @@ doccheck:
 
 rcheck:
 	make clean
-	make lintcheck
-	make doccheck
+	make lint
 	touch docs/*ipynb
 	touch docs/*rst
 	make html
