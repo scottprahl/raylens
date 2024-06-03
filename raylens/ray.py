@@ -35,7 +35,7 @@ class Paraxial():
 
     def move(self, t, draw=True, **kwargs):
         """
-        Move ray to new coordinate along optical axis.
+        Move ray a distance t along optical axis.
 
         Args:
             t:    distance to move along optical axis   [m]
@@ -49,6 +49,16 @@ class Paraxial():
 
         self.y = yp
         self.z = zp
+
+    def move_to_plane(self, z_plane, draw=True, **kwargs):
+        """
+        Move ray to z plane on optical axis.
+
+        Args:
+            t:    distance to move along optical axis   [m]
+            draw: boolean if drawing is desired         [True]
+        """
+        self.move(z_plane - self.z, draw=draw, **kwargs)
 
     def bend(self, surface):
         """
@@ -118,6 +128,16 @@ class Exact:
         self.x = xp
         self.y = yp
         self.z = zp
+
+    def move_to_plane(self, z_plane, draw=True, **kwargs):
+        """
+        Move ray to z plane on optical axis.
+
+        Args:
+            t:    distance to move along optical axis   [m]
+            draw: boolean if drawing is desired         [True]
+        """
+        self.move(z_plane - self.z, draw=draw, **kwargs)
 
     def move_and_bend(self, surface, t, draw=True):
         """
