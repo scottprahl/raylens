@@ -1,11 +1,5 @@
-# pylint: disable=invalid-name
-# pylint: disable=line-too-long
-# pylint: disable=too-many-locals
-# pylint: disable=too-many-arguments
-# pylint: disable=consider-using-f-string
-
 """
-Useful routines for groups of spherical surfaces
+Useful routines for groups of spherical surfaces.
 
 Use like this::
 
@@ -17,51 +11,58 @@ Todo::
     documentation
 
 Scott Prahl
-Dec 2019
+June 2024
 """
 
 import numpy as np
 import matplotlib.pyplot as plt
 from raylens import ray, surface
 
+def arrays_of_same_length(*args):
+    """Check if all arguments are numpy arrays."""
+    if all(isinstance(arg, np.ndarray) for arg in args):
+        first_length = len(args[0])
+        return all(len(arg) == first_length for arg in args)
+    return False
 
-def raytrace(n, R, d, y_object, u_object):
+def yu_raytrace(n, R, d, y_start, u_start):
     """
-    Paraxial angle of ray exiting the image by an object created by spherical surface.
+    Paraxial height angle of ray exiting each spherical surface.
 
     Args:
-        n:         refractive index of transmitted medium
-        R:         radius of curvature of surface          [m]
-        y_axial:   axial ray height at surface             [m]
-        u_axial:   axial ray angle at surface              [radians]
-        y_chief:   chief ray height at surface             [m]
-        u_chief:   chief ray angle at surface              [radians]
+        n: array of refractive indices of transmitted medium
+        R: array of radius of curvatures of surfaces [m]
+        d: array of distances to next surface        [m]
+        y_start: axial ray height at first surface   [m]
+        u_start: axial ray angle at first surface    [radians]
 
     Returns:
-        Smith aberrations [tsc,cc,tac,tpc,dc]              [m]
+        y, u: arrays with height and angle for each surface  [m, radians]
     """
+    if not arrays_of_same_length([n,R,d]):
+        raise ValueError('n, R, and d must be arrays with the same length')
 
     u = np.zeros_like(R)
     y = np.zeros_like(R)
 
     # set up the object point
-    u[0] = u_object
-    y[0] = y_object
+    u[0] = u_start
+    y[0] = y_start
 
     # just move to the first surface from the object surface
     y[1] = y[0] + u[0] * d[0]
     u[1] = u[0]
 
     for i in range(1, len(R)-1):
-        s = surface.Spherical(n[i-1],n[i],R[i])
-        y[i+1], u[i+1] = s.refract_and_move(y[i],u[i],d[i])
+        s = surface.Spherical(n[i-1], n[i], R[i])
+        y[i+1], u[i+1] = s.refract_and_move(y[i], u[i], d[i])
 
-    return y,u
+    return y, u
 
 
 def aberrations(n, R, y_axial, u_axial, y_chief, u_chief, seidel=False):
     """
-    Paraxial angle of ray exiting  of the image by an object created by spherical surface
+    Aberrations of ray exiting a y-u optical system.
 
     Args:
         n:         refractive index of transmitted medium
@@ -70,10 +71,13 @@ def aberrations(n, R, y_axial, u_axial, y_chief, u_chief, seidel=False):
         u_axial:   axial ray angle at surface              [radians]
         y_chief:   chief ray height at surface             [m]
         u_chief:   chief ray angle at surface              [radians]
+        seidel: False => smith abberations, True => Seidel abberations
 
     Returns:
-        Smith aberrations [tsc,cc,tac,tpc,dc]              [m]
+        Smith (or Seidel) aberrations [tsc,cc,tac,tpc,dc]              [m]
     """
+    if not arrays_of_same_length([n, R, y_axial, u_axial, y_chief, u_chief]):
+        raise ValueError('n, R, y_axial, u_axial, y_chief, and u_chief must be arrays with the same length')
 
     tsc = 0
     cc = 0
@@ -109,9 +113,7 @@ class Optical():
     """Base class for surface, thin, thick, and multi-surface layouts."""
 
     def __init__(self):
-        """
-        Create a thin lens with focal length f.
-       """
+        """Create a thin lens with focal length f."""
         self.axis = None
 
     def trace(self, z_start, y_start, u_start, z_final, draw=True, **kwargs):
@@ -119,11 +121,13 @@ class Optical():
         Trace a paraxial ray through a system.
 
         Args:
-            z_start:  starting position relative to lens      [mm]
-            y_start:  starting height above optical axis      [mm]
-            u_start:  starting angle                          [radians]
-            z_final:  final position on optical axis          [mm]
-       """
+             z_start:  starting position relative to lens      [mm]
+             y_start:  starting height above optical axis      [mm]
+             u_start:  starting angle                          [radians]
+             z_final:  final position on optical axis          [mm]
+             draw: boolean if ray should be drawn
+             **kwargs: extra drawing arguments
+        """
         r = ray.Paraxial(z_start, y_start, u_start)
         r.move(z_final-z_start, draw=draw, **kwargs)
 
@@ -132,8 +136,8 @@ class Optical():
         Return the starting axial angle of 10°.
 
         Args:
-            z_start:  starting position relative to lens      [mm]
-       """
+             z_start:  starting position relative to lens      [mm]
+        """
         return np.radians(10)
 
     def starting_chief_angle(self, z_start, y_start):
@@ -141,8 +145,8 @@ class Optical():
         Return the starting chief angle.
 
         Args:
-            z_start:  starting position relative to lens      [mm]
-            y_start:  starting height above optical axis      [mm]
+             z_start:  starting position relative to lens      [mm]
+             y_start:  starting height above optical axis      [mm]
         """
         return y_start/z_start
 
@@ -151,9 +155,10 @@ class Optical():
         Draw non-aberrated rays from an object through a thin lens.
 
         Args:
-            stop:      aperture stop data object
-            virtual:   include lines to virtual image
-            rays:      include rays in drawing
+             z_start:  starting position relative to lens      [mm]
+             y_start:  starting height above optical axis      [mm]
+             z_final:  final position      [mm]
+             rays:      include rays in drawing
         """
         _, self.axis = plt.subplots()
 
@@ -205,9 +210,10 @@ class Spherical(Optical):
         Draw paraxial rays from a starting point through a spherical surface.
 
         Args:
-            stop:      aperture stop data object
-            virtual:   include lines to virtual image
-            rays:      include rays in drawing
+             z_start:  starting position relative to lens      [mm]
+             y_start:  starting height above optical axis      [mm]
+             z_final:  final position      [mm]
+             rays:      include rays in drawing
         """
         super().draw_system(z_start, y_start, z_final, rays=rays)
 
@@ -229,12 +235,9 @@ class Thin(Optical):
         Create a thin lens with focal length f.
 
         Args:
-            z_start:  starting position relative to lens      [mm]
-            y_start:  starting height above optical axis      [mm]
-            y_start:  starting angle above optical axis       [radians]
             lens:     thin lens object
-            z_final:  final z-position
-       """
+            stop:  boolean if there is a stop
+        """
         self.lens = lens
         self.stop = stop
         super().__init__()
@@ -251,10 +254,12 @@ class Thin(Optical):
         array with each row corresponding to a different ray.
 
         Args:
-            z_start:   starting position on optical axis   [mm]
-            y_start:   starting height above optical axis  [mm]
-            u_start:   starting angle                      [mm]
-            z_final:   ending position on the optical axis [mm]
+             z_start:   starting position on optical axis   [mm]
+             y_start:   starting height above optical axis  [mm]
+             u_start:   starting angle                      [mm]
+             z_final:   ending position on the optical axis [mm]
+             draw: True to show ray trace
+             **kwargs: extra drawing arguments
 
         Returns:
             z, y
@@ -315,8 +320,10 @@ class Thin(Optical):
         Draw non-aberrated rays from an object through a thin lens.
 
         Args:
-            stop:      aperture stop data object
-            rays:      include rays in drawing
+             z_start:   starting position on optical axis   [mm]
+             y_start:   starting height above optical axis  [mm]
+             z_final:   ending position on the optical axis [mm]
+             rays:      include rays in drawing
         """
         super().draw_system(z_start, y_start, z_final, rays=rays)
 

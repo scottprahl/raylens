@@ -1,7 +1,7 @@
 # pylint: disable=invalid-name
 # pylint: disable=line-too-long
 """
-Useful routines for lenses with two spherical surfaces
+Useful routines for lenses with two spherical surfaces.
 
     Use like this
         import raylens.two_lenses
@@ -30,7 +30,7 @@ __all__ = [
 
 def power(f1, f2, d):
     """
-    Effective power of two thin lenses
+    Effective power of two thin lenses.
 
     Args:
         f1:  focal length of first lens  [m]
@@ -47,7 +47,7 @@ def power(f1, f2, d):
 
 def EFL(f1, f2, d):
     """
-    Effective focal length of two thin lenses
+    Effective focal length of two thin lenses.
 
     Args:
         f1:        focal length of first lens  [m]
@@ -62,7 +62,7 @@ def EFL(f1, f2, d):
 
 def BFL(f1, f2, d):
     """
-    Back focal length of two thin lenses
+    Back focal length of two thin lenses.
 
     Args:
         f1:        focal length of first lens  [m]
@@ -81,7 +81,7 @@ def BFL(f1, f2, d):
 
 def FFL(f1, f2, d):
     """
-    Front focal length of two thin lenses
+    Front focal length of two thin lenses.
 
     Args:
         f1:        focal length of first lens  [m]
@@ -100,7 +100,7 @@ def FFL(f1, f2, d):
 
 def hiatus(f1, f2, d):
     """
-    Hiatus or distance between principal planes of two thin lenses
+    Hiatus or distance between principal planes of two thin lenses.
 
     Args:
         f1:        focal length of first lens  [m]
@@ -120,7 +120,7 @@ def hiatus(f1, f2, d):
 
 def cardinal_points(f1, f2, d):
     """
-    Cardinal points relative to first of two thin lenses
+    Cardinal points relative to first of two thin lenses.
 
     Args:
         f1:        focal length of first lens  [m]
@@ -140,7 +140,7 @@ def cardinal_points(f1, f2, d):
 
 def image_distance(f1, f2, d, z_object):
     """
-    Image location of an object passing through two thin lenses
+    Image location of an object passing through two thin lenses.
 
     Args:
         f1:        focal length of first lens  [m]
@@ -160,14 +160,14 @@ def image_distance(f1, f2, d, z_object):
 
 def object_distance(f1, f2, d, z_image):
     """
-    Object location of an image created through two thin lenses
+    Object location of an image created through two thin lenses.
 
     Args:
         f1:        focal length of first lens  [m]
         f2:        focal length of second lens [m]
         d:         separation between lenses   [m]
         z_image:   location of image           [m]
- 
+
     Returns:
         object position relative to first lens [m]
     """
@@ -178,7 +178,7 @@ def object_distance(f1, f2, d, z_image):
 
 def transverse_magnification(f1, f2, d, z_object):
     """
-    Transverse magnification of an object passing through a lens (paraxial)
+    Transverse magnification of an object passing through a lens (paraxial).
 
     Args:
         f1:        focal length of first lens  [m]
@@ -195,7 +195,7 @@ def transverse_magnification(f1, f2, d, z_object):
 
 def axial_magnification(f1, f2, d, z_object):
     """
-    Transverse magnification of an object passing through a lens (paraxial)
+    Transverse magnification of an object passing through a lens (paraxial).
 
     Args:
         f1:        focal length of first lens  [m]

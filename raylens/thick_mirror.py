@@ -1,7 +1,7 @@
 # pylint: disable=invalid-name
 # pylint: disable=line-too-long
 """
-Useful routines for mirror surfaces
+Useful routines for mirror surfaces.
 
     Use like this
         import raylens.thick_mirror
@@ -31,7 +31,7 @@ __all__ = [
 
 def power(n_lens, R1, R2, t=0, n_env=1):
     """
-    Optical power of a thick spherical mirror
+    Optical power of a thick spherical mirror.
 
     Args:
         n_lens:  index of refraction of glass in mirror [-]
@@ -49,7 +49,7 @@ def power(n_lens, R1, R2, t=0, n_env=1):
 
 def EFL(n_lens, R1, R2, t=0, n_env=1):
     """
-    Effective focal length of a thick spherical mirror
+    Effective focal length of a thick spherical mirror.
 
     Args:
         n_lens:  index of refraction of glass in mirror [-]
@@ -66,7 +66,7 @@ def EFL(n_lens, R1, R2, t=0, n_env=1):
 
 def BFL(n_lens, R1, R2, t=0, n_env=1):
     """
-    Back focal length of a thick spherical mirror
+    Back focal length of a thick spherical mirror.
 
     Args:
         n_lens:  index of refraction of glass in mirror [-]
@@ -84,7 +84,7 @@ def BFL(n_lens, R1, R2, t=0, n_env=1):
 
 def FFL(n_lens, R1, R2, t=0, n_env=1):
     """
-    Front focal length of a thick spherical mirror
+    Front focal length of a thick spherical mirror.
 
     Args:
         n_lens:  index of refraction of glass in mirror [-]
@@ -102,7 +102,7 @@ def FFL(n_lens, R1, R2, t=0, n_env=1):
 
 def hiatus(n_lens, R1, R2, t=0, n_env=1):
     """
-    Hiatus or distance of a thick spherical mirror
+    Hiatus or distance of a thick spherical mirror.
 
     Args:
         n_lens:  index of refraction of glass in mirror [-]
@@ -119,7 +119,7 @@ def hiatus(n_lens, R1, R2, t=0, n_env=1):
 
 def cardinal_points(n_lens, R1, R2, t=0, n_env=1):
     """
-    Cardinal points relative to first of face of thick mirror
+    Cardinal points relative to first of face of thick mirror.
 
     Args:
         n_lens:  index of refraction of glass in mirror [-]
@@ -141,7 +141,7 @@ def cardinal_points(n_lens, R1, R2, t=0, n_env=1):
 
 def image_distance(n_lens, R1, R2, z_object, t=0, n_env=1):
     """
-    Image location of an object created by thick mirror
+    Image location of an object created by thick mirror.
 
     Args:
         n_lens:  index of refraction of glass in mirror [-]
@@ -159,7 +159,7 @@ def image_distance(n_lens, R1, R2, z_object, t=0, n_env=1):
 
 def object_distance(n_lens, R1, R2, z_image, t=0, n_env=1):
     """
-    Location of an object needed to create image by thick mirror
+    Location of an object needed to create image by thick mirror.
 
     Args:
         n_lens:  index of refraction of glass in mirror [-]
@@ -177,7 +177,7 @@ def object_distance(n_lens, R1, R2, z_image, t=0, n_env=1):
 
 def transverse_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
     """
-    Magnification of the image by an object created by thick mirror
+    Magnification of the image by an object created by thick mirror.
 
     Args:
         n_lens:  index of refraction of glass in mirror [-]
@@ -186,7 +186,7 @@ def transverse_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
         t:       thickness of glass in mirror at center [m]
         n_env:   index of refraction of environment     [-]
         z_object:  distance from mirror to object      [m]
- 
+
     Returns:
         transverse magnification by mirror             [m]
     """
@@ -195,7 +195,7 @@ def transverse_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
 
 def axial_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
     """
-    Magnification of the image by an object created by thick mirror
+    Magnification of the image by an object created by thick mirror.
 
     Args:
         n_lens:  index of refraction of glass in mirror [-]
@@ -204,7 +204,7 @@ def axial_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
         t:       thickness of glass in mirror at center [m]
         n_env:   index of refraction of environment     [-]
         z_object:  distance from mirror to object      [m]
- 
+
     Returns:
         axial magnification by mirror                  [m]
     """

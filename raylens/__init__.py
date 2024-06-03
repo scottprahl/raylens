@@ -1,23 +1,22 @@
 """
-================================================================================
-raylens: simple calculations with spherical surfaces and lenses
-================================================================================
+Raylens: Simple calculations with spherical surfaces and lenses.
 
-    http://github.com/scottprahl/raylens
+This package provides modules for various types of lens calculations:
+- one_surface: Handle single spherical surface calculations.
+- thin: Functions for thin lens approximations.
+- two_lenses: Combine and analyze two separate lens systems.
+- thick: Manage calculations for lenses with significant thickness.
+- mirror: Work with spherical mirrors.
 
-Usage:
-
-import raylens.one_surface
-import raylens.thin
-import raylens.two_lenses
-import raylens.thick
-import raylens.mirror
-
+More details available at: https://github.com/scottprahl/raylens
 """
+
+__all__ = ['one_surface', 'thin', 'two_lenses', 'thick', 'mirror']
+
 __version__ = '0.4.0'
 __author__ = 'Scott Prahl'
 __email__ = 'scott.prahl@oit.edu'
-__copyright__ = '2020-24, Scott Prahl'
+__copyright__ = '2020-2024, Scott Prahl'
 __license__ = 'MIT'
 __url__ = 'https://github.com/scottprahl/raylens'
 

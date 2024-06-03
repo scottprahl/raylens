@@ -7,15 +7,13 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 class Ray:
-    """
-    A 3D ray specified by a starting point and a set of direction cosines
-    """
+    """A 3D ray specified by a starting point and a set of direction cosines."""
 
     def __init__(self, xyz=(0, 0, 0), uvw=(0, 0, 1)):
         """
         Args:
             xyz: array describing the starting point for the ray
-            uvw: array with the direction cosines
+            uvw: array with the direction cosines.
         """
         self.xyz = np.array(xyz)
         self.uvw = np.array(uvw)
@@ -32,9 +30,7 @@ class Ray:
         return "Ray(" + a + ", " + b + ")"
 
     def move(self, d, draw=False):
-        """
-        Spencer and Murty equation 5
-        """
+        """Spencer and Murty equation 5."""
         dest = self.xyz + d * self.uvw
         if draw:  # vertical is y and horizontal is z
             plt.plot([self.xyz[2], dest[2]], [self.xyz[1], dest[1]], 'b')
@@ -43,7 +39,7 @@ class Ray:
     def move_and_refract(self, surface, t, draw=False):
         """
         Move ray to surface and refract at that surface
-        Feder equations 1-9
+        Feder equations 1-9.
         """
         w = self.uvw[2]
         z = self.xyz[2]
@@ -67,7 +63,7 @@ class Ray:
 
 class SphericalSurface:
     """
-    A class to help to ray-trace spherical surfaces
+    A class to help to ray-trace spherical surfaces.
 
     A sphere is defined by the equation:
 
@@ -82,7 +78,7 @@ class SphericalSurface:
             vertex: position of vertex of surface
             xyz: array describing the center of the sphere in cartesian coordinates
             R:   radius of the sphere
-            mu:  relative index of refraction (n/n_entering)
+            mu:  relative index of refraction (n/n_entering).
         """
         self.vertex = vertex
         self.c = 1/R
@@ -99,9 +95,7 @@ class SphericalSurface:
         return "SphericalSurface(" + a + ", %f" % self.R + ")"
 
     def draw(self):
-        """
-        Draw representation in the zy-plane
-        """
+        """Draw representation in the zy-plane."""
         theta = np.radians(np.linspace(-10, 10, 50))
         if self.R > 0:
             theta += np.pi
@@ -113,7 +107,7 @@ class SphericalSurface:
 
 def trace_ray(z_object, n, R1, R2, t, h):
     w = np.cos(np.arctan(h/z_object))
-    ray = Ray(xyz=(0, 0, z_object), uvw=(0, 0, w))
+    Ray(xyz=(0, 0, z_object), uvw=(0, 0, w))
     surface1 = SphericalSurface(vertex=0, R=R1, mu=n)
     surface2 = SphericalSurface(vertex=t, R=R2, mu=1/n)
 

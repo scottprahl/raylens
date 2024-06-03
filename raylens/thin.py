@@ -60,7 +60,6 @@ Relations between the third-order aberration names:
 """
 
 import numpy as np
-import matplotlib.patches
 import matplotlib.pyplot as plt
 from raylens import surface, layout
 
