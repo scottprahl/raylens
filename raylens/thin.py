@@ -886,7 +886,7 @@ class Lens:
 #         plt.ylabel("Height above Optical Axis [mm]")
 #         plt.title("z$_{object}$=%.0fmm, f=%.0fmm" % (z_object, self.EFL()))
 
-    def draw_system(self, z_start, y_start, z_final, rays=True):
+    def draw_system(self, z_start, y_start, z_final=None, rays=True):
         """
         Draw non-aberrated rays from an object through a thin lens.
 
@@ -894,6 +894,9 @@ class Lens:
             stop:      aperture stop data object
             rays:      include rays in drawing
         """
+        if z_final is None:
+            z_final = self.image_distance(z_start)
+
         lay = layout.Thin(self)
         lay.draw_system(z_start, y_start, z_final, rays=rays)
 
