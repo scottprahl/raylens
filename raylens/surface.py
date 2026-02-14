@@ -1,8 +1,3 @@
-# pylint: disable=invalid-name
-# pylint: disable=too-many-locals
-# pylint: disable=too-few-public-methods
-# pylint: disable=consider-using-f-string
-
 """
 Useful routines for individual spherical surfaces.
 
@@ -15,6 +10,26 @@ Use like this::
 
 import numpy as np
 import matplotlib.pyplot as plt
+
+__all__ = ["draw_arrow", "Spherical", "Stop", "Object"]
+
+def draw_arrow(x0, y0, xf, yf):
+    """
+    Draw an arrow on the current plt object.
+
+    Args:
+        x0 (float): x-coordinate of the start point.
+        y0 (float): y-coordinate of the start point.
+        xf (float): x-coordinate of the end point (arrow tip).
+        yf (float): y-coordinate of the end point (arrow tip).
+    """
+    plt.annotate(
+        '',  # No text
+        xy=(xf, yf),  # Arrow tip (end point)
+        xytext=(x0, y0),  # Start point
+        arrowprops=dict(facecolor='black', shrink=0.05)
+    )
+
 
 class Spherical:
     """
