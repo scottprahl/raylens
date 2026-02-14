@@ -1,16 +1,43 @@
 """
-Useful routines for mirror surfaces.
+First-order imaging formulas for thick spherical mirrors.
 
-    Use like this
-        import raylens.thick_mirror
+This module provides a functional (non-class) API for paraxial calculations on
+thick spherical mirrors, including:
 
-Todo::
-    lots of testing
-    documentation
+- system power and effective focal length
+- front/back focal distances
+- principal-plane separation and cardinal points
+- conjugate distance and magnification relationships
 
+The API is useful when you want quick scalar design calculations without
+building lens objects.
 
-Scott Prahl
-Nov 2019
+Conventions:
+    - `R1` and `R2` are the first and second surface radii encountered by the
+      incident beam.
+    - `t` is center thickness between those surfaces.
+    - Object/image distances are measured from the first surface reference
+      frame used by this module.
+    - Keep all length inputs in one consistent unit.
+
+Examples:
+    Compute focal properties and an image location::
+
+        from raylens import thick_mirror
+
+        n_lens = 1.52
+        R1, R2, t = -0.200, -0.300, 0.010
+        z_object = -1.000
+
+        f_eff = thick_mirror.EFL(n_lens, R1, R2, t=t, n_env=1.0)
+        z_image = thick_mirror.image_distance(n_lens, R1, R2, z_object, t=t, n_env=1.0)
+        mag_t = thick_mirror.transverse_magnification(n_lens, R1, R2, z_object, t=t, n_env=1.0)
+        print(f_eff, z_image, mag_t)
+
+    Retrieve cardinal points relative to the first surface::
+
+        pts = thick_mirror.cardinal_points(n_lens, R1, R2, t=t, n_env=1.0)
+        print(pts)
 """
 
 __all__ = [

@@ -1,15 +1,43 @@
 """
-Useful routines for lenses with two spherical surfaces.
+First-order paraxial formulas for two separated thin lenses.
 
-    Use like this
-        import raylens.two_lenses
+This module provides a compact functional API for combining two thin lenses
+with focal lengths `f1` and `f2` separated by distance `d`. Functions return
+effective system power/focal length, principal-plane geometry, conjugate
+distances, and transverse/axial magnification.
 
-Todo::
-    lots of testing
-    documentation
+Use this module when you want fast scalar calculations for a two-element
+paraxial system without constructing lens objects.
 
-Scott Prahl
-Nov 2019
+Conventions:
+    - `f1`, `f2`, `d`, and object/image distances must use one consistent unit.
+    - Cardinal points are returned in a coordinate frame referenced to the
+      first lens.
+    - Sign conventions follow standard paraxial thin-lens formulas used by the
+      package.
+
+Examples:
+    Compute effective focal length and principal-plane spacing::
+
+        from raylens import two_lenses
+
+        f1, f2, d = 0.100, 0.075, 0.030
+        print(two_lenses.power(f1, f2, d))
+        print(two_lenses.EFL(f1, f2, d))
+        print(two_lenses.hiatus(f1, f2, d))
+
+    Solve image location and magnification for a given object::
+
+        z_object = -0.400
+        z_image = two_lenses.image_distance(f1, f2, d, z_object)
+        m_t = two_lenses.transverse_magnification(f1, f2, d, z_object)
+        m_a = two_lenses.axial_magnification(f1, f2, d, z_object)
+        print(z_image, m_t, m_a)
+
+    Retrieve the six cardinal points::
+
+        pts = two_lenses.cardinal_points(f1, f2, d)
+        print(pts)
 """
 
 __all__ = [

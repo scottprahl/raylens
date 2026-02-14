@@ -1,17 +1,50 @@
 """
-Useful routines for groups of spherical surfaces.
+Paraxial layout, tracing, and visualization helpers for optical systems.
 
-Use like this::
+This module provides utilities to model ray layout through one or more
+spherical interfaces using paraxial (small-angle) approximations. It
+combines:
 
-    from raylens import layout
+1. Array-based helpers (`yu_raytrace`, `aberrations`) for sequential surface
+   calculations.
+2. Plot-oriented classes (`Optical`, `Spherical`, `Thin`) for drawing
+   intuitive ray diagrams with `matplotlib`.
 
-Todo::
+The layout classes build on `raylens.ray.Paraxial` and reuse surface/lens
+objects from other `raylens` modules, so you can move between numerical
+analysis and visual inspection with the same models.
 
-    add drawing
-    documentation
+Conventions:
+    - `z` is the optical-axis coordinate (positive to the right in plots).
+    - `y` is height above the optical axis.
+    - `u` is paraxial ray angle in radians.
+    - Sign conventions for refracting surfaces follow
+      `raylens.surface.Spherical`.
+    - Inputs to a calculation should use one consistent length unit.
 
-Scott Prahl
-June 2024
+Examples:
+    Trace and draw rays through one spherical refracting surface::
+
+        from raylens import layout, surface
+
+        s = surface.Spherical(n_before=1.0, n_after=1.5, R=100.0, vertex=0.0)
+        system = layout.Spherical(s)
+        system.draw_system(z_start=-200.0, y_start=15.0, z_final=220.0, rays=True)
+
+    Draw object and image rays for a thin lens model::
+
+        from raylens import layout, thin
+
+        lens = thin.Simple(f=75.0, vertex=0.0)
+        system = layout.Thin(lens)
+        system.draw_object_image(z_object=-250.0, y_object=20.0, rays=True, virtual=True)
+
+    Compute third-order aberration terms from precomputed axial/chief rays::
+
+        # y_axial, u_axial, y_chief, and u_chief are matching arrays evaluated
+        # at each surface in the system.
+        smith = layout.aberrations(n, R, y_axial, u_axial, y_chief, u_chief)
+        seidel = layout.aberrations(n, R, y_axial, u_axial, y_chief, u_chief, seidel=True)
 """
 
 import numpy as np

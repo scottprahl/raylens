@@ -1,10 +1,41 @@
 """
-Useful routines for individual spherical surfaces.
+Paraxial and exact ray primitives used throughout raylens.
 
-Use like this::
-    import raylens.ray as ray
-    r = ray.Paraxial(-10, 5, 0.1)
+This module defines lightweight ray objects for propagating and bending rays
+through optical systems:
 
+1. `Paraxial`: a 2D small-angle model in the `(z, y)` plane.
+2. `Exact`: a 3D direction-cosine model for non-paraxial geometry.
+
+Both classes support axial propagation and plotting helpers, and both can
+interact with spherical interfaces from `raylens.surface`.
+
+Conventions:
+    - `z` is the optical-axis coordinate.
+    - `y` is transverse height in the plotted meridional plane.
+    - `u` (and `v`, `w` for exact rays) are direction components/angles.
+    - Keep units consistent for position and curvature inputs.
+
+Examples:
+    Propagate and bend a paraxial ray at a spherical interface::
+
+        from raylens import ray, surface
+
+        s = surface.Spherical(n_before=1.0, n_after=1.5, R=100.0, vertex=0.0)
+        r = ray.Paraxial(z=-50.0, y=8.0, u=0.0)
+        r.move(50.0, draw=False)   # move to vertex plane
+        r.bend(s)                  # paraxial refraction at the surface
+        r.move(40.0, draw=False)
+        print(r)
+
+    Trace an exact 3D ray to a spherical surface and refract it::
+
+        from raylens import ray, surface
+
+        s = surface.Spherical(n_before=1.0, n_after=1.5, R=80.0, vertex=0.0)
+        r = ray.Exact(xyz=(0.0, 2.0, -30.0), uvw=(0.0, 0.0, 1.0))
+        r.move_and_bend(s, t=30.0, draw=False)
+        print(r)
 """
 
 import numpy as np

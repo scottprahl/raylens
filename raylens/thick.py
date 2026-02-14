@@ -1,12 +1,54 @@
 """
-Useful routines for a single thick lens.
+Paraxial models for finite-thickness spherical lenses.
 
-Use like this:
-        import raylens.thick as thick
+This module defines `Lens`, a thick-lens model with two spherical interfaces
+and nonzero center thickness, plus convenience constructors for common design
+targets (`ComaFree`, `MinSpherical`, `Aplanatic`, and `Thorlabs` presets).
 
-Todo:
-*    lots of testing
-*    documentation
+The core class supports:
+
+- first-order properties (power, EFL, BFL, FFL, principal-plane separation)
+- object/image conjugates and magnifications
+- surface extraction for sequential ray tracing
+- simple layout plotting through `raylens.layout`
+
+Conventions:
+    - `z` is along the optical axis; `vertex` is the first-surface position.
+    - `R1` and `R2` are front/back surface radii.
+    - `t` is center thickness from front to back vertex.
+    - Keep all geometric inputs in one consistent length unit.
+
+Examples:
+    Build a thick lens and inspect cardinal properties::
+
+        from raylens import thick
+
+        lens = thick.Lens(
+            n_lens=1.517,
+            R1=0.10,
+            R2=-0.10,
+            t=0.008,
+            n_before=1.0,
+            n_after=1.0,
+            vertex=0.0,
+            D=0.025,
+        )
+        print(lens.EFL(), lens.BFL(), lens.FFL(), lens.hiatus())
+
+    Compute conjugates and magnification for an object distance::
+
+        z_object = -0.30
+        z_image = lens.image_distance(z_object)
+        m_t = lens.transverse_magnification(z_object)
+        print(z_image, m_t)
+
+    Draw principal rays and object/image geometry::
+
+        import matplotlib.pyplot as plt
+
+        lens.draw_system(z_start=-0.30, y_start=0.02, z_final=0.20, rays=True)
+        lens.draw_object_image(z_object=-0.30, y_object=0.02)
+        plt.show()
 """
 
 import numpy as np

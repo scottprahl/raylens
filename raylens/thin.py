@@ -1,53 +1,49 @@
 """
-Useful routines for a single thin lens.
+Paraxial thin-lens models with third-order aberration utilities.
 
-Use like this::
+This module centers on `Lens`, a two-surface thin-lens model that provides
+first-order imaging relationships together with Seidel/Smith third-order
+aberration terms. It also includes convenience constructors for common design
+constraints:
 
-    import raylens.thin as thin
+- `Simple`: create from focal length
+- `Shaped`: create from focal length and Coddington shape factor
+- `ComaFree`, `MinSpherical`, `Aplanatic`: create from aberration targets
 
-find the image distance for DCX lens with f=100::
+In addition to optical properties (power, focal lengths, conjugates,
+magnification), the module supports drawing helpers through `raylens.layout`.
 
-    n = 1.5
-    R1 = 100
-    R2 = -100
-    lens = thin.Lens(1.5, 100, -100)
+Aberration naming used here:
+    - Seidel S1..S5 correspond to Smith TSC, CC, TAC, TPC, DC.
+    - Convenience longitudinal forms include SC, 3CC, AC, and PC.
 
-same thing but now specifying just the focal length::
+Conventions:
+    - Distances are relative to the lens vertex and should use one consistent
+      unit (this module is commonly used with mm).
+    - Angles are paraxial/small-angle radians.
+    - Positive/negative radii follow the package spherical-surface convention.
 
-    f = 100
-    lens = thin.Simple(f)
+Examples:
+    Create a lens from radii and compute image position::
 
-same thing but explicitly specifying the Coddington shape (=0)::
+        from raylens import thin
 
-    n = 1.5
-    f = 100
-    shape = 0
-    lens = thin.Shaped(n, f, shape)
+        lens = thin.Lens(n_lens=1.50, R1=100.0, R2=-100.0, vertex=0.0)
+        print(lens.EFL(), lens.image_distance(-250.0))
 
+    Create directly from focal length::
 
-Relations between the third-order aberration names:
+        lens = thin.Simple(f=100.0, vertex=0.0)
+        print(lens.transverse_magnification(-300.0))
 
-+--------+--------+--------+--------+---------------------------------------+
-|Seidel  | Smith  |  OSLO  |  Wave  |                                       |
-+--------+--------+--------+--------+---------------------------------------+
-|   S_1  |   TSC  |   SA3  |   W040 | transverse spherical contribution     |
-+--------+--------+--------+--------+---------------------------------------+
-|   S_2  |    CC  |  CMA3  |   W131 | sagittal coma contribution            |
-+--------+--------+--------+--------+---------------------------------------+
-|   S_3  |   TAC  |  AST3  |   W222 | transverse astigmatism contribution   |
-+--------+--------+--------+--------+---------------------------------------+
-|   S_4  |   TPC  |  PTZ3  |  W220? | transverse Petzval contribution       |
-+--------+--------+--------+--------+---------------------------------------+
-|   S_5  |    DC  |  DIS3  |   W311 | distortion contribution               |
-+--------+--------+--------+--------+---------------------------------------+
-|        |    SC  |        |        | longitudinal spherical contribution   |
-+--------+--------+--------+--------+---------------------------------------+
-|        |   3CC  |        |        | tangential coma contribution          |
-+--------+--------+--------+--------+---------------------------------------+
-|        |    AC  |        |        | longitudinal astigmatism contribution |
-+--------+--------+--------+--------+---------------------------------------+
-|        |    PC  |        |        | longitudinal Petzval contribution     |
-+--------+--------+--------+--------+---------------------------------------+
+    Compute third-order aberrations at one field point::
+
+        z_object = -300.0
+        h_lens = 10.0
+        H = 5.0
+        smith = lens.aberrations(z_object, h_lens, H, seidel=False)
+        seidel = lens.aberrations(z_object, h_lens, H, seidel=True)
+        print(smith, seidel)
 """
 
 import numpy as np

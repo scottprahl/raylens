@@ -1,11 +1,53 @@
 """
-Useful routines for individual spherical surfaces.
+Paraxial models and drawing helpers for single spherical interfaces.
 
-Use like this::
-    import raylens.surface as surface
-    s = surface.Spherical(1, 1.5, 100)
-    efl = s.EFL()
+This module provides the building blocks used across raylens for
+surface-by-surface optics:
 
+1. `Spherical` for first-order imaging and third-order aberration terms at one
+   spherical refracting surface.
+2. `Stop` and `Object` helpers for visual layout diagrams.
+3. `draw_arrow` for lightweight annotation of object/image arrows.
+
+`Spherical` exposes common design quantities such as optical power, effective
+focal length, front/back focal lengths, image/object distance, and transverse
+or axial magnification. It also includes paraxial ray update methods for
+single-surface propagation workflows.
+
+Conventions:
+    - `z` is the optical-axis coordinate and `y` is transverse height.
+    - `R` uses the module's spherical-surface sign convention.
+    - `n_before` and `n_after` define the media before and after the interface.
+    - Keep all distances in one consistent unit (for example, all mm or all m).
+
+Examples:
+    Compute basic imaging properties of a refracting surface::
+
+        from raylens import surface
+
+        s = surface.Spherical(n_before=1.0, n_after=1.5, R=100.0, vertex=0.0)
+        print(f"Power: {s.power():.4f}")
+        print(f"EFL: {s.EFL():.2f}")
+        print(f"Image distance for z_object=-300: {s.image_distance(-300.0):.2f}")
+
+    Propagate a paraxial ray through one surface and then to the next plane::
+
+        y0, u0 = 5.0, 0.0
+        d = 40.0
+        y1, u1 = s.refract_and_move(y0, u0, d)
+        print(y1, u1)
+
+    Draw an object and an aperture stop in a layout plot::
+
+        import matplotlib.pyplot as plt
+        from raylens import surface
+
+        obj = surface.Object(vertex=-150.0, height=20.0)
+        stop = surface.Stop(vertex=-40.0, D=10.0)
+        obj.draw("Object")
+        stop.draw("Stop")
+        plt.axhline(0, color="k", linestyle=":")
+        plt.show()
 """
 
 import numpy as np

@@ -1,9 +1,41 @@
 """
-Useful routines for mirror surfaces.
+Paraxial models for spherical mirrors.
 
-Use like this::
-    import raylens.mirror as mirror
+This module provides mirror-specific wrappers built on
+`raylens.surface.Spherical`. A spherical mirror is represented by the same
+first-order equations used for spherical refracting surfaces, with reflection
+modeled by an effective index change from `n_env` to `-n_env`.
 
+The main class, `Spherical`, inherits the paraxial analysis methods from
+`raylens.surface.Spherical`, including power, focal locations, image distance,
+magnification, and paraxial ray refraction helpers.
+
+Conventions:
+    - `z` is the optical-axis coordinate.
+    - `y` is height above the axis.
+    - `R` and axial distances follow the same sign conventions as
+      `raylens.surface.Spherical`.
+    - Use one consistent length unit (for example, all mm).
+
+Examples:
+    Compute mirror imaging properties::
+
+        from raylens import mirror
+
+        m = mirror.Spherical(R=-160.0, n_env=1.0, vertex=0.0)
+        print(f"EFL: {m.EFL():.1f}")
+        print(f"Image distance for z_object=-300: {m.image_distance(-300.0):.1f}")
+
+    Draw principal paraxial rays through a mirror layout::
+
+        import matplotlib.pyplot as plt
+        from raylens import mirror, layout
+
+        m = mirror.Spherical(R=300.0, vertex=0.0)
+        system = layout.Spherical(m)
+        system.draw_system(z_start=-400.0, y_start=20.0, z_final=350.0, rays=True)
+        m.draw()
+        plt.show()
 """
 
 from raylens import surface
