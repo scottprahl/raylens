@@ -138,7 +138,7 @@ class Optical:
         r = ray.Paraxial(z_start, y_start, u_start)
         r.move(z_final - z_start, draw=draw, **kwargs)
 
-    def starting_axial_angle(self, z_start):
+    def starting_axial_angle(self, _z_start):
         """
         Return the starting axial angle of 10°.
 

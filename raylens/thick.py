@@ -191,7 +191,7 @@ class Lens:
         # close polygon
         pts[-1, 0] = pts[0, 0]
         pts[-1, 1] = pts[0, 1]
-        return matplotlib.patches.Polygon(pts, True, facecolor="blue", alpha=0.1)
+        return matplotlib.patches.Polygon(pts, closed=True, facecolor="blue", alpha=0.1)
 
     def draw(self, axis):
         """Draw self.
@@ -267,7 +267,7 @@ class Lens:
         lay = layout.Thin(self)
         lay.draw_system(z_start, y_start, z_final, rays=rays)
 
-    def draw_object_image(self, z_object, y_object, rays=True, virtual=True):
+    def draw_object_image(self, z_object, y_object, _rays=True, _virtual=True):
         """
         Draw non-aberrated rays from an object through a thin lens.
 

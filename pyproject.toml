@@ -99,6 +99,11 @@ disable = [
     "too-many-locals",
     "too-many-arguments",
     "consider-using-f-string",
+    "too-few-public-methods",
+    "too-many-positional-arguments",
+    "too-many-instance-attributes",
+    "too-many-lines",
+    "too-many-public-methods",
 ]
 max-line-length = 110
 
@@ -119,7 +124,6 @@ ignore = [
     ".github/**",
     ".venv/**",
     "miepython/**",
-    "doc/**",
     "docs/**",
     "raylens.egg-info/**",
     "_site/**",

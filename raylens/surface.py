@@ -28,7 +28,7 @@ def draw_arrow(x0, y0, xf, yf):
         "",  # No text
         xy=(xf, yf),  # Arrow tip (end point)
         xytext=(x0, y0),  # Start point
-        arrowprops=dict(facecolor="black", shrink=0.05),
+        arrowprops={"facecolor": "black", "shrink": 0.05},
     )
 
 

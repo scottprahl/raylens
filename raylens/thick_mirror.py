@@ -98,7 +98,7 @@ def FFL(n_lens, R1, R2, t=0, n_env=1):
     return t * R1 / (t - t * n + n * R1) - EFL(n_lens, R1, R2, t, n_env)
 
 
-def hiatus(n_lens, R1, R2, t=0, n_env=1):
+def hiatus(_n_lens, _R1, _R2, _t=0, _n_env=1):
     """
     Hiatus or distance of a thick spherical mirror.
 

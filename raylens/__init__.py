@@ -11,12 +11,12 @@ This package provides modules for various types of lens calculations:
 More details available at: https://github.com/scottprahl/raylens
 """
 
-__all__ = ["one_surface", "thin", "two_lenses", "thick", "mirror"]
+__all__ = ["surface", "thin", "two_lenses", "thick", "mirror"]
 
 __version__ = "0.4.0"
 __author__ = "Scott Prahl"
 __email__ = "scott.prahl@oit.edu"
-__copyright__ = "2020-2024, Scott Prahl"
+__copyright__ = "2020-2026, Scott Prahl"
 __license__ = "MIT"
 __url__ = "https://github.com/scottprahl/raylens"
 

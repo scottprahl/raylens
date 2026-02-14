@@ -51,7 +51,6 @@ Relations between the third-order aberration names:
 """
 
 import numpy as np
-import matplotlib.pyplot as plt
 from raylens import surface, layout
 
 
@@ -99,17 +98,17 @@ class Lens:
         f = self.EFL()
         r = self.D / 2
 
-        plt.plot([z, z], [-r, r], color="k", lw=3)
+        axis.plot([z, z], [-r, r], color="k", lw=3)
 
         if f < 0:
-            plt.scatter([z], [r], color="k", marker=7, s=90)
-            plt.scatter([z], [-r], color="k", marker=6, s=90)
+            axis.scatter([z], [r], color="k", marker=7, s=90)
+            axis.scatter([z], [-r], color="k", marker=6, s=90)
         else:
-            plt.scatter([z], [r], color="k", marker=10, s=90)
-            plt.scatter([z], [-r], color="k", marker=11, s=90)
+            axis.scatter([z], [r], color="k", marker=10, s=90)
+            axis.scatter([z], [-r], color="k", marker=11, s=90)
 
         if text != "":
-            plt.text(z, -r, text, ha="center", va="top")
+            axis.text(z, -r, text, ha="center", va="top")
 
     def power(self):
         """Return the optical power [diopters]."""
@@ -292,7 +291,7 @@ class Lens:
             tpc *= -2 * (1.0) * self.u_k_prime(z_object, h_lens)
         return tpc
 
-    def DC(self, z_object, h_lens, H, seidel=False):
+    def DC(self, _z_object, _h_lens, _H, seidel=False):
         """
         Return the distortion [mm].
 
@@ -302,6 +301,7 @@ class Lens:
             H:         distance to axis in image plane       [mm]
             seidel:    whether to return Seidel coefficients
         """
+        _ = seidel  # keep API consistent with other aberration methods
         return 0
 
     def SC(self, z_object, h_lens):
@@ -391,7 +391,7 @@ class Lens:
         """
         return self.TSchC(z_object, h_lens) // (-self.u_k_prime(z_object, h_lens))
 
-    def TchC(self, z_object, h_lens):
+    def TchC(self, _z_object, _h_lens):
         """
         Return the first-order lateral color [mm].
 
@@ -891,7 +891,7 @@ class Lens:
         lay = layout.Thin(self)
         lay.draw_system(z_start, y_start, z_final, rays=rays)
 
-    def draw_object_image(self, z_object, y_object, rays=True, virtual=True):
+    def draw_object_image(self, z_object, y_object, _rays=True, _virtual=True):
         """
         Draw non-aberrated rays from an object through a thin lens.
 
