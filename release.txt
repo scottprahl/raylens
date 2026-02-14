@@ -3,7 +3,7 @@ Releasing a new version
 # sanity test the release
   make rcheck
   
-# update the version in setup.cfg and docs/conf.py
+# update the version in raylens/__init__.py
   git commit raylens/__init__.py -m 'update version'
   git push
 

@@ -1,9 +1,33 @@
+# macOS
 .DS_Store
-*.pyc
-raylens/__pycache__/
-raylens/_build/
-dist/*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+.cache/
+.pytest_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
 docs/.ipynb_checkpoints/
 docs/api/
-raylens.egg-info/
+
+# JupyterLite
+_site/
+.lite_src/
+.jupyterlite.doit.db
+.doit.db
+.jupyterlite.doit.db.db
+
+# Documentation
+docs/_build/
 _build/
+_static/
+
+# GitHub Pages
+.gh-pages/

@@ -2,12 +2,7 @@
 This file is intended to be the target of a pytest run.
 
 It will recursively find all .ipynb files in the ../docs directory, ignoring
-directories that start with . and any files matching patterins found in the file
-.testignore
-
-List patterns to skip in .testignore file:
-
-    under_construction/*
+directories that start with .
 
 Sample invocations of pytest which make the output nicely readable:
 
@@ -21,7 +16,6 @@ Original version is licensed under GPL 3.0 so this one is too.
 The original can be located at
     https://github.com/alchemyst/Dynamics-and-Control/test_all_notebooks.py
 """
-import os.path
 import pathlib
 import pytest
 import nbformat
@@ -31,18 +25,10 @@ import nbconvert.preprocessors
 # searchpath = pathlib.Path('.')
 searchpath = pathlib.Path('docs/')  # all notebooks are in here
 
-# Read patterns from .testignore file
-ignores = ''
-if os.path.exists('.testignore'):
-    with open('.testignore', encoding='utf-8') as ff:
-        ignores = [line.strip() for line in ff if line.strip()]
-
-# Ignore hidden folders (startswith('.')) and files matching ignore patterns
+# Ignore hidden folders (startswith('.'))
 notebooks = [notebook for notebook in searchpath.glob('*.ipynb')
              if not (any(parent.startswith('.')
-                         for parent in notebook.parent.parts)
-                     or any(notebook.match(pattern)
-                            for pattern in ignores))]
+                         for parent in notebook.parent.parts))]
 
 notebooks.sort()
 print(notebooks)
