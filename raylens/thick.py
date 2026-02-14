@@ -1,12 +1,3 @@
-# pylint: disable=invalid-name
-# pylint: disable=too-many-locals
-# pylint: disable=too-many-arguments
-# pylint: disable=unused-argument
-# pylint: disable=no-self-use
-# pylint: disable=too-many-public-methods
-# pylint: disable=too-many-instance-attributes
-# pylint: disable=consider-using-f-string
-
 """
 Useful routines for a single thick lens.
 
@@ -28,17 +19,18 @@ class Lens:
     """A class to do calculations for a paraxial thick lens."""
 
     def __init__(self, n_lens, R1, R2, t, n_before=1, n_after=1, vertex=0, D=25, abbe=65):
-        """
-        Initialize thick lens object.
+        """Initialize thick lens object.
 
         Args:
-            n_lens:   index of refraction of thin lens               [-]
-            R1:       radius curvature of front surface              [m]
-            R2:       radius curvature of back surface               [m]
-            n_before: index of refraction of medium in front of lens [-]
-            n_after:  index of refraction of medium behind lens      [-]
-            vertex:   location of thin lens on optical axis          [m]
-            D:        diameter of lens                               [m]
+            n_lens (float): Refractive index of the lens material.
+            R1 (float): Radius of curvature of the front surface.
+            R2 (float): Radius of curvature of the back surface.
+            t (float): Center thickness of the lens.
+            n_before (float): Refractive index before the lens.
+            n_after (float): Refractive index after the lens.
+            vertex (float): Vertex location of the front surface.
+            D (float): Clear aperture diameter.
+            abbe (float): Abbe number used for chromatic-aberration estimates.
         """
         self.vertex = vertex
         self.R1 = R1
@@ -97,11 +89,12 @@ class Lens:
         return pts + self.vertex
 
     def image_distance(self, z_object):
-        """
-        Image location of an object passing through a thick lens.
+        """Image location of an object passing through a thick lens.
 
         Args:
             z_object - location of object [m]
+
+            z_object (float): Object distance referenced from the first vertex.
 
         Returns:
             image position [m]
@@ -140,11 +133,12 @@ class Lens:
         return (z_image / self.n_after) / (z_object / self.n_before)
 
     def axial_magnification(self, z_object):
-        """
-        Transverse magnification of an object passing through a thick lens.
+        """Transverse magnification of an object passing through a thick lens.
 
         Args:
             z_object- location of object [m]
+
+            z_object (float): Object distance referenced from the first vertex.
 
         Returns:
             transverse magnification of image [m]
@@ -200,7 +194,11 @@ class Lens:
         return matplotlib.patches.Polygon(pts, True, facecolor="blue", alpha=0.1)
 
     def draw(self, axis):
-        """Draw self."""
+        """Draw self.
+
+        Args:
+            axis (matplotlib.axes.Axes | None): Matplotlib axis to draw on. Uses current axis when None.
+        """
         p = self.polygon()
         axis.add_patch(p)
 
@@ -258,12 +256,13 @@ class Lens:
     #         plt.axhline(0, color='black', linestyle='-.')
 
     def draw_system(self, z_start, y_start, z_final, rays=True):
-        """
-        Draw non-aberrated rays from an object through a thin lens.
+        """Draw non-aberrated rays from an object through a thin lens.
 
         Args:
-            stop:      aperture stop data object
-            rays:      include rays in drawing
+            z_start (float): Starting axial position.
+            y_start (float): Starting ray height.
+            z_final (float): Final axial position for drawing/tracing.
+            rays (bool): If True, draw the principal rays.
         """
         lay = layout.Thin(self)
         lay.draw_system(z_start, y_start, z_final, rays=rays)
@@ -273,11 +272,10 @@ class Lens:
         Draw non-aberrated rays from an object through a thin lens.
 
         Args:
-            z_object:  object distance from vertex           [mm]
-            y_object:  object height above optical axis      [mm]
-            stop:      aperture stop data object
-            virtual:   include lines to virtual image
-            rays:      include rays in drawing
+            z_object (float): Object distance from the front vertex.
+            y_object (float): Object height above the optical axis.
+            rays (bool): If True, draw principal rays.
+            virtual (bool): If True, include virtual-image rays.
         """
         lay = layout.Thin(self)
         lay.draw_object_image(z_object, y_object)
@@ -287,13 +285,18 @@ class ComaFree(Lens):
     """A class for coma-free thick lenses."""
 
     def __init__(self, n_lens, f, t, z_object, vertex=0):
-        """
-        Initialize a thick lens having no coma for a specified conditions.
+        """Initialize a thick lens having no coma for a specified conditions.
 
         Args:
             n_lens   - index of refraction of lens     [-]
             f        - focal length of thin lens       [m]
             z_object - location of object              [m]
+
+            n_lens (float): Refractive index of the lens material.
+            f (float): Desired effective focal length.
+            t (float): Propagation distance or center thickness, depending on context.
+            z_object (float): Object distance referenced from the first vertex.
+            vertex (Any): Vertex location on the optical axis.
 
         Returns:
             lens shape that eliminates coma            [-]
@@ -318,17 +321,16 @@ class MinSpherical(Lens):
     """Thick lens with minimum spherical aberration."""
 
     def __init__(self, n_lens, f, t, z_object, vertex=0):
-        """
-        Create thick lens with minimal spherical aberration.
+        """Create thick lens with minimal spherical aberration.
 
         Equations from Riedl 2009, eqn 4.5)
 
         Args:
-            n_lens   - index of refraction of lens     [-]
-            f        - focal length of thin lens       [m]
-            z_object - location of object              [m]
-        returns:
-            lens shape that minimizes TSC              [-]
+            n_lens (float): Refractive index of the lens material.
+            f (float): Desired effective focal length.
+            t (float): Center thickness of the lens.
+            z_object (float): Object distance from the front vertex.
+            vertex (float): Vertex location on the optical axis.
         """
         z_image = 1 / (1 / z_object + 1 / f)
         p = (1 / z_image + 1 / z_object) / (1 / z_object - 1 / z_image)
@@ -348,8 +350,7 @@ class Aplanatic(Lens):
     """Aplanatic thick lens with no coma or spherical aberration."""
 
     def __init__(self, f, z_object, t, vertex=0):
-        """
-        Initialize a new aplanatic thick lens for specific conditions.
+        """Initialize a new aplanatic thick lens for specific conditions.
 
         Create an aplanatic thin lens with no spherical or comatic
         aberrations using equations from Mahajan 5.10.5.
@@ -360,6 +361,11 @@ class Aplanatic(Lens):
         Args:
             f        - focal length of thin lens       [m]
             z_object - location of object              [m]
+
+            f (float): Desired effective focal length.
+            z_object (float): Object distance referenced from the first vertex.
+            t (float): Propagation distance or center thickness, depending on context.
+            vertex (Any): Vertex location on the optical axis.
 
         Returns:
             lens object that minimizes spherical and comatic
@@ -559,14 +565,16 @@ class Thorlabs(Lens):
     """Simple way to create a Thorlabs singlet."""
 
     def __init__(self, name, vertex=0):
-        """
-        Initialize a new lens for a specific Thorlabs lens.
+        """Initialize a new lens for a specific Thorlabs lens.
 
         Plano-convex all start with 'LA'
 
         Args:
             name     - catalog name of the lens
             vertex   - location of front vertex of the lens    [m]
+
+            name (str): Catalog part name.
+            vertex (Any): Vertex location on the optical axis.
 
         Returns:
             lens object that minimizes spherical and comatic

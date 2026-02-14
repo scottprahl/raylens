@@ -1,5 +1,3 @@
-# pylint: disable=invalid-name
-# pylint: disable=line-too-long
 """
 Useful routines for mirror surfaces.
 
@@ -147,9 +145,9 @@ def image_distance(n_lens, R1, R2, z_object, t=0, n_env=1):
         n_lens:  index of refraction of glass in mirror [-]
         R1:      radius of curvature of first surface   [m]
         R2:      radius of curvature of second surface  [m]
+        z_object:  distance from mirror to object      [m]
         t:       thickness of glass in mirror at center [m]
         n_env:   index of refraction of environment     [-]
-        z_object:  distance from mirror to object      [m]
 
     Returns:
         image distance from surface                    [m]
@@ -165,9 +163,9 @@ def object_distance(n_lens, R1, R2, z_image, t=0, n_env=1):
         n_lens:  index of refraction of glass in mirror [-]
         R1:      radius of curvature of first surface   [m]
         R2:      radius of curvature of second surface  [m]
+        z_image:   distance from mirror to image       [m]
         t:       thickness of glass in mirror at center [m]
         n_env:   index of refraction of environment     [-]
-        z_image:   distance from mirror to image       [m]
 
     Returns:
         object distance from mirror                    [m]
@@ -183,9 +181,9 @@ def transverse_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
         n_lens:  index of refraction of glass in mirror [-]
         R1:      radius of curvature of first surface   [m]
         R2:      radius of curvature of second surface  [m]
+        z_object:  distance from mirror to object      [m]
         t:       thickness of glass in mirror at center [m]
         n_env:   index of refraction of environment     [-]
-        z_object:  distance from mirror to object      [m]
 
     Returns:
         transverse magnification by mirror             [m]
@@ -201,9 +199,9 @@ def axial_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
         n_lens:  index of refraction of glass in mirror [-]
         R1:      radius of curvature of first surface   [m]
         R2:      radius of curvature of second surface  [m]
+        z_object:  distance from mirror to object      [m]
         t:       thickness of glass in mirror at center [m]
         n_env:   index of refraction of environment     [-]
-        z_object:  distance from mirror to object      [m]
 
     Returns:
         axial magnification by mirror                  [m]

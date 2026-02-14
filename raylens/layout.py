@@ -20,7 +20,11 @@ from raylens import ray, surface
 
 
 def arrays_of_same_length(*args):
-    """Check if all arguments are numpy arrays."""
+    """Check if all arguments are numpy arrays.
+
+    Args:
+        *args (Any): Additional positional arguments forwarded internally.
+    """
     if all(isinstance(arg, np.ndarray) for arg in args):
         first_length = len(args[0])
         return all(len(arg) == first_length for arg in args)
@@ -187,12 +191,25 @@ class Spherical(Optical):
     """Create an optical system with one spherical surface."""
 
     def __init__(self, spherical):
-        """Initialize a single surface system."""
+        """Initialize a single surface system.
+
+        Args:
+            spherical (surface.Spherical): Spherical surface model used by the layout object.
+        """
         self.surface = spherical
         super().__init__()
 
     def trace(self, z_start, y_start, u_start, z_final, draw=True, **kwargs):
-        """Trace a ray through a single spherical surface."""
+        """Trace a ray through a single spherical surface.
+
+        Args:
+            z_start (float): Starting axial position.
+            y_start (float): Starting ray height.
+            u_start (float): Starting paraxial ray angle.
+            z_final (float): Final axial position for drawing/tracing.
+            draw (bool): If True, draw the operation in the current plot.
+            **kwargs (Any): Additional keyword arguments forwarded internally.
+        """
         print("doing spherical trace")
         r = ray.Paraxial(z_start, y_start, u_start)
         v = self.surface.vertex
@@ -201,11 +218,20 @@ class Spherical(Optical):
         r.move(z_final - v, draw=draw, **kwargs)
 
     def starting_axial_angle(self, z_start):
-        """Return the starting axial angle."""
+        """Return the starting axial angle.
+
+        Args:
+            z_start (float): Starting axial position.
+        """
         return -(self.surface.R / 2) / (self.surface.vertex - z_start)
 
     def starting_chief_angle(self, z_start, y_start):
-        """Return the starting chief angle."""
+        """Return the starting chief angle.
+
+        Args:
+            z_start (float): Starting axial position.
+            y_start (float): Starting ray height.
+        """
         return y_start / (self.surface.vertex - z_start)
 
     def draw_system(self, z_start, y_start, z_final, rays=True):
@@ -277,7 +303,14 @@ class Thin(Optical):
         r.move(z_final - z_lens - self.lens.t, draw=draw, **kwargs)
 
     def start_angle(self, z_start, y_start, z_final, y_final):
-        """Return starting angle to reach final point after lens."""
+        """Return starting angle to reach final point after lens.
+
+        Args:
+            z_start (float): Starting axial position.
+            y_start (float): Starting ray height.
+            z_final (float): Final axial position for drawing/tracing.
+            y_final (float): Final ray height target.
+        """
         ds = self.lens.vertex - z_start
         df = z_final - self.lens.vertex
         phi = self.lens.power()
@@ -285,7 +318,11 @@ class Thin(Optical):
         return u_start
 
     def starting_axial_angle(self, z_start):
-        """Return the starting axial angle."""
+        """Return the starting axial angle.
+
+        Args:
+            z_start (float): Starting axial position.
+        """
         y_start = 0
         y_lens = self.lens.D / 2
         z_lens = self.lens.vertex
@@ -303,7 +340,12 @@ class Thin(Optical):
         return u_start
 
     def starting_chief_angle(self, z_start, y_start):
-        """Return the starting chief angle."""
+        """Return the starting chief angle.
+
+        Args:
+            z_start (float): Starting axial position.
+            y_start (float): Starting ray height.
+        """
         z_lens = self.lens.vertex
 
         # chief angle when lens is the stop
@@ -345,7 +387,14 @@ class Thin(Optical):
             self.stop.draw()
 
     def draw_object_image(self, z_object, y_object, rays=True, virtual=True):
-        """Draw object and image."""
+        """Draw object and image.
+
+        Args:
+            z_object (float): Object distance referenced from the first vertex.
+            y_object (float): Object height.
+            rays (int): Number of rays to draw for system visualizations.
+            virtual (bool): If True, include virtual rays/images in drawings.
+        """
         v = self.lens.vertex
         z_image = self.lens.image_distance(z_object) + v
         y_image = self.lens.transverse_magnification(z_object) * y_object

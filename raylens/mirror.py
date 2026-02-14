@@ -1,6 +1,3 @@
-# pylint: disable=invalid-name
-# pylint: disable=line-too-long
-# pylint: disable=consider-using-f-string
 """
 Useful routines for mirror surfaces.
 
@@ -28,9 +25,9 @@ class Spherical(surface.Spherical):
         Initialize a mirror object.
 
         Args:
-            vertex: position of vertex of surface
-            R:   radius of the sphere
-            n_env:  index of refraction (n_before/n_after)
+            R (float): Radius of the spherical mirror.
+            n_env (float): Refractive index of the surrounding medium.
+            vertex (float): Vertex location of the mirror surface.
         """
         surface.Spherical.__init__(self, n_env, -n_env, R, vertex=vertex)
 

@@ -1,12 +1,3 @@
-# pylint: disable=invalid-name
-# pylint: disable=too-many-locals
-# pylint: disable=too-many-arguments
-# pylint: disable=unused-argument
-# pylint: disable=no-self-use
-# pylint: disable=too-many-public-methods
-# pylint: disable=too-many-instance-attributes
-# pylint: disable=consider-using-f-string
-
 """
 Useful routines for a single thin lens.
 
@@ -74,8 +65,7 @@ class Lens:
     """
 
     def __init__(self, n_lens, R1, R2, n_before=1, n_after=1, vertex=0, D=25.4, abbe=65):
-        """
-        Create a thin lens data object using known radii of curvature.
+        """Create a thin lens data object using known radii of curvature.
 
         Args:
             n_lens:   index of refraction of thin lens               [-]
@@ -86,6 +76,7 @@ class Lens:
             vertex:   location of thin lens on optical axis          [mm]
             D:        diameter of lens                               [mm]
 
+            abbe (Any): Abbe number for chromatic-aberration models.
         """
         self.vertex = vertex
         self.R1 = R1
@@ -98,12 +89,11 @@ class Lens:
         self.t = 0
 
     def draw(self, axis, text=""):
-        """
-        Draw a simple lens.
+        """Draw a simple lens.
 
         Args:
-            text:        a label for the lens
-
+            axis (matplotlib.axes.Axes | None): Matplotlib axis to draw on. Uses current axis when None.
+            text (str): Optional label for the lens.
         """
         z = self.vertex
         f = self.EFL()
@@ -887,12 +877,13 @@ class Lens:
     #         plt.title("z$_{object}$=%.0fmm, f=%.0fmm" % (z_object, self.EFL()))
 
     def draw_system(self, z_start, y_start, z_final=None, rays=True):
-        """
-        Draw non-aberrated rays from an object through a thin lens.
+        """Draw non-aberrated rays from an object through a thin lens.
 
         Args:
-            stop:      aperture stop data object
-            rays:      include rays in drawing
+            z_start (float): Starting axial position.
+            y_start (float): Starting ray height.
+            z_final (float): Final axial position for drawing/tracing.
+            rays (bool): If True, draw the principal rays.
         """
         if z_final is None:
             z_final = self.image_distance(z_start)
@@ -905,11 +896,10 @@ class Lens:
         Draw non-aberrated rays from an object through a thin lens.
 
         Args:
-            z_object:  object distance from vertex           [mm]
-            y_object:  object height above optical axis      [mm]
-            stop:      aperture stop data object
-            virtual:   include lines to virtual image
-            rays:      include rays in drawing
+            z_object (float): Object distance from the lens vertex.
+            y_object (float): Object height above the optical axis.
+            rays (bool): If True, draw principal rays.
+            virtual (bool): If True, include virtual-image rays.
         """
         lay = layout.Thin(self)
         lay.draw_object_image(z_object, y_object)
@@ -934,15 +924,13 @@ class Shaped(Lens):
     """Create a new thin lens with specific Coddington shape factor."""
 
     def __init__(self, n_lens, f, shape, vertex=0):
-        """
-        Create a thin lens with specific focal length and shape.
+        """Create a thin lens with specific focal length and shape.
 
         Args:
-            n_lens:    index of refraction of lens           [-]
-            f:         focal length of lens                  [mm]
-            z_object:  object distance from lens vertex      [mm]
-            vertex:    location of lens on optical axis      [mm]
-
+            n_lens (float): Refractive index of the lens material.
+            f (float): Desired focal length.
+            shape (float): Coddington shape factor.
+            vertex (float): Lens vertex location on the optical axis.
         """
         alpha = 2 * f * (n_lens - 1)
         R1 = alpha / (shape + 1) if shape != -1 else np.inf

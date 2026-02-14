@@ -1,6 +1,3 @@
-# pylint: disable=invalid-name
-# pylint: disable=too-many-locals
-# pylint: disable=consider-using-f-string
 """
 Useful routines for individual spherical surfaces.
 
@@ -35,12 +32,13 @@ class Paraxial:
         return "z=%.2f y=%.2f u=%.4f" % (self.y, self.z, self.u)
 
     def move(self, t, draw=True, **kwargs):
-        """
-        Move ray a distance t along optical axis.
+        """Move ray a distance t along optical axis.
 
         Args:
             t:    distance to move along optical axis   [m]
             draw: boolean if drawing is desired         [True]
+
+            **kwargs (Any): Additional keyword arguments forwarded internally.
         """
         yp = self.y - t * self.u
         zp = self.z + t
@@ -52,12 +50,12 @@ class Paraxial:
         self.z = zp
 
     def move_to_plane(self, z_plane, draw=True, **kwargs):
-        """
-        Move ray to z plane on optical axis.
+        """Move ray to z plane on optical axis.
 
         Args:
-            t:    distance to move along optical axis   [m]
-            draw: boolean if drawing is desired         [True]
+            z_plane (float): Axial position of the destination plane.
+            draw (bool): If True, draw the operation in the current plot.
+            **kwargs (Any): Additional keyword arguments forwarded internally.
         """
         self.move(z_plane - self.z, draw=draw, **kwargs)
 
@@ -73,13 +71,14 @@ class Paraxial:
         self.u = (1 - surface.mu) / surface.R * self.y + surface.mu * self.u
 
     def move_and_bend(self, surface, t, draw=True, **kwargs):
-        """
-        Move ray to surface and refract at that surface.
+        """Move ray to surface and refract at that surface.
 
         Args:
             surface: Surface object
             t:       distance to move along optical axis   [m]
             draw:    boolean if drawing is desired         [True]
+
+            **kwargs (Any): Additional keyword arguments forwarded internally.
         """
         self.move(t, draw=draw, **kwargs)
         self.bend(surface)
@@ -132,12 +131,12 @@ class Exact:
         self.z = zp
 
     def move_to_plane(self, z_plane, draw=True, **kwargs):
-        """
-        Move ray to z plane on optical axis.
+        """Move ray to z plane on optical axis.
 
         Args:
-            t:    distance to move along optical axis   [m]
-            draw: boolean if drawing is desired         [True]
+            z_plane (float): Axial position of the destination plane.
+            draw (bool): If True, draw the operation in the current plot.
+            **kwargs (Any): Additional keyword arguments forwarded internally.
         """
         self.move(z_plane - self.z, draw=draw, **kwargs)
 

@@ -1,5 +1,3 @@
-# pylint: disable=invalid-name
-# pylint: disable=line-too-long
 """
 Useful routines for lenses with two spherical surfaces.
 
