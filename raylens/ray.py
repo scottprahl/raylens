@@ -13,7 +13,8 @@ Use like this::
 import numpy as np
 import matplotlib.pyplot as plt
 
-class Paraxial():
+
+class Paraxial:
     """A 2D ray specified by a starting point (z,y) and paraxial angle u."""
 
     def __init__(self, z, y, u):
@@ -69,7 +70,7 @@ class Paraxial():
         Args:
             surface: Surface object
         """
-        self.u = (1 - surface.mu)/surface.R * self.y + surface.mu * self.u
+        self.u = (1 - surface.mu) / surface.R * self.y + surface.mu * self.u
 
     def move_and_bend(self, surface, t, draw=True, **kwargs):
         """
@@ -82,6 +83,7 @@ class Paraxial():
         """
         self.move(t, draw=draw, **kwargs)
         self.bend(surface)
+
 
 class Exact:
     """A 3D ray specified by a starting point and a set of direction cosines."""
@@ -116,7 +118,7 @@ class Exact:
             t:    distance to move along optical axis   [m]
             draw: boolean if drawing is desired         [True]
         """
-        L = 2*t/self.w
+        L = 2 * t / self.w
 
         xp = self.x + L * self.u
         yp = self.y + L * self.v
@@ -153,18 +155,18 @@ class Exact:
         original_z = self.z
         self.z -= surface.vertex + t
 
-        e = -self.u*self.x - self.v*self.y - self.w*self.z
-        M1z = self.z + e*self.w
-        M12 = self.x**2+self.y**2+self.z**2-e**2
+        e = -self.u * self.x - self.v * self.y - self.w * self.z
+        M1z = self.z + e * self.w
+        M12 = self.x**2 + self.y**2 + self.z**2 - e**2
 
-        E1 = np.sqrt(self.w**2-(M12/surface.R-2*M1z)/surface.R)
-        L = e + (M12/surface.R-2*M1z)/(self.w+E1)
+        E1 = np.sqrt(self.w**2 - (M12 / surface.R - 2 * M1z) / surface.R)
+        L = e + (M12 / surface.R - 2 * M1z) / (self.w + E1)
 
         xp = self.x + L * self.u
         yp = self.y + L * self.v
         zp = self.z + L * self.w
 
-        E1p = np.sqrt(1-surface.mu**2*(1-E1**2))
+        E1p = np.sqrt(1 - surface.mu**2 * (1 - E1**2))
         g1 = E1p - surface.mu * E1
         self.u = surface.mu * self.u - g1 / surface.R * xp
         self.v = surface.mu * self.v - g1 / surface.R * yp

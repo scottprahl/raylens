@@ -13,6 +13,7 @@ import matplotlib.pyplot as plt
 
 __all__ = ["draw_arrow", "Spherical", "Stop", "Object"]
 
+
 def draw_arrow(x0, y0, xf, yf):
     """
     Draw an arrow on the current plt object.
@@ -24,10 +25,10 @@ def draw_arrow(x0, y0, xf, yf):
         yf (float): y-coordinate of the end point (arrow tip).
     """
     plt.annotate(
-        '',  # No text
+        "",  # No text
         xy=(xf, yf),  # Arrow tip (end point)
         xytext=(x0, y0),  # Start point
-        arrowprops=dict(facecolor='black', shrink=0.05)
+        arrowprops=dict(facecolor="black", shrink=0.05),
     )
 
 
@@ -53,7 +54,7 @@ class Spherical:
         """
         self.vertex = vertex
         self.R = R
-        self.mu = n_before/n_after
+        self.mu = n_before / n_after
         self.n_i = n_before
         self.n_t = n_after
 
@@ -61,7 +62,7 @@ class Spherical:
         """Describe self."""
         a = "vertex = %.3f" % (self.vertex)
         b = ", radius = %.3f" % self.R
-        c = ", center = %.3f" % (self.vertex+self.R)
+        c = ", center = %.3f" % (self.vertex + self.R)
         return a + b + c
 
     def draw(self):
@@ -69,9 +70,9 @@ class Spherical:
         theta = np.radians(np.linspace(-15, 15, 50))
         if self.R > 0:
             theta += np.pi
-        y = abs(self.R)*np.sin(theta)
-        z = abs(self.R)*np.cos(theta) + self.vertex + self.R
-        plt.plot(z, y, 'k')
+        y = abs(self.R) * np.sin(theta)
+        z = abs(self.R) * np.cos(theta) + self.vertex + self.R
+        plt.plot(z, y, "k")
 
     def on_surface(self, x, y, z):
         """Return True if (x,y,z) is on surface."""
@@ -80,15 +81,15 @@ class Spherical:
 
     def normal(self, x, y, z, draw=True):
         """Return direction cosines of outward normal at point (x,y,z)."""
-        if not self.on_surface(x,y,z):
-            raise ValueError('point must be on the spherical surface')
+        if not self.on_surface(x, y, z):
+            raise ValueError("point must be on the spherical surface")
         z0 = self.vertex + self.R  # center of sphere
         RR = abs(self.R)
-        u = x/RR
-        v = y/RR
-        w = (z-self.vertex)/RR
+        u = x / RR
+        v = y / RR
+        w = (z - self.vertex) / RR
         if draw:
-            plt.plot([z0, z], [0, y], 'b:')
+            plt.plot([z0, z], [0, y], "b:")
         return u, v, w
 
     def power(self):
@@ -97,15 +98,15 @@ class Spherical:
 
     def EFL(self):
         """Effective focal length of spherical lens surface [m]."""
-        return 1/self.power()
+        return 1 / self.power()
 
     def BFL(self):
         """Back focal length of a lens surface [m]."""
-        return self.n_t/self.power()
+        return self.n_t / self.power()
 
     def FFL(self):
         """Front focal length of a lens surface [m]."""
-        return -self.n_i/self.power()
+        return -self.n_i / self.power()
 
     def image_distance(self, z_object):
         """
@@ -117,7 +118,7 @@ class Spherical:
         Returns:
             image distance from surface [m]
         """
-        return self.n_t/(self.n_i/z_object + self.power())
+        return self.n_t / (self.n_i / z_object + self.power())
 
     def object_distance(self, z_image):
         """
@@ -129,7 +130,7 @@ class Spherical:
         Returns:
             object distance from surface [m]
         """
-        return self.n_i/(self.n_t/z_image - self.power())
+        return self.n_i / (self.n_t / z_image - self.power())
 
     def transverse_magnification(self, z_object):
         """
@@ -142,7 +143,7 @@ class Spherical:
             image distance from surface [m]
         """
         z_image = self.image_distance(z_object)
-        return (z_image/self.n_t)/(z_object/self.n_i)
+        return (z_image / self.n_t) / (z_object / self.n_i)
 
     def axial_magnification(self, z_object):
         """
@@ -155,7 +156,7 @@ class Spherical:
             axial magnification after passing through surface
         """
         z_image = self.image_distance(z_object)
-        return (z_image**2/self.n_t)/(z_object**2/self.n_i)
+        return (z_image**2 / self.n_t) / (z_object**2 / self.n_i)
 
     def refract(self, y, u):
         """
@@ -170,7 +171,7 @@ class Spherical:
         Returns:
             refracted angle [radians]
         """
-        u_prime = self.mu*u - y*(1-self.mu)/self.R
+        u_prime = self.mu * u - y * (1 - self.mu) / self.R
         return u_prime
 
     def refract_and_move(self, y, u, d):
@@ -187,8 +188,8 @@ class Spherical:
         Returns:
             height and angle after bending and moving          [radians, m]
         """
-        u_prime = self.mu*u - y*(1-self.mu)/self.R
-        y_prime = y + u_prime*d
+        u_prime = self.mu * u - y * (1 - self.mu) / self.R
+        y_prime = y + u_prime * d
         return y_prime, u_prime
 
     def aberrations(self, y_axial, u_axial, y_chief, u_chief):
@@ -204,23 +205,24 @@ class Spherical:
         Returns:
             image distance from surface [m]
         """
-        invariant = self.n_i * (y_chief*u_axial - y_axial*u_chief)
+        invariant = self.n_i * (y_chief * u_axial - y_axial * u_chief)
         u_axial_prime = self.refract(y_axial, u_axial)
         u_chief_prime = self.refract(y_chief, u_chief)
 
-        i_axial = y_axial/self.R + u_axial
-        i_chief = y_chief/self.R + u_chief
+        i_axial = y_axial / self.R + u_axial
+        i_chief = y_chief / self.R + u_chief
 
-        factor = self.mu*(self.n_t-self.n_i)/(2*invariant)
+        factor = self.mu * (self.n_t - self.n_i) / (2 * invariant)
         B_axial = factor * y_axial * (u_axial_prime + i_axial)
         B_chief = factor * y_chief * (u_chief_prime + i_chief)
 
         tsc = B_axial * i_axial**2
-        cc = B_axial * i_axial*i_chief
+        cc = B_axial * i_axial * i_chief
         tac = B_axial * i_chief**2
-        tpc = (1-self.mu)/self.R*invariant/(2*self.n_i)
-        dc = B_chief*i_axial*i_chief+0.5*(u_chief_prime**2-u_chief**2)
+        tpc = (1 - self.mu) / self.R * invariant / (2 * self.n_i)
+        dc = B_chief * i_axial * i_chief + 0.5 * (u_chief_prime**2 - u_chief**2)
         return np.array([tsc, cc, tac, tpc, dc])
+
 
 class Stop:
     """Aperture stops."""
@@ -236,7 +238,7 @@ class Stop:
         self.vertex = vertex
         self.D = D
 
-    def draw(self, text=''):
+    def draw(self, text=""):
         """
         Draw the aperture.
 
@@ -247,13 +249,14 @@ class Stop:
             nothing
         """
         tbar = 2
-        r = abs(self.D/2)
+        r = abs(self.D / 2)
         z = self.vertex
-        plt.plot([z-tbar, z+tbar], [r, r], color='b')
-        plt.plot([z-tbar, z+tbar], [-r, -r], color='b')
-        plt.plot([z, z], [r, 5*r], color='b')
-        plt.plot([z, z], [-r, -5*r], color='b')
-        plt.text(z, -r, text, ha='right', va='top')
+        plt.plot([z - tbar, z + tbar], [r, r], color="b")
+        plt.plot([z - tbar, z + tbar], [-r, -r], color="b")
+        plt.plot([z, z], [r, 5 * r], color="b")
+        plt.plot([z, z], [-r, -5 * r], color="b")
+        plt.text(z, -r, text, ha="right", va="top")
+
 
 class Object:
     """An arrow class for objects."""
@@ -269,7 +272,7 @@ class Object:
         self.vertex = vertex
         self.height = height
 
-    def draw(self, text=''):
+    def draw(self, text=""):
         """
         Draw a vertical arrow with base on the optical axis.
 
@@ -283,12 +286,12 @@ class Object:
         z = self.vertex
         h = self.height
 
-        plt.plot([z, z], [0, h], color='k', lw=3)
+        plt.plot([z, z], [0, h], color="k", lw=3)
 
         if h > 0:
-            plt.scatter([z], [h], color='k', marker=10, s=90)
+            plt.scatter([z], [h], color="k", marker=10, s=90)
         else:
-            plt.scatter([z], [h], color='k', marker=11, s=90)
+            plt.scatter([z], [h], color="k", marker=11, s=90)
 
-        if text != '':
-            plt.text(z, 0, text, ha='center', va='top')
+        if text != "":
+            plt.text(z, 0, text, ha="center", va="top")

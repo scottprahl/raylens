@@ -11,6 +11,7 @@ Use like this::
 
 from raylens import surface
 
+
 class Spherical(surface.Spherical):
     """
     A class to help to ray-trace spherical surfaces.
@@ -37,5 +38,5 @@ class Spherical(surface.Spherical):
         """Describe self."""
         a = "vertex = %.3f" % (self.vertex)
         b = ", radius = %.3f" % self.R
-        c = ", center = %.3f" % (self.vertex+self.R)
+        c = ", center = %.3f" % (self.vertex + self.R)
         return a + b + c

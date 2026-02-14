@@ -16,6 +16,7 @@ Original version is licensed under GPL 3.0 so this one is too.
 The original can be located at
     https://github.com/alchemyst/Dynamics-and-Control/test_all_notebooks.py
 """
+
 import pathlib
 import pytest
 import nbformat
@@ -23,12 +24,14 @@ import nbconvert.preprocessors
 
 # Default search path is the current directory
 # searchpath = pathlib.Path('.')
-searchpath = pathlib.Path('docs/')  # all notebooks are in here
+searchpath = pathlib.Path("docs/")  # all notebooks are in here
 
 # Ignore hidden folders (startswith('.'))
-notebooks = [notebook for notebook in searchpath.glob('*.ipynb')
-             if not (any(parent.startswith('.')
-                         for parent in notebook.parent.parts))]
+notebooks = [
+    notebook
+    for notebook in searchpath.glob("*.ipynb")
+    if not (any(parent.startswith(".") for parent in notebook.parent.parts))
+]
 
 notebooks.sort()
 print(notebooks)
@@ -50,7 +53,7 @@ def test_run_notebook(notebook):
     caught by pytest
 
     """
-    with open(notebook, encoding='utf-8') as f:
+    with open(notebook, encoding="utf-8") as f:
         nb = nbformat.read(f, as_version=4)
     ep = nbconvert.preprocessors.ExecutePreprocessor(timeout=600)
-    ep.preprocess(nb, {'metadata': {'path': notebook.parent}})
+    ep.preprocess(nb, {"metadata": {"path": notebook.parent}})

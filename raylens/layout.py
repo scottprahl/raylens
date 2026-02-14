@@ -18,12 +18,14 @@ import numpy as np
 import matplotlib.pyplot as plt
 from raylens import ray, surface
 
+
 def arrays_of_same_length(*args):
     """Check if all arguments are numpy arrays."""
     if all(isinstance(arg, np.ndarray) for arg in args):
         first_length = len(args[0])
         return all(len(arg) == first_length for arg in args)
     return False
+
 
 def yu_raytrace(n, R, d, y_start, u_start):
     """
@@ -39,8 +41,8 @@ def yu_raytrace(n, R, d, y_start, u_start):
     Returns:
         y, u: arrays with height and angle for each surface  [m, radians]
     """
-    if not arrays_of_same_length([n,R,d]):
-        raise ValueError('n, R, and d must be arrays with the same length')
+    if not arrays_of_same_length([n, R, d]):
+        raise ValueError("n, R, and d must be arrays with the same length")
 
     u = np.zeros_like(R)
     y = np.zeros_like(R)
@@ -53,9 +55,9 @@ def yu_raytrace(n, R, d, y_start, u_start):
     y[1] = y[0] + u[0] * d[0]
     u[1] = u[0]
 
-    for i in range(1, len(R)-1):
-        s = surface.Spherical(n[i-1], n[i], R[i])
-        y[i+1], u[i+1] = s.refract_and_move(y[i], u[i], d[i])
+    for i in range(1, len(R) - 1):
+        s = surface.Spherical(n[i - 1], n[i], R[i])
+        y[i + 1], u[i + 1] = s.refract_and_move(y[i], u[i], d[i])
 
     return y, u
 
@@ -77,39 +79,40 @@ def aberrations(n, R, y_axial, u_axial, y_chief, u_chief, seidel=False):
         Smith (or Seidel) aberrations [tsc,cc,tac,tpc,dc]              [m]
     """
     if not arrays_of_same_length([n, R, y_axial, u_axial, y_chief, u_chief]):
-        raise ValueError('n, R, y_axial, u_axial, y_chief, and u_chief must be arrays with the same length')
+        raise ValueError("n, R, y_axial, u_axial, y_chief, and u_chief must be arrays with the same length")
 
     tsc = 0
     cc = 0
     tac = 0
     tpc = 0
     dc = 0
-    inv = n[0] * (y_chief[1]*u_axial[1] - y_axial[1]*u_chief[1])
+    inv = n[0] * (y_chief[1] * u_axial[1] - y_axial[1] * u_chief[1])
 
-    for i in range(1,len(n)-1):
-        c = 1/R[i]
-        n_i = n[i-1]
+    for i in range(1, len(n) - 1):
+        c = 1 / R[i]
+        n_i = n[i - 1]
         n_t = n[i]
 
         i_axial = c * y_axial[i] + u_axial[i]
         i_chief = c * y_chief[i] + u_chief[i]
 
-        factor = n_i*(n_t-n_i)/(2*n_t*inv)
-        B_axial = factor * y_axial[i] * (u_axial[i+1] + i_axial)
-        B_chief = factor * y_chief[i] * (u_chief[i+1] + i_chief)
+        factor = n_i * (n_t - n_i) / (2 * n_t * inv)
+        B_axial = factor * y_axial[i] * (u_axial[i + 1] + i_axial)
+        B_chief = factor * y_chief[i] * (u_chief[i + 1] + i_chief)
 
         tsc += B_axial * i_axial**2
-        cc += B_axial * i_axial*i_chief
+        cc += B_axial * i_axial * i_chief
         tac += B_axial * i_chief**2
-        tpc += -(n_i-n_t)*c*inv/(2*n_i*n_t)
-        dc += B_chief*i_axial*i_chief+0.5*(u_chief[i+1]**2-u_chief[i]**2)
+        tpc += -(n_i - n_t) * c * inv / (2 * n_i * n_t)
+        dc += B_chief * i_axial * i_chief + 0.5 * (u_chief[i + 1] ** 2 - u_chief[i] ** 2)
 
-    a = np.array([tsc, cc, tac, tpc, dc])*y_chief[-1]
+    a = np.array([tsc, cc, tac, tpc, dc]) * y_chief[-1]
     if seidel:
-        return -2*n[-1]*u_axial[-1]*a
+        return -2 * n[-1] * u_axial[-1] * a
     return a
 
-class Optical():
+
+class Optical:
     """Base class for surface, thin, thick, and multi-surface layouts."""
 
     def __init__(self):
@@ -129,7 +132,7 @@ class Optical():
              **kwargs: extra drawing arguments
         """
         r = ray.Paraxial(z_start, y_start, u_start)
-        r.move(z_final-z_start, draw=draw, **kwargs)
+        r.move(z_final - z_start, draw=draw, **kwargs)
 
     def starting_axial_angle(self, z_start):
         """
@@ -148,7 +151,7 @@ class Optical():
              z_start:  starting position relative to lens      [mm]
              y_start:  starting height above optical axis      [mm]
         """
-        return y_start/z_start
+        return y_start / z_start
 
     def draw_system(self, z_start, y_start, z_final, rays=True):
         """
@@ -165,17 +168,17 @@ class Optical():
         if rays:
             # axial ray
             u_start = self.starting_axial_angle(z_start)
-            self.trace(z_start, 0, u_start, z_final, color='green')
+            self.trace(z_start, 0, u_start, z_final, color="green")
 
             # horizontal ray
             u_start = 0
-            self.trace(z_start, y_start, u_start, z_final, color='blue')
+            self.trace(z_start, y_start, u_start, z_final, color="blue")
 
             # principal ray
             u_start = self.starting_chief_angle(z_start, y_start)
-            self.trace(z_start, y_start, u_start, z_final, color='red')
+            self.trace(z_start, y_start, u_start, z_final, color="red")
 
-        plt.axhline(0, color='black', linestyle='-.')
+        plt.axhline(0, color="black", linestyle="-.")
         plt.xlabel("Position along Optical Axis [mm]")
         plt.ylabel("Height above Optical Axis [mm]")
 
@@ -193,17 +196,17 @@ class Spherical(Optical):
         print("doing spherical trace")
         r = ray.Paraxial(z_start, y_start, u_start)
         v = self.surface.vertex
-        r.move(v-z_start, draw=draw, **kwargs)
+        r.move(v - z_start, draw=draw, **kwargs)
         r.bend(self.surface)
-        r.move(z_final-v, draw=draw, **kwargs)
+        r.move(z_final - v, draw=draw, **kwargs)
 
     def starting_axial_angle(self, z_start):
         """Return the starting axial angle."""
-        return -(self.surface.R/2)/(self.surface.vertex-z_start)
+        return -(self.surface.R / 2) / (self.surface.vertex - z_start)
 
     def starting_chief_angle(self, z_start, y_start):
         """Return the starting chief angle."""
-        return y_start/(self.surface.vertex-z_start)
+        return y_start / (self.surface.vertex - z_start)
 
     def draw_system(self, z_start, y_start, z_final, rays=True):
         """
@@ -224,7 +227,7 @@ class Spherical(Optical):
         # plot focal points
         bfl = self.surface.BFL() + self.surface.vertex
         ffl = self.surface.FFL() + self.surface.vertex
-        plt.plot([ffl, bfl], [0, 0], 'o', color='black', markersize=6)
+        plt.plot([ffl, bfl], [0, 0], "o", color="black", markersize=6)
 
 
 class Thin(Optical):
@@ -267,34 +270,34 @@ class Thin(Optical):
         print("doing lens trace")
         z_lens = self.lens.vertex
         r = ray.Paraxial(z_start, y_start, u_start)
-        r.move(z_lens-z_start, draw=draw, **kwargs)
+        r.move(z_lens - z_start, draw=draw, **kwargs)
         r.bend(self.lens.front_surface())
         r.move(self.lens.t, draw=draw, **kwargs)
         r.bend(self.lens.back_surface())
-        r.move(z_final-z_lens-self.lens.t, draw=draw, **kwargs)
+        r.move(z_final - z_lens - self.lens.t, draw=draw, **kwargs)
 
     def start_angle(self, z_start, y_start, z_final, y_final):
         """Return starting angle to reach final point after lens."""
         ds = self.lens.vertex - z_start
         df = z_final - self.lens.vertex
         phi = self.lens.power()
-        u_start = (y_final - y_start + df*y_start*phi)/(ds + df - df*ds*phi)
+        u_start = (y_final - y_start + df * y_start * phi) / (ds + df - df * ds * phi)
         return u_start
 
     def starting_axial_angle(self, z_start):
         """Return the starting axial angle."""
         y_start = 0
-        y_lens = self.lens.D/2
+        y_lens = self.lens.D / 2
         z_lens = self.lens.vertex
 
         # marginal angle when lens is the stop
-        u_start = -y_lens/(z_lens-z_start)
+        u_start = -y_lens / (z_lens - z_start)
 
         if self.stop:
-            y_stop = self.stop.D/2
+            y_stop = self.stop.D / 2
             z_stop = self.stop.vertex
             if z_start < z_stop < z_lens:
-                u_start = y_stop/(z_stop-z_start)
+                u_start = y_stop / (z_stop - z_start)
             if z_lens < z_stop:
                 u_start = self.start_angle(z_start, y_start, z_stop, y_stop)
         return u_start
@@ -304,13 +307,13 @@ class Thin(Optical):
         z_lens = self.lens.vertex
 
         # chief angle when lens is the stop
-        u_start = y_start/(z_lens-z_start)
+        u_start = y_start / (z_lens - z_start)
 
         if self.stop:
-            y_stop = self.stop.D/2
+            y_stop = self.stop.D / 2
             z_stop = self.stop.vertex
             if z_start < z_stop < z_lens:
-                u_start = -y_start/(z_stop-z_start)
+                u_start = -y_start / (z_stop - z_start)
             if z_lens < z_stop:
                 u_start = self.start_angle(z_start, y_start, z_stop, y_stop)
         return u_start
@@ -333,10 +336,10 @@ class Thin(Optical):
         self.lens.draw(self.axis)
 
         # plot focal point
-        plt.plot([f+self.lens.vertex], [0], 'o', color='black', markersize=6)
+        plt.plot([f + self.lens.vertex], [0], "o", color="black", markersize=6)
 
-#        obj = surface.Object(z_start, y_start)
-#        obj.draw()
+        #        obj = surface.Object(z_start, y_start)
+        #        obj.draw()
 
         if self.stop:
             self.stop.draw()
@@ -357,15 +360,15 @@ class Thin(Optical):
         if rays and virtual and z_image < v:
             # axial ray
             u_start = self.starting_axial_angle(z_start)
-            y_lens = u_start*z_object
-            plt.plot([v, z_image], [y_lens, 0], color='green', linestyle=':')
+            y_lens = u_start * z_object
+            plt.plot([v, z_image], [y_lens, 0], color="green", linestyle=":")
 
             # horizontal ray
             if bfl > v:
-                plt.plot([v, z_image], [y_object, y_image], color='blue', linestyle=':')
-            else: # negative lens
-                plt.plot([v, bfl], [y_object, 0], color='blue', linestyle=':')
+                plt.plot([v, z_image], [y_object, y_image], color="blue", linestyle=":")
+            else:  # negative lens
+                plt.plot([v, bfl], [y_object, 0], color="blue", linestyle=":")
 
             # principal ray
             if z_image < z_object:
-                plt.plot([z_object, z_image], [y_object, y_image], color='red', linestyle=':')
+                plt.plot([z_object, z_image], [y_object, y_image], color="red", linestyle=":")

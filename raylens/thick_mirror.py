@@ -16,16 +16,16 @@ Nov 2019
 """
 
 __all__ = [
-    'power',
-    'EFL',
-    'BFL',
-    'FFL',
-    'hiatus',
-    'cardinal_points',
-    'image_distance',
-    'object_distance',
-    'transverse_magnification',
-    'axial_magnification'
+    "power",
+    "EFL",
+    "BFL",
+    "FFL",
+    "hiatus",
+    "cardinal_points",
+    "image_distance",
+    "object_distance",
+    "transverse_magnification",
+    "axial_magnification",
 ]
 
 
@@ -43,8 +43,8 @@ def power(n_lens, R1, R2, t=0, n_env=1):
     Returns:
         optical power of mirror                        [diopters]
     """
-    n=n_lens/n_env
-    return -2*(t-t*n+n*R1)*(t-t*n+n*(R1-R2)+R2)/(n*R2*R1**2)
+    n = n_lens / n_env
+    return -2 * (t - t * n + n * R1) * (t - t * n + n * (R1 - R2) + R2) / (n * R2 * R1**2)
 
 
 def EFL(n_lens, R1, R2, t=0, n_env=1):
@@ -61,7 +61,7 @@ def EFL(n_lens, R1, R2, t=0, n_env=1):
     Returns:
         effective focal length                                [m]
     """
-    return 1/power(n_lens, R1, R2, t, n_env)
+    return 1 / power(n_lens, R1, R2, t, n_env)
 
 
 def BFL(n_lens, R1, R2, t=0, n_env=1):
@@ -78,8 +78,8 @@ def BFL(n_lens, R1, R2, t=0, n_env=1):
     Returns:
         back focal length                                     [m]
     """
-    n=n_lens/n_env
-    return t*R1/(t-t*n+n*R1) - EFL(n_lens, R1, R2, t, n_env)
+    n = n_lens / n_env
+    return t * R1 / (t - t * n + n * R1) - EFL(n_lens, R1, R2, t, n_env)
 
 
 def FFL(n_lens, R1, R2, t=0, n_env=1):
@@ -96,8 +96,8 @@ def FFL(n_lens, R1, R2, t=0, n_env=1):
     Returns:
         front focal length                             [m]
     """
-    n=n_lens/n_env
-    return t*R1/(t-t*n+n*R1) - EFL(n_lens, R1, R2, t, n_env)
+    n = n_lens / n_env
+    return t * R1 / (t - t * n + n * R1) - EFL(n_lens, R1, R2, t, n_env)
 
 
 def hiatus(n_lens, R1, R2, t=0, n_env=1):
@@ -136,7 +136,7 @@ def cardinal_points(n_lens, R1, R2, t=0, n_env=1):
     bfl = BFL(n_lens, R1, R2, t, n_env)
     ffl = FFL(n_lens, R1, R2, t, n_env)
     sep = hiatus(n_lens, R1, R2, t, n_env)
-    return [ffl, 0, ffl+efl, ffl+efl+sep, t, t+bfl]
+    return [ffl, 0, ffl + efl, ffl + efl + sep, t, t + bfl]
 
 
 def image_distance(n_lens, R1, R2, z_object, t=0, n_env=1):
@@ -154,7 +154,7 @@ def image_distance(n_lens, R1, R2, z_object, t=0, n_env=1):
     Returns:
         image distance from surface                    [m]
     """
-    return n_env/(n_env/z_object + power(n_lens, R1, R2, t, n_env))
+    return n_env / (n_env / z_object + power(n_lens, R1, R2, t, n_env))
 
 
 def object_distance(n_lens, R1, R2, z_image, t=0, n_env=1):
@@ -172,7 +172,7 @@ def object_distance(n_lens, R1, R2, z_image, t=0, n_env=1):
     Returns:
         object distance from mirror                    [m]
     """
-    return n_env/(n_env/z_image - power(n_lens, R1, R2, t, n_env))
+    return n_env / (n_env / z_image - power(n_lens, R1, R2, t, n_env))
 
 
 def transverse_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
@@ -190,7 +190,7 @@ def transverse_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
     Returns:
         transverse magnification by mirror             [m]
     """
-    return -image_distance(n_lens, R1, R2, z_object, t, n_env)/z_object
+    return -image_distance(n_lens, R1, R2, z_object, t, n_env) / z_object
 
 
 def axial_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
@@ -208,4 +208,4 @@ def axial_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
     Returns:
         axial magnification by mirror                  [m]
     """
-    return transverse_magnification(n_lens, R1, R2, z_object, t, n_env)**2
+    return transverse_magnification(n_lens, R1, R2, z_object, t, n_env) ** 2

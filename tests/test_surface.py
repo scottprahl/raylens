@@ -2,11 +2,12 @@ import unittest
 import numpy as np
 from raylens import surface
 
+
 class TestSpherical(unittest.TestCase):
-    
+
     def setUp(self):
         self.surface = surface.Spherical(n_before=1.0, n_after=1.5, R=10, vertex=0)
-    
+
     def test_initialization(self):
         self.assertEqual(self.surface.vertex, 0)
         self.assertEqual(self.surface.R, 10)
@@ -17,7 +18,7 @@ class TestSpherical(unittest.TestCase):
     def test_str(self):
         expected = "vertex = 0.000, radius = 10.000, center = 10.000"
         self.assertEqual(str(self.surface), expected)
-    
+
     def test_on_surface(self):
         self.assertTrue(self.surface.on_surface(0, 0, 10))
         self.assertFalse(self.surface.on_surface(1, 1, 1))
@@ -52,17 +53,17 @@ class TestSpherical(unittest.TestCase):
     def test_object_distance(self):
         z_image = 12.0
         z_object = self.surface.object_distance(z_image)
-        self.assertAlmostEqual(z_object, 40.0/3)
+        self.assertAlmostEqual(z_object, 40.0 / 3)
 
     def test_transverse_magnification(self):
         z_object = 40.0
         tm = self.surface.transverse_magnification(z_object)
-        self.assertAlmostEqual(tm, 1/3)
+        self.assertAlmostEqual(tm, 1 / 3)
 
     def test_axial_magnification(self):
         z_object = 40.0
         am = self.surface.axial_magnification(z_object)
-        self.assertAlmostEqual(am, 1/6)
+        self.assertAlmostEqual(am, 1 / 6)
 
     def test_refract(self):
         y = 5.0
@@ -78,6 +79,7 @@ class TestSpherical(unittest.TestCase):
         self.assertAlmostEqual(y_prime, 4)
         self.assertAlmostEqual(u_prime, -0.1)
 
+
 #     def test_aberrations(self):
 #         y_axial = 2.0
 #         u_axial = 0.1
@@ -86,5 +88,5 @@ class TestSpherical(unittest.TestCase):
 #         aberrations = self.surface.aberrations(y_axial, u_axial, y_chief, u_chief)
 #         self.assertEqual(len(aberrations), 5)
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()
