@@ -109,7 +109,7 @@ max-line-length = 110
 
 [tool.ruff]
 line-length = 110
-exclude = ['.git', '__pycache__', 'docs', 'doc']
+exclude = ['.git', '__pycache__']
 
 [tool.ruff.lint]
 select = ["D", "E", "F", "W"]
@@ -125,6 +125,7 @@ ignore = [
     ".venv/**",
     "miepython/**",
     "docs/**",
+    "raylens/jupyter_lite_config.json",
     "raylens.egg-info/**",
     "_site/**",
     ".gh-pages/**",
