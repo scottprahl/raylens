@@ -46,6 +46,7 @@ help:
 	@echo "  dist           - Build sdist+wheel locally"
 	@echo "  html           - Build Sphinx HTML documentation"
 	@echo "  lab            - Start jupyterlab"
+	@echo "  readme         - Generate README quick-start images"
 	@echo "  venv           - Create/provision the virtual environment ($(VENV))"
 	@echo ""
 	@echo "Test Targets:"
@@ -96,6 +97,10 @@ venv: $(VENV)/.ready
 .PHONY: dist
 dist: venv
 	$(PYTHON) -m build
+
+.PHONY: readme
+readme: venv
+	PYTHONPATH=. $(PYTHON) docs/images/make_readme_images.py
 
 .PHONY: lab
 lab: venv
