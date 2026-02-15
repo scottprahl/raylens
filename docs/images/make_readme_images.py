@@ -33,7 +33,7 @@ def _save_current_figure(filename: str) -> Path:
     """Save current matplotlib figure to docs/images."""
     path = OUT_DIR / filename
     plt.tight_layout()
-    plt.savefig(path, bbox_inches="tight")
+    plt.savefig(path)
     plt.close()
     return path
 
