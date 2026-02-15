@@ -40,27 +40,45 @@ def _save_current_figure(filename: str) -> Path:
 def make_quickstart_sequential_plot() -> Path:
     """Generate a plot from the SequentialSystem README snippet."""
     # This block mirrors the README Quick Start sequential tracing example.
+    clear_aperture_mm = 25.0
     surfaces = (
-        surface.Spherical(1.0, 1.5, R=80.0, vertex=0.0),
-        surface.Spherical(1.5, 1.0, R=-80.0, vertex=6.0),
+        surface.Spherical(1.0, 1.5, R=50.0, vertex=0.0),
+        surface.Spherical(1.5, 1.0, R=-50.0, vertex=10.0),
     )
     system = SequentialSystem(surfaces)
 
-    z_object = -120.0
-    h_ray = 10.0
-    z_plane = 70.0
+    z_object = -40.0
+    h_ray = 0.8 * clear_aperture_mm / 2
+    z_plane = 80.0
 
     _, ax = plt.subplots(figsize=FIGSIZE)
 
     for s in surfaces:
         s.draw()
         ax.axvline(s.vertex, color="tab:gray", lw=0.9, alpha=0.45)
+    half_aperture = clear_aperture_mm / 2
+    ax.plot([surfaces[0].vertex, surfaces[0].vertex], [-half_aperture, half_aperture], color="k", lw=2.0)
+    ax.plot([surfaces[1].vertex, surfaces[1].vertex], [-half_aperture, half_aperture], color="k", lw=2.0)
 
-    system.trace_paraxial(z_object=z_object, h_ray=h_ray, z_plane=z_plane, draw=True, color="tab:green", lw=2)
-    system.trace_exact(z_object=z_object, h_ray=h_ray, z_plane=z_plane, draw=True)
+    system.trace_paraxial(
+        z_object=z_object,
+        h_ray=h_ray,
+        z_plane=z_plane,
+        u_start=0.0,
+        draw=True,
+        color="tab:green",
+        lw=2,
+    )
+    system.trace_exact(z_object=z_object, h_ray=h_ray, z_plane=z_plane, uvw_start=(0.0, 0.0, 1.0), draw=True)
 
-    paraxial_ray = system.trace_paraxial(z_object=z_object, h_ray=h_ray, z_plane=z_plane, draw=False)
-    exact_ray = system.trace_exact(z_object=z_object, h_ray=h_ray, z_plane=z_plane, draw=False)
+    paraxial_ray = system.trace_paraxial(z_object=z_object, h_ray=h_ray, z_plane=z_plane, u_start=0.0, draw=False)
+    exact_ray = system.trace_exact(
+        z_object=z_object,
+        h_ray=h_ray,
+        z_plane=z_plane,
+        uvw_start=(0.0, 0.0, 1.0),
+        draw=False,
+    )
 
     ax.scatter([paraxial_ray.z], [paraxial_ray.y], color="tab:green", s=25, zorder=3)
     ax.scatter([exact_ray.z], [exact_ray.y], color="tab:blue", s=25, zorder=3)
@@ -69,9 +87,10 @@ def make_quickstart_sequential_plot() -> Path:
     ax.plot([], [], color="tab:blue", lw=1.5, label="Exact trace")
     ax.axhline(0, color="black", linestyle="-.", lw=1)
     ax.set_xlim(z_object - 5, z_plane + 5)
+    ax.set_ylim(-28, 14)
     ax.set_xlabel("Optical axis z (mm)")
     ax.set_ylabel("Height y (mm)")
-    ax.set_title("README Quick Start: Sequential Paraxial vs Exact Trace")
+    ax.set_title("README Quick Start: 25 mm Aperture, 10 mm Thick Lens (u0=0)")
     ax.legend(loc="best")
     ax.grid(True, alpha=0.25)
 
