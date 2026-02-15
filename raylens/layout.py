@@ -49,6 +49,7 @@ Examples:
 
 import numpy as np
 import matplotlib.pyplot as plt
+import warnings
 from raylens import ray, surface
 
 
@@ -58,6 +59,10 @@ def arrays_of_same_length(*args):
     Args:
         *args (Any): Additional positional arguments forwarded internally.
     """
+    # Backward-compatible support for a single iterable argument.
+    if len(args) == 1 and isinstance(args[0], (list, tuple)):
+        args = tuple(args[0])
+
     if all(isinstance(arg, np.ndarray) for arg in args):
         first_length = len(args[0])
         return all(len(arg) == first_length for arg in args)
@@ -78,7 +83,7 @@ def yu_raytrace(n, R, d, y_start, u_start):
     Returns:
         y, u: arrays with height and angle for each surface  [m, radians]
     """
-    if not arrays_of_same_length([n, R, d]):
+    if not arrays_of_same_length(n, R, d):
         raise ValueError("n, R, and d must be arrays with the same length")
 
     u = np.zeros_like(R)
@@ -115,7 +120,7 @@ def aberrations(n, R, y_axial, u_axial, y_chief, u_chief, seidel=False):
     Returns:
         Smith (or Seidel) aberrations [tsc,cc,tac,tpc,dc]              [m]
     """
-    if not arrays_of_same_length([n, R, y_axial, u_axial, y_chief, u_chief]):
+    if not arrays_of_same_length(n, R, y_axial, u_axial, y_chief, u_chief):
         raise ValueError("n, R, y_axial, u_axial, y_chief, and u_chief must be arrays with the same length")
 
     tsc = 0
@@ -150,10 +155,33 @@ def aberrations(n, R, y_axial, u_axial, y_chief, u_chief, seidel=False):
 
 
 class Optical:
-    """Base class for surface, thin, thick, and multi-surface layouts."""
+    """Base interface for paraxial layout models used for ray diagrams.
+
+    `Optical` provides shared plotting/tracing behavior for concrete layout
+    classes such as :class:`Spherical` and :class:`Thin`.
+
+    Subclasses typically override:
+        - :meth:`trace` to model how rays interact with an optical element.
+        - :meth:`starting_axial_angle` and :meth:`starting_chief_angle` to
+          define the three canonical rays drawn by :meth:`draw_system`.
+
+    Coordinates and units:
+        - `z`: optical-axis position (positive to the right).
+        - `y`: height above optical axis.
+        - `u`: paraxial angle in radians.
+        - Length values should use one consistent unit within a call
+          (the module examples use mm for plots).
+
+    Attributes:
+        axis: Matplotlib axis used for drawing after :meth:`draw_system`.
+    """
 
     def __init__(self):
-        """Create a thin lens with focal length f."""
+        """Initialize shared layout state.
+
+        This base class does not create optical elements. It only initializes
+        plotting state used by drawing helpers.
+        """
         self.axis = None
 
     def trace(self, z_start, y_start, u_start, z_final, draw=True, **kwargs):
@@ -221,7 +249,23 @@ class Optical:
 
 
 class Spherical(Optical):
-    """Create an optical system with one spherical surface."""
+    """Paraxial layout model for a single refracting spherical surface.
+
+    The object wraps a :class:`raylens.surface.Spherical` instance and traces
+    rays by propagating to the surface vertex, refracting once, and then
+    propagating to the requested final plane.
+
+    This is useful for first-order inspection of one interface, including
+    visualization of front/back focal points.
+
+    Args:
+        spherical (surface.Spherical): Surface model containing refractive
+            indices, curvature radius, and vertex position.
+
+    Attributes:
+        surface (surface.Spherical): Wrapped surface used for all tracing and
+            drawing operations.
+    """
 
     def __init__(self, spherical):
         """Initialize a single surface system.
@@ -243,7 +287,6 @@ class Spherical(Optical):
             draw (bool): If True, draw the operation in the current plot.
             **kwargs (Any): Additional keyword arguments forwarded internally.
         """
-        print("doing spherical trace")
         r = ray.Paraxial(z_start, y_start, u_start)
         v = self.surface.vertex
         r.move(v - z_start, draw=draw, **kwargs)
@@ -288,17 +331,71 @@ class Spherical(Optical):
         ffl = self.surface.FFL() + self.surface.vertex
         plt.plot([ffl, bfl], [0, 0], "o", color="black", markersize=6)
 
-
-class Thin(Optical):
-    """Create a new thin lens system."""
-
-    def __init__(self, lens, stop=None):
-        """
-        Create a thin lens with focal length f.
+    def draw_object_image(self, z_object, y_object, rays=True, virtual=True):
+        """Draw object and image layout for a single spherical surface.
 
         Args:
-            lens:     thin lens object
-            stop:  boolean if there is a stop
+            z_object (float): Object distance referenced from the surface vertex.
+            y_object (float): Object height.
+            rays (bool): If True, draw principal paraxial rays.
+            virtual (bool): If True, include dotted back-projections for
+                virtual images.
+        """
+        v = self.surface.vertex
+        z_image = self.surface.image_distance(z_object) + v
+        y_image = self.surface.transverse_magnification(z_object) * y_object
+
+        bfl = self.surface.BFL() + v
+        ffl = self.surface.FFL() + v
+
+        z_start = z_object + v
+        z_final = max([z_start, z_image, bfl, ffl])
+        self.draw_system(z_start, y_object, z_final, rays=rays)
+
+        if rays and virtual and z_image < v:
+            # axial ray back-projection
+            u_start = self.starting_axial_angle(z_start)
+            y_surface = u_start * z_object
+            plt.plot([v, z_image], [y_surface, 0], color="green", linestyle=":")
+
+            # horizontal ray back-projection
+            if bfl > v:
+                plt.plot([v, z_image], [y_object, y_image], color="blue", linestyle=":")
+            else:  # negative power surface
+                plt.plot([v, bfl], [y_object, 0], color="blue", linestyle=":")
+
+            # principal ray back-projection
+            if z_image < z_start:
+                plt.plot([z_start, z_image], [y_object, y_image], color="red", linestyle=":")
+
+
+class Thin(Optical):
+    """Paraxial layout model for a lens with an optional aperture stop.
+
+    Rays are traced in first order by propagating to the front lens vertex,
+    applying paraxial refraction at front and back surfaces, and propagating
+    to a user-selected final plane.
+
+    If `stop` is provided, chief/marginal launch angles are computed from the
+    stop location when appropriate; otherwise the lens is treated as the stop.
+
+    Expected lens interface:
+        `vertex`, `t`, `D`, `power()`, `front_surface()`, `back_surface()`,
+        `EFL()`, `FFL()`, `BFL()`, `image_distance()`, and
+        `transverse_magnification()`.
+
+    Args:
+        lens: Lens-like object with the interface above.
+        stop: Optional stop-like object with `vertex`, `D`, and `draw()`.
+    """
+
+    def __init__(self, lens, stop=None):
+        """Build a thin-lens layout wrapper.
+
+        Args:
+            lens: Lens model used for paraxial tracing and drawing.
+            stop: Optional aperture stop object; if omitted, lens diameter is
+                used to determine marginal/chief launch conditions.
         """
         self.lens = lens
         self.stop = stop
@@ -326,7 +423,6 @@ class Thin(Optical):
         Returns:
             z, y
         """
-        print("doing lens trace")
         z_lens = self.lens.vertex
         r = ray.Paraxial(z_start, y_start, u_start)
         r.move(z_lens - z_start, draw=draw, **kwargs)
@@ -454,3 +550,16 @@ class Thin(Optical):
             # principal ray
             if z_image < z_object:
                 plt.plot([z_object, z_image], [y_object, y_image], color="red", linestyle=":")
+
+
+def raytrace(n, R, d, y_start, u_start):
+    """Backward-compatible alias for :func:`yu_raytrace`.
+
+    This name is kept for older notebooks and scripts.
+    """
+    warnings.warn(
+        "raylens.layout.raytrace() is deprecated; use raylens.layout.yu_raytrace() instead.",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    return yu_raytrace(n, R, d, y_start, u_start)

@@ -320,7 +320,7 @@ class Lens:
             virtual (bool): If True, include virtual-image rays.
         """
         lay = layout.Thin(self)
-        lay.draw_object_image(z_object, y_object)
+        lay.draw_object_image(z_object, y_object, rays=_rays, virtual=_virtual)
 
 
 class ComaFree(Lens):
