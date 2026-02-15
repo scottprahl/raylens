@@ -144,13 +144,15 @@ class Exact:
         length = np.sqrt(self.u**2 + self.v**2 + self.w**2)
         return a + ", " + b + " norm=%.4f" % length
 
-    def move(self, t, draw=True):
+    def move(self, t, draw=True, **kwargs):
         """
         Move ray to new coordinate along optical axis.
 
         Args:
             t:    distance to move along optical axis   [m]
             draw: boolean if drawing is desired         [True]
+            **kwargs (Any): Additional keyword arguments forwarded to
+                `matplotlib.pyplot.plot`.
         """
         L = 2 * t / self.w
 
@@ -159,7 +161,7 @@ class Exact:
         zp = self.z + t
 
         if draw:
-            plt.plot([self.z, zp], [self.y, yp])
+            plt.plot([self.z, zp], [self.y, yp], **kwargs)
 
         self.x = xp
         self.y = yp
@@ -175,7 +177,7 @@ class Exact:
         """
         self.move(z_plane - self.z, draw=draw, **kwargs)
 
-    def move_and_bend(self, surface, t, draw=True):
+    def move_and_bend(self, surface, t, draw=True, **kwargs):
         """
         Move ray to surface and refract at that surface.
 
@@ -185,6 +187,8 @@ class Exact:
             surface: Surface object
             t:       distance to move along optical axis   [m]
             draw:    boolean if drawing is desired         [True]
+            **kwargs (Any): Additional keyword arguments forwarded to
+                `matplotlib.pyplot.plot`.
         """
         original_z = self.z
         self.z -= surface.vertex + t
@@ -208,7 +212,7 @@ class Exact:
 
         zp += surface.vertex
         if draw:
-            plt.plot([original_z, zp], [self.y, yp])
+            plt.plot([original_z, zp], [self.y, yp], **kwargs)
 
         self.x = xp
         self.y = yp

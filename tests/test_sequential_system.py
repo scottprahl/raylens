@@ -1,5 +1,9 @@
 """Tests for shared sequential paraxial/exact tracing pathways."""
 
+import matplotlib
+
+matplotlib.use("Agg")
+
 import numpy as np
 import pytest
 
@@ -99,3 +103,50 @@ def test_namespace_exports_are_available():
     assert hasattr(paraxial, "trace_paraxial")
     assert hasattr(exact, "SequentialSystem")
     assert hasattr(exact, "trace_exact")
+
+
+def test_trace_paraxial_draw_uses_one_color_across_segments(monkeypatch):
+    """Paraxial trace drawing should keep one color for all propagated segments."""
+    calls = []
+
+    def fake_plot(*_args, **kwargs):
+        calls.append(dict(kwargs))
+        return []
+
+    monkeypatch.setattr(ray.plt, "plot", fake_plot)
+
+    SequentialSystem(_sample_surfaces()).trace_paraxial(-120.0, 10.0, z_plane=70.0, draw=True)
+
+    assert len(calls) == 3
+    colors = [kwargs.get("color") for kwargs in calls]
+    assert colors[0] is not None
+    assert colors[1] == colors[0]
+    assert colors[2] == colors[0]
+
+
+def test_trace_exact_draw_passes_kwargs_and_keeps_color(monkeypatch):
+    """Exact trace drawing should forward kwargs and keep one color across segments."""
+    calls = []
+
+    def fake_plot(*_args, **kwargs):
+        calls.append(dict(kwargs))
+        return []
+
+    monkeypatch.setattr(ray.plt, "plot", fake_plot)
+
+    SequentialSystem(_sample_surfaces()).trace_exact(
+        -120.0,
+        10.0,
+        z_plane=70.0,
+        uvw_start=(0.0, 0.0, 1.0),
+        draw=True,
+        color="magenta",
+        linewidth=1.75,
+        linestyle="--",
+    )
+
+    assert len(calls) == 3
+    for kwargs in calls:
+        assert kwargs.get("color") == "magenta"
+        assert kwargs.get("linewidth") == 1.75
+        assert kwargs.get("linestyle") == "--"

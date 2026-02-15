@@ -16,9 +16,22 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Sequence
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 from .ray import Exact, Paraxial
+
+
+def _ray_plot_kwargs(draw: bool, **kwargs):
+    """Return line kwargs for one traced ray.
+
+    When drawing and no explicit color is supplied, reserve one color from the
+    current axes cycle and reuse it for all segments of the same ray.
+    """
+    plot_kwargs = dict(kwargs)
+    if draw and "color" not in plot_kwargs and "c" not in plot_kwargs:
+        plot_kwargs["color"] = plt.gca()._get_lines.get_next_color()
+    return plot_kwargs
 
 
 @dataclass(frozen=True)
@@ -95,6 +108,8 @@ class SequentialSystem:
         Returns:
             Final `raylens.ray.Paraxial` ray state.
         """
+        plot_kwargs = _ray_plot_kwargs(draw, **kwargs)
+
         if u_start is None:
             if z_object == 0:
                 raise ValueError("z_object must be non-zero when u_start is omitted")
@@ -102,9 +117,9 @@ class SequentialSystem:
 
         traced_ray = Paraxial(z_object, h_ray, u_start)
         for current_surface, delta_z in self._trace_steps(z_object):
-            traced_ray.move_and_bend(current_surface, delta_z, draw=draw, **kwargs)
+            traced_ray.move_and_bend(current_surface, delta_z, draw=draw, **plot_kwargs)
 
-        traced_ray.move_to_plane(self._output_plane(z_object, z_plane), draw=draw, **kwargs)
+        traced_ray.move_to_plane(self._output_plane(z_object, z_plane), draw=draw, **plot_kwargs)
         return traced_ray
 
     def trace_exact(
@@ -115,6 +130,7 @@ class SequentialSystem:
         z_plane: float | None = None,
         uvw_start: tuple[float, float, float] | None = None,
         draw: bool = False,
+        **kwargs,
     ) -> Exact:
         """Trace one exact ray through this sequential system.
 
@@ -126,10 +142,13 @@ class SequentialSystem:
                 omitted, a launch angle matching the legacy exact pathway is
                 used.
             draw: If True, draw segments with matplotlib.
+            **kwargs: Plot keyword arguments forwarded to exact moves.
 
         Returns:
             Final `raylens.ray.Exact` ray state.
         """
+        plot_kwargs = _ray_plot_kwargs(draw, **kwargs)
+
         if uvw_start is None:
             if z_object == 0:
                 raise ValueError("z_object must be non-zero when uvw_start is omitted")
@@ -138,9 +157,9 @@ class SequentialSystem:
 
         traced_ray = Exact(xyz=(0.0, h_ray, z_object), uvw=uvw_start)
         for current_surface, delta_z in self._trace_steps(z_object):
-            traced_ray.move_and_bend(current_surface, delta_z, draw=draw)
+            traced_ray.move_and_bend(current_surface, delta_z, draw=draw, **plot_kwargs)
 
-        traced_ray.move_to_plane(self._output_plane(z_object, z_plane), draw=draw)
+        traced_ray.move_to_plane(self._output_plane(z_object, z_plane), draw=draw, **plot_kwargs)
         return traced_ray
 
 
@@ -173,6 +192,7 @@ def trace_exact(
     z_plane: float | None = None,
     uvw_start: tuple[float, float, float] | None = None,
     draw: bool = False,
+    **kwargs,
 ) -> Exact:
     """Trace one exact ray through an ordered list of surfaces."""
     return SequentialSystem(surfaces).trace_exact(
@@ -181,6 +201,7 @@ def trace_exact(
         z_plane=z_plane,
         uvw_start=uvw_start,
         draw=draw,
+        **kwargs,
     )
 
 
