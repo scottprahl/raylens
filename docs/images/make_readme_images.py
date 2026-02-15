@@ -26,13 +26,14 @@ from raylens import SequentialSystem, layout, paraxial, surface, thin  # noqa: E
 
 
 OUT_DIR = Path(__file__).resolve().parent
+FIGSIZE = (8, 4.5)
 
 
 def _save_current_figure(filename: str) -> Path:
     """Save current matplotlib figure to docs/images."""
     path = OUT_DIR / filename
     plt.tight_layout()
-    plt.savefig(path, dpi=180, bbox_inches="tight")
+    plt.savefig(path, bbox_inches="tight")
     plt.close()
     return path
 
@@ -53,7 +54,7 @@ def make_quickstart_paraxial_plot() -> Path:
     z = np.zeros_like(out.y)
     z[1:] = np.cumsum(spec.d[: len(out.y) - 1])
 
-    fig, ax1 = plt.subplots(figsize=(7, 4))
+    fig, ax1 = plt.subplots(figsize=FIGSIZE)
     ax1.plot(z, out.y, marker="o", color="tab:blue", linewidth=2, label="Ray height y (mm)")
     ax1.set_xlabel("Axial position z (mm)")
     ax1.set_ylabel("Height y (mm)", color="tab:blue")
@@ -66,7 +67,7 @@ def make_quickstart_paraxial_plot() -> Path:
     ax2.tick_params(axis="y", labelcolor="tab:red")
 
     fig.suptitle("README Quick Start: Typed Paraxial Trace")
-    return _save_current_figure("readme_quickstart_paraxial.png")
+    return _save_current_figure("readme_quickstart_paraxial.svg")
 
 
 def make_quickstart_sequential_plot() -> Path:
@@ -82,7 +83,7 @@ def make_quickstart_sequential_plot() -> Path:
     h_ray = 10.0
     z_plane = 70.0
 
-    _, ax = plt.subplots(figsize=(8, 3.5))
+    _, ax = plt.subplots(figsize=FIGSIZE)
 
     for s in surfaces:
         s.draw()
@@ -107,19 +108,18 @@ def make_quickstart_sequential_plot() -> Path:
     ax.legend(loc="best")
     ax.grid(True, alpha=0.25)
 
-    return _save_current_figure("readme_quickstart_sequential.png")
+    return _save_current_figure("readme_quickstart_sequential.svg")
 
 
 def make_quickstart_layout_plot() -> Path:
     """Generate a layout figure for README insertion."""
     lens = thin.Simple(f=75.0, vertex=10.0)
     system = layout.Thin(lens)
-    system.draw_object_image(z_object=-250.0, y_object=20.0, rays=True, virtual=True)
+    with plt.rc_context({"figure.figsize": FIGSIZE}):
+        system.draw_object_image(z_object=-250.0, y_object=20.0, rays=True, virtual=True)
 
-    fig = plt.gcf()
-    fig.set_size_inches(8, 3.5)
     plt.title("README Example: Thin-Lens Object/Image Layout")
-    return _save_current_figure("readme_quickstart_layout.png")
+    return _save_current_figure("readme_quickstart_layout.svg")
 
 
 def main() -> None:
