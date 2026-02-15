@@ -103,7 +103,7 @@ lab: venv
 
 .PHONY: test
 test: venv
-	$(PYTEST) $(PYTEST_OPTS) tests/test_surface.py
+	$(PYTEST) $(PYTEST_OPTS) tests --ignore=tests/test_all_notebooks.py
 
 .PHONY: note-test
 note-test: venv

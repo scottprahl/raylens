@@ -17,6 +17,9 @@ __all__ = [
     "exact",
     "plotting",
     "legacy",
+    "SequentialSystem",
+    "trace_paraxial",
+    "trace_exact",
     "surface",
     "thin",
     "two_lenses",
@@ -40,3 +43,4 @@ from . import paraxial
 from . import exact
 from . import plotting
 from . import legacy
+from .sequential import SequentialSystem, trace_exact, trace_paraxial

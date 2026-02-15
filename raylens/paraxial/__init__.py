@@ -9,6 +9,7 @@ This namespace groups first-order (small-angle) modeling utilities:
 
 from .. import mirror, surface, thick, thin, two_lenses
 from ..ray import Paraxial
+from ..sequential import SequentialSystem, trace_paraxial
 from .api import aberrations, make_surface, make_thick_lens, make_thin_lens, yu_raytrace
 from .types import AberrationInput, SphericalSurfaceSpec, ThickLensSpec, ThinLensSpec, TraceInput, TraceResult
 
@@ -19,6 +20,7 @@ __all__ = [
     "mirror",
     "two_lenses",
     "Paraxial",
+    "SequentialSystem",
     "TraceInput",
     "TraceResult",
     "AberrationInput",
@@ -30,4 +32,5 @@ __all__ = [
     "make_surface",
     "make_thin_lens",
     "make_thick_lens",
+    "trace_paraxial",
 ]
