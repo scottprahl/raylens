@@ -15,14 +15,13 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
 
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from raylens import SequentialSystem, layout, paraxial, surface, thin  # noqa: E402
+from raylens import SequentialSystem, layout, surface, thin  # noqa: E402
 
 
 OUT_DIR = Path(__file__).resolve().parent
@@ -36,38 +35,6 @@ def _save_current_figure(filename: str) -> Path:
     plt.savefig(path)
     plt.close()
     return path
-
-
-def make_quickstart_paraxial_plot() -> Path:
-    """Generate a plot from the typed paraxial trace README snippet."""
-    # This block mirrors the README Quick Start paraxial example.
-    spec = paraxial.TraceInput(
-        n=np.array([1.0, 1.5, 1.0]),
-        R=np.array([np.inf, 50.0, -50.0]),
-        d=np.array([-250.0, 4.0, 60.0]),
-        y_start=0.0,
-        u_start=0.08,
-        unit="mm",
-    )
-    out = paraxial.yu_raytrace(spec, output_unit="mm")
-
-    z = np.zeros_like(out.y)
-    z[1:] = np.cumsum(spec.d[: len(out.y) - 1])
-
-    fig, ax1 = plt.subplots(figsize=FIGSIZE)
-    ax1.plot(z, out.y, marker="o", color="tab:blue", linewidth=2, label="Ray height y (mm)")
-    ax1.set_xlabel("Axial position z (mm)")
-    ax1.set_ylabel("Height y (mm)", color="tab:blue")
-    ax1.tick_params(axis="y", labelcolor="tab:blue")
-    ax1.grid(True, alpha=0.3)
-
-    ax2 = ax1.twinx()
-    ax2.plot(z, out.u, marker="s", color="tab:red", linewidth=2, label="Ray angle u (rad)")
-    ax2.set_ylabel("Angle u (rad)", color="tab:red")
-    ax2.tick_params(axis="y", labelcolor="tab:red")
-
-    fig.suptitle("README Quick Start: Typed Paraxial Trace")
-    return _save_current_figure("readme_quickstart_paraxial.svg")
 
 
 def make_quickstart_sequential_plot() -> Path:
@@ -125,7 +92,6 @@ def make_quickstart_layout_plot() -> Path:
 def main() -> None:
     """Generate all README images."""
     generated = [
-        make_quickstart_paraxial_plot(),
         make_quickstart_sequential_plot(),
         make_quickstart_layout_plot(),
     ]
