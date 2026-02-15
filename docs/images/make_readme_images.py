@@ -41,8 +41,8 @@ def _readme_sequential_example():
     """Run the exact SequentialSystem quick-start setup from README.rst."""
     # 25 mm diameter, 10 mm thick biconvex singlet
     clear_aperture_mm = 25.0
-    z_object = -40.0
-    z_plane = 80.0
+    z_object = -20.0
+    z_plane = 40.0
     system = SequentialSystem(
         (
             surface.Spherical(1.0, 1.5, R=50.0, vertex=0.0),
@@ -104,7 +104,7 @@ def make_quickstart_sequential_plot() -> Path:
     ax.plot([], [], color=exact_color, lw=1.5, label="Exact trace")
     ax.axhline(0, color="black", linestyle="-.", lw=1)
     ax.set_xlim(z_object - 5, z_plane + 5)
-    ax.set_ylim(-28, 14)
+    ax.set_ylim(-14, 14)
     ax.set_xlabel("Optical axis z (mm)")
     ax.set_ylabel("Height y (mm)")
     ax.legend(loc="best")
