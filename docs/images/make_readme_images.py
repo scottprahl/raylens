@@ -118,7 +118,7 @@ def make_quickstart_layout_plot() -> Path:
     lens = thin.Simple(f=75.0, vertex=10.0)
     system = layout.Thin(lens)
     with plt.rc_context({"figure.figsize": FIGSIZE}):
-        system.draw_object_image(z_object=-250.0, y_object=20.0, rays=True, virtual=True)
+        system.draw_object_image(z_object=-250.0, y_object=10.0, rays=True, virtual=True)
 
     return _save_current_figure("readme_quickstart_layout.svg")
 
