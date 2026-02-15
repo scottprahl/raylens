@@ -3,12 +3,14 @@
 This namespace groups first-order (small-angle) modeling utilities:
 
 - surface/lens models (`surface`, `thin`, `thick`, `mirror`, `two_lenses`)
-- sequential paraxial helpers (`yu_raytrace`, `aberrations`)
+- sequential paraxial helpers (`yu_raytrace`, `aberrations`) via typed
+  dataclass boundaries.
 """
 
 from .. import mirror, surface, thick, thin, two_lenses
-from ..layout import aberrations, yu_raytrace
 from ..ray import Paraxial
+from .api import aberrations, make_surface, make_thick_lens, make_thin_lens, yu_raytrace
+from .types import AberrationInput, SphericalSurfaceSpec, ThickLensSpec, ThinLensSpec, TraceInput, TraceResult
 
 __all__ = [
     "surface",
@@ -17,6 +19,15 @@ __all__ = [
     "mirror",
     "two_lenses",
     "Paraxial",
+    "TraceInput",
+    "TraceResult",
+    "AberrationInput",
+    "SphericalSurfaceSpec",
+    "ThinLensSpec",
+    "ThickLensSpec",
     "yu_raytrace",
     "aberrations",
+    "make_surface",
+    "make_thin_lens",
+    "make_thick_lens",
 ]
