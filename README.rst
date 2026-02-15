@@ -141,6 +141,8 @@ Shared sequential tracing for paraxial and exact pathways:
 
     # 25 mm diameter, 10 mm thick biconvex singlet
     clear_aperture_mm = 25.0
+    z_object = -40.0
+    z_plane = 80.0
     system = SequentialSystem(
         (
             surface.Spherical(1.0, 1.5, R=50.0, vertex=0.0),
@@ -150,16 +152,22 @@ Shared sequential tracing for paraxial and exact pathways:
 
     # Launch near the edge with zero initial angle.
     h_ray = 0.8 * clear_aperture_mm / 2
-    paraxial_ray = system.trace_paraxial(z_object=-40.0, h_ray=h_ray, z_plane=80.0, u_start=0.0)
+    paraxial_ray = system.trace_paraxial(z_object=z_object, h_ray=h_ray, z_plane=z_plane, u_start=0.0)
     exact_ray = system.trace_exact(
-        z_object=-40.0,
+        z_object=z_object,
         h_ray=h_ray,
-        z_plane=80.0,
+        z_plane=z_plane,
         uvw_start=(0.0, 0.0, 1.0),
     )
     print(f"paraxial y @ z=80 mm: {paraxial_ray.y:.3f} mm")
     print(f"exact y @ z=80 mm:    {exact_ray.y:.3f} mm")
     print(f"difference:           {paraxial_ray.y - exact_ray.y:.3f} mm")
+
+.. code-block:: text
+
+    paraxial y @ z=80 mm: -4.200 mm
+    exact y @ z=80 mm:    -19.098 mm
+    difference:           14.898 mm
 
 .. image:: docs/images/readme_quickstart_sequential.svg
    :alt: Sequential paraxial and exact quick-start plot

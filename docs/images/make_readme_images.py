@@ -37,19 +37,51 @@ def _save_current_figure(filename: str) -> Path:
     return path
 
 
+def _readme_sequential_example():
+    """Run the exact SequentialSystem quick-start setup from README.rst."""
+    # 25 mm diameter, 10 mm thick biconvex singlet
+    clear_aperture_mm = 25.0
+    z_object = -40.0
+    z_plane = 80.0
+    system = SequentialSystem(
+        (
+            surface.Spherical(1.0, 1.5, R=50.0, vertex=0.0),
+            surface.Spherical(1.5, 1.0, R=-50.0, vertex=10.0),
+        )
+    )
+
+    # Launch near the edge with zero initial angle.
+    h_ray = 0.8 * clear_aperture_mm / 2
+    paraxial_ray = system.trace_paraxial(z_object=z_object, h_ray=h_ray, z_plane=z_plane, u_start=0.0)
+    exact_ray = system.trace_exact(
+        z_object=z_object,
+        h_ray=h_ray,
+        z_plane=z_plane,
+        uvw_start=(0.0, 0.0, 1.0),
+    )
+    return {
+        "clear_aperture_mm": clear_aperture_mm,
+        "z_object": z_object,
+        "z_plane": z_plane,
+        "h_ray": h_ray,
+        "system": system,
+        "paraxial_ray": paraxial_ray,
+        "exact_ray": exact_ray,
+    }
+
+
 def make_quickstart_sequential_plot() -> Path:
     """Generate a plot from the SequentialSystem README snippet."""
-    # This block mirrors the README Quick Start sequential tracing example.
-    clear_aperture_mm = 25.0
-    surfaces = (
-        surface.Spherical(1.0, 1.5, R=50.0, vertex=0.0),
-        surface.Spherical(1.5, 1.0, R=-50.0, vertex=10.0),
-    )
-    system = SequentialSystem(surfaces)
-
-    z_object = -40.0
-    h_ray = 0.8 * clear_aperture_mm / 2
-    z_plane = 80.0
+    # Keep this image generation anchored to the exact README code block.
+    spec = _readme_sequential_example()
+    clear_aperture_mm = spec["clear_aperture_mm"]
+    z_object = spec["z_object"]
+    z_plane = spec["z_plane"]
+    h_ray = spec["h_ray"]
+    system = spec["system"]
+    paraxial_ray = spec["paraxial_ray"]
+    exact_ray = spec["exact_ray"]
+    surfaces = system.surfaces
 
     _, ax = plt.subplots(figsize=FIGSIZE)
 
@@ -60,37 +92,21 @@ def make_quickstart_sequential_plot() -> Path:
     ax.plot([surfaces[0].vertex, surfaces[0].vertex], [-half_aperture, half_aperture], color="k", lw=2.0)
     ax.plot([surfaces[1].vertex, surfaces[1].vertex], [-half_aperture, half_aperture], color="k", lw=2.0)
 
-    system.trace_paraxial(
-        z_object=z_object,
-        h_ray=h_ray,
-        z_plane=z_plane,
-        u_start=0.0,
-        draw=True,
-        color="tab:green",
-        lw=2,
-    )
+    system.trace_paraxial(z_object=z_object, h_ray=h_ray, z_plane=z_plane, u_start=0.0, draw=True, lw=2)
+    paraxial_color = ax.lines[-1].get_color()
     system.trace_exact(z_object=z_object, h_ray=h_ray, z_plane=z_plane, uvw_start=(0.0, 0.0, 1.0), draw=True)
+    exact_color = ax.lines[-1].get_color()
 
-    paraxial_ray = system.trace_paraxial(z_object=z_object, h_ray=h_ray, z_plane=z_plane, u_start=0.0, draw=False)
-    exact_ray = system.trace_exact(
-        z_object=z_object,
-        h_ray=h_ray,
-        z_plane=z_plane,
-        uvw_start=(0.0, 0.0, 1.0),
-        draw=False,
-    )
+    ax.scatter([paraxial_ray.z], [paraxial_ray.y], color=paraxial_color, s=25, zorder=3)
+    ax.scatter([exact_ray.z], [exact_ray.y], color=exact_color, s=25, zorder=3)
 
-    ax.scatter([paraxial_ray.z], [paraxial_ray.y], color="tab:green", s=25, zorder=3)
-    ax.scatter([exact_ray.z], [exact_ray.y], color="tab:blue", s=25, zorder=3)
-
-    ax.plot([], [], color="tab:green", lw=2, label="Paraxial trace")
-    ax.plot([], [], color="tab:blue", lw=1.5, label="Exact trace")
+    ax.plot([], [], color=paraxial_color, lw=2, label="Paraxial trace")
+    ax.plot([], [], color=exact_color, lw=1.5, label="Exact trace")
     ax.axhline(0, color="black", linestyle="-.", lw=1)
     ax.set_xlim(z_object - 5, z_plane + 5)
     ax.set_ylim(-28, 14)
     ax.set_xlabel("Optical axis z (mm)")
     ax.set_ylabel("Height y (mm)")
-    ax.set_title("README Quick Start: 25 mm Aperture, 10 mm Thick Lens (u0=0)")
     ax.legend(loc="best")
     ax.grid(True, alpha=0.25)
 
@@ -104,7 +120,6 @@ def make_quickstart_layout_plot() -> Path:
     with plt.rc_context({"figure.figsize": FIGSIZE}):
         system.draw_object_image(z_object=-250.0, y_object=20.0, rays=True, virtual=True)
 
-    plt.title("README Example: Thin-Lens Object/Image Layout")
     return _save_current_figure("readme_quickstart_layout.svg")
 
 
