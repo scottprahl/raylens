@@ -300,7 +300,8 @@ class Spherical(Optical):
         v = self.surface.vertex
         r.move(v - z_start, draw=draw, **kwargs)
         r.bend(self.surface)
-        r.move(z_final - v, draw=draw, **kwargs)
+        if not np.isclose(z_final, v):
+            r.move(z_final - v, draw=draw, **kwargs)
 
     def starting_axial_angle(self, z_start):
         """Return the starting axial angle.
@@ -308,7 +309,13 @@ class Spherical(Optical):
         Args:
             z_start (float): Starting axial position.
         """
-        return -(self.surface.R / 2) / (self.surface.vertex - z_start)
+        if hasattr(self.surface, "semi_diameter"):
+            y_edge = self.surface.semi_diameter()
+        elif hasattr(self.surface, "D"):
+            y_edge = abs(self.surface.D) / 2
+        else:
+            y_edge = abs(self.surface.R) / 2
+        return -y_edge / (self.surface.vertex - z_start)
 
     def starting_chief_angle(self, z_start, y_start):
         """Return the starting chief angle.
@@ -351,31 +358,70 @@ class Spherical(Optical):
                 virtual images.
         """
         v = self.surface.vertex
-        z_image = self.surface.image_distance(z_object) + v
+        z_image_rel = self.surface.image_distance(z_object)
+        z_image = z_image_rel + v
         y_image = self.surface.transverse_magnification(z_object) * y_object
 
         bfl = self.surface.BFL() + v
         ffl = self.surface.FFL() + v
 
         z_start = z_object + v
-        z_final = max([z_start, z_image, bfl, ffl])
-        self.draw_system(z_start, y_object, z_final, rays=rays)
+        is_mirror = bool(getattr(self.surface, "is_mirror", False))
+        is_virtual = z_image < v
 
-        if rays and virtual and z_image < v:
-            # axial ray back-projection
-            u_start = self.starting_axial_angle(z_start)
-            y_surface = u_start * z_object
-            plt.plot([v, z_image], [y_surface, 0], color="green", linestyle=":")
+        if is_mirror:
+            # Mirrors form real images on the same side as the object and
+            # virtual images on the opposite side.
+            is_virtual = z_object * z_image_rel < 0
 
-            # horizontal ray back-projection
-            if bfl > v:
+            if is_virtual:
+                # For virtual mirror images, keep solid rays to the mirror
+                # and use dashed extensions through the mirror to the image.
+                z_final = v
+            else:
+                # Draw reflected rays on the object side of the surface.
+                if z_start <= v:
+                    z_final = min([z_start, z_image, bfl, ffl])
+                else:
+                    z_final = max([z_start, z_image, bfl, ffl])
+        else:
+            z_final = max([z_start, z_image, bfl, ffl])
+
+        self.draw_system(z_start, y_object, z_final, rays=False)
+
+        if rays:
+            if not is_mirror:
+                # axial ray from object base
+                u_start = self.starting_axial_angle(z_start)
+                self.trace(z_start, 0, u_start, z_final, color="green")
+
+            # horizontal ray from object tip
+            self.trace(z_start, y_object, 0, z_final, color="blue")
+
+            # principal ray from object tip
+            u_start = self.starting_chief_angle(z_start, y_object)
+            self.trace(z_start, y_object, u_start, z_final, color="red")
+
+        if rays and virtual and is_virtual:
+            if is_mirror:
+                # Dashed extensions through the mirror locate the virtual image.
                 plt.plot([v, z_image], [y_object, y_image], color="blue", linestyle=":")
-            else:  # negative power surface
-                plt.plot([v, bfl], [y_object, 0], color="blue", linestyle=":")
+                plt.plot([v, z_image], [0, y_image], color="red", linestyle=":")
+            else:
+                # axial ray back-projection
+                u_start = self.starting_axial_angle(z_start)
+                y_surface = u_start * z_object
+                plt.plot([v, z_image], [y_surface, 0], color="green", linestyle=":")
 
-            # principal ray back-projection
-            if z_image < z_start:
-                plt.plot([z_start, z_image], [y_object, y_image], color="red", linestyle=":")
+                # horizontal ray back-projection
+                if bfl > v:
+                    plt.plot([v, z_image], [y_object, y_image], color="blue", linestyle=":")
+                else:  # negative power surface
+                    plt.plot([v, bfl], [y_object, 0], color="blue", linestyle=":")
+
+                # principal ray back-projection
+                if z_image < z_start:
+                    plt.plot([z_start, z_image], [y_object, y_image], color="red", linestyle=":")
 
 
 class Thin(Optical):

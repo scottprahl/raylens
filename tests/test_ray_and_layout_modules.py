@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 import matplotlib.pyplot as plt
 
-from raylens import layout, ray, surface
+from raylens import layout, mirror, ray, surface
 from raylens.legacy import raytrace1 as legacy_rt1
 
 
@@ -106,3 +106,28 @@ def test_legacy_raytrace1_basics(monkeypatch):
     s = legacy_rt1.SphericalSurface(vertex=0.0, R=20.0, mu=1.0)
     s.draw()  # smoke test
     legacy_rt1.trace_ray(z_object=-200.0, n=1.5, R1=80.0, R2=-80.0, t=6.0, h=10.0)
+
+
+def test_layout_mirror_virtual_image_uses_dashed_extensions_only():
+    """Virtual mirror images use dashed extensions; solid rays stop at mirror."""
+    m = mirror.Spherical(R=500.0)
+    lay = layout.Spherical(m)
+    lay.draw_object_image(z_object=-200.0, y_object=100.0, rays=True, virtual=True)
+
+    dotted = [line for line in plt.gca().lines if line.get_linestyle() == ":"]
+    assert len(dotted) == 2
+
+    for line in dotted:
+        x = np.asarray(line.get_xdata(), dtype=float)
+        assert np.isclose(x[0], 0.0)
+        assert x[-1] > 0.0
+
+    solid_object_rays = [
+        line
+        for line in plt.gca().lines
+        if line.get_linestyle() == "-" and line.get_color() in ("blue", "red") and len(line.get_xdata()) == 2
+    ]
+    assert len(solid_object_rays) == 2
+    for line in solid_object_rays:
+        x = np.asarray(line.get_xdata(), dtype=float)
+        assert np.isclose(x[-1], 0.0)
