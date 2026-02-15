@@ -1,7 +1,11 @@
-"""Dataclass-first paraxial API.
+"""Typed boundary API for paraxial calculations.
 
-Boundary inputs are strongly typed and can be provided in mm or m. The
-implementation converts to mm before calling lower-level optics routines.
+This module provides high-level paraxial functions that accept dataclass
+inputs, validate shape/type expectations, convert all lengths to mm
+internally, and convert results at the boundary when requested.
+
+Prefer these helpers over calling low-level `raylens.layout` functions
+directly when building external APIs or notebooks.
 """
 
 from __future__ import annotations
@@ -99,4 +103,3 @@ def make_thick_lens(spec: ThickLensSpec) -> thick.Lens:
         D=mm.D,
         abbe=mm.abbe,
     )
-

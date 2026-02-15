@@ -10,6 +10,10 @@ through optical systems:
 Both classes support axial propagation and plotting helpers, and both can
 interact with spherical interfaces from `raylens.surface`.
 
+For multi-surface systems, use `raylens.sequential.SequentialSystem` (or the
+top-level `trace_paraxial(...)` / `trace_exact(...)` helpers) to apply a
+shared sequential workflow across both models.
+
 Conventions:
     - `z` is the optical-axis coordinate.
     - `y` is transverse height in the plotted meridional plane.

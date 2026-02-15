@@ -1,7 +1,8 @@
-"""Typed inputs and outputs for paraxial APIs.
+"""Dataclass boundary types for paraxial APIs.
 
-All internal paraxial calculations use millimeters. These dataclasses let
-callers pass boundary inputs in either mm or m, and convert explicitly.
+Raylens paraxial internals operate in millimeters. These types make unit
+handling explicit at API boundaries by allowing caller-facing values in
+either mm or m and providing deterministic conversion helpers.
 """
 
 from __future__ import annotations
@@ -213,4 +214,3 @@ class ThickLensSpec:
             abbe=self.abbe,
             unit="mm",
         )
-

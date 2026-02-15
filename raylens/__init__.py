@@ -1,15 +1,20 @@
-"""
-Raylens: Simple calculations with spherical surfaces and lenses.
+"""Raylens package API.
 
-Primary namespaces:
-- paraxial: First-order optics models and formulas.
-- exact: Exact direction-cosine ray primitives.
-- plotting: Ray-diagram/layout helpers.
-- legacy: Deprecated APIs retained for migration.
+Raylens exposes four explicit namespaces:
 
-Core modules are still available directly under ``raylens``.
+- `raylens.paraxial`: first-order optics models plus typed/dataclass
+  boundaries.
+- `raylens.exact`: exact direction-cosine ray primitives.
+- `raylens.plotting`: paraxial layout and ray-diagram drawing helpers.
+- `raylens.legacy`: deprecated modules retained only for migration.
 
-More details available at: https://github.com/scottprahl/raylens
+Shared sequential tracing API:
+
+- `SequentialSystem`: one ordered-surface pipeline for both paraxial and
+  exact traces.
+- `trace_paraxial(...)` / `trace_exact(...)`: one-shot convenience wrappers.
+
+Core optical modules remain importable directly from `raylens`.
 """
 
 __all__ = [

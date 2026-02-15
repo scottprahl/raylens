@@ -14,6 +14,15 @@ The layout classes build on `raylens.ray.Paraxial` and reuse surface/lens
 objects from other `raylens` modules, so you can move between numerical
 analysis and visual inspection with the same models.
 
+API positioning:
+    - For shared paraxial/exact surface-by-surface tracing, prefer
+      `raylens.sequential.SequentialSystem` and
+      `raylens.trace_paraxial(...)` / `raylens.trace_exact(...)`.
+    - For typed boundary inputs and unit conversion, prefer
+      `raylens.paraxial.api`.
+    - Keep using this module for plotting/layout workflows and low-level
+      paraxial array helpers.
+
 Conventions:
     - `z` is the optical-axis coordinate (positive to the right in plots).
     - `y` is height above the optical axis.

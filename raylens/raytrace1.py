@@ -1,4 +1,8 @@
-"""Deprecated compatibility shim for :mod:`raylens.legacy.raytrace1`."""
+"""Deprecated shim for :mod:`raylens.legacy.raytrace1`.
+
+Importing from this module emits `DeprecationWarning`.
+Use `raylens.legacy.raytrace1` directly while migrating.
+"""
 
 import warnings
 

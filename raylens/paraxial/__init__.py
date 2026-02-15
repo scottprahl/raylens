@@ -1,10 +1,17 @@
-"""Paraxial optics namespace.
+"""Paraxial namespace for first-order optics.
 
-This namespace groups first-order (small-angle) modeling utilities:
+Use this namespace for small-angle models and typed boundary APIs.
 
-- surface/lens models (`surface`, `thin`, `thick`, `mirror`, `two_lenses`)
-- sequential paraxial helpers (`yu_raytrace`, `aberrations`) via typed
-  dataclass boundaries.
+Key exports:
+
+- Core optical models re-exported from the package root:
+  `surface`, `thin`, `thick`, `mirror`, `two_lenses`.
+- Ray primitive: `Paraxial`.
+- Typed/dataclass API: `TraceInput`, `TraceResult`, `AberrationInput`,
+  `SphericalSurfaceSpec`, `ThinLensSpec`, `ThickLensSpec`.
+- Functional API wrappers: `yu_raytrace`, `aberrations`, `make_surface`,
+  `make_thin_lens`, `make_thick_lens`.
+- Shared sequential entry points: `SequentialSystem`, `trace_paraxial`.
 """
 
 from .. import mirror, surface, thick, thin, two_lenses

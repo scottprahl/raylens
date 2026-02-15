@@ -3,6 +3,12 @@
 This module provides a shared pipeline for tracing rays through a sequence of
 surfaces so paraxial and exact tracing follow the same surface-by-surface
 workflow.
+
+Public API:
+    - `SequentialSystem`: reusable system object with
+      `trace_paraxial(...)` and `trace_exact(...)`.
+    - `trace_paraxial(...)` / `trace_exact(...)`: convenience functions for
+      one-shot traces over a surface sequence.
 """
 
 from __future__ import annotations
