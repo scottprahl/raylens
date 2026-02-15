@@ -1,17 +1,28 @@
 """
 Raylens: Simple calculations with spherical surfaces and lenses.
 
-This package provides modules for various types of lens calculations:
-- one_surface: Handle single spherical surface calculations.
-- thin: Functions for thin lens approximations.
-- two_lenses: Combine and analyze two separate lens systems.
-- thick: Manage calculations for lenses with significant thickness.
-- mirror: Work with spherical mirrors.
+Primary namespaces:
+- paraxial: First-order optics models and formulas.
+- exact: Exact direction-cosine ray primitives.
+- plotting: Ray-diagram/layout helpers.
+- legacy: Deprecated APIs retained for migration.
+
+Core modules are still available directly under ``raylens``.
 
 More details available at: https://github.com/scottprahl/raylens
 """
 
-__all__ = ["surface", "thin", "two_lenses", "thick", "mirror"]
+__all__ = [
+    "paraxial",
+    "exact",
+    "plotting",
+    "legacy",
+    "surface",
+    "thin",
+    "two_lenses",
+    "thick",
+    "mirror",
+]
 
 __version__ = "0.4.0"
 __author__ = "Scott Prahl"
@@ -25,3 +36,7 @@ from . import thin
 from . import two_lenses
 from . import thick
 from . import mirror
+from . import paraxial
+from . import exact
+from . import plotting
+from . import legacy

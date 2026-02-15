@@ -24,15 +24,10 @@ Beam Size in an Image
 
 API
 ===
-.. automodapi:: raylens.layout
-.. automodapi:: raylens.mirror
-.. automodapi:: raylens.ray
-.. automodapi:: raylens.raytrace1
-.. automodapi:: raylens.surface
-.. automodapi:: raylens.thick
-.. automodapi:: raylens.thick_mirror
-.. automodapi:: raylens.thin
-.. automodapi:: raylens.two_lenses
+.. automodapi:: raylens.paraxial
+.. automodapi:: raylens.exact
+.. automodapi:: raylens.plotting
+.. automodapi:: raylens.legacy.raytrace1
 
 Changelog
 =========
