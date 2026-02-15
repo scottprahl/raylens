@@ -122,11 +122,16 @@ Typed paraxial trace with mm-internal boundary conversion:
         unit="mm",
     )
     out = paraxial.yu_raytrace(spec, output_unit="mm")
-    print(out.y, out.u)
+    print(f"{'surface':>7} {'y (mm)':>10} {'u (deg)':>8}")
+    for i, (y_val, u_val) in enumerate(zip(out.y, out.u), start=1):
+        print(f"{i:7d} {y_val:10.3f} {np.degrees(u_val):8.1f}")
 
 .. code-block:: text
 
-    [  0.         -20.         -19.25333333] [0.08       0.08       0.18666667]
+    surface     y (mm)  u (deg)
+          1      0.000      4.6
+          2    -20.000      4.6
+          3    -19.253     10.7
 
 Shared sequential tracing for paraxial and exact pathways:
 
