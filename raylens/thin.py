@@ -59,7 +59,18 @@ class Lens:
 
     """
 
-    def __init__(self, n_lens, R1, R2, n_before=1, n_after=1, vertex=0, D=25.4, abbe=65):
+    def __init__(
+        self,
+        n_lens,
+        R1,
+        R2,
+        n_before=1,
+        n_after=1,
+        vertex=0,
+        D=None,
+        abbe=65,
+        auto_half_angle_deg=15.0,
+    ):
         """Create a thin lens data object using known radii of curvature.
 
         Args:
@@ -69,9 +80,13 @@ class Lens:
             n_before: index of refraction of medium in front of lens [-]
             n_after:  index of refraction of medium behind lens      [-]
             vertex:   location of thin lens on optical axis          [mm]
-            D:        diameter of lens                               [mm]
+            D:        diameter of lens [mm]. If None, an automatic
+                      diameter is chosen from curvature and
+                      ``auto_half_angle_deg``.
 
             abbe (Any): Abbe number for chromatic-aberration models.
+            auto_half_angle_deg (float): Half-angle used for automatic
+                      diameter when ``D`` is None.
         """
         self.vertex = vertex
         self.R1 = R1
@@ -79,9 +94,45 @@ class Lens:
         self.n_lens = n_lens
         self.n_before = n_before
         self.n_after = n_after
-        self.D = D
+        self.auto_half_angle_deg = auto_half_angle_deg
+        if self.auto_half_angle_deg <= 0 or self.auto_half_angle_deg >= 90:
+            raise ValueError("auto_half_angle_deg must be between 0 and 90 degrees")
+
+        self.D = self._resolve_diameter(D)
         self.abbe = abbe
         self.t = 0
+
+    def _finite_radii(self):
+        """Return finite spherical radii magnitudes used for aperture limits."""
+        radii = []
+        for radius in (self.R1, self.R2):
+            if np.isfinite(radius):
+                r = abs(radius)
+                if r > 0:
+                    radii.append(r)
+        return radii
+
+    def _auto_semi_diameter(self):
+        """Return automatic semi-diameter from curvature or a legacy fallback."""
+        radii = self._finite_radii()
+        if radii:
+            theta = np.radians(self.auto_half_angle_deg)
+            return min(radii) * np.sin(theta)
+        return 12.7
+
+    def _resolve_diameter(self, D):
+        """Return validated explicit diameter or automatic default."""
+        if D is None:
+            return 2 * self._auto_semi_diameter()
+
+        if D <= 0:
+            raise ValueError("D must be positive")
+
+        semi = abs(D) / 2
+        for r in self._finite_radii():
+            if semi >= r:
+                raise ValueError("D must be smaller than 2*min(abs(R1), abs(R2)) for finite radii")
+        return D
 
     def draw(self, axis, text=""):
         """Draw a simple lens.
@@ -904,22 +955,25 @@ class Lens:
 class Simple(Lens):
     """Create a new thin lens with focal length."""
 
-    def __init__(self, f, vertex=0):
+    def __init__(self, f, vertex=0, D=None, auto_half_angle_deg=15.0):
         """
         Create a thin lens with focal length f.
 
         Args:
             f:         focal length of lens                  [mm]
             vertex:    location of lens on optical axis      [mm]
+            D:         optional lens diameter [mm]
+            auto_half_angle_deg: automatic half-angle for aperture
+                                 when ``D`` is omitted.
 
         """
-        super().__init__(1.5, f, -f, vertex=vertex)
+        super().__init__(1.5, f, -f, vertex=vertex, D=D, auto_half_angle_deg=auto_half_angle_deg)
 
 
 class Shaped(Lens):
     """Create a new thin lens with specific Coddington shape factor."""
 
-    def __init__(self, n_lens, f, shape, vertex=0):
+    def __init__(self, n_lens, f, shape, vertex=0, D=None, auto_half_angle_deg=15.0):
         """Create a thin lens with specific focal length and shape.
 
         Args:
@@ -927,17 +981,20 @@ class Shaped(Lens):
             f (float): Desired focal length.
             shape (float): Coddington shape factor.
             vertex (float): Lens vertex location on the optical axis.
+            D (float | None): Optional lens diameter.
+            auto_half_angle_deg (float): Automatic half-angle for aperture
+                when ``D`` is omitted.
         """
         alpha = 2 * f * (n_lens - 1)
         R1 = alpha / (shape + 1) if shape != -1 else np.inf
         R2 = alpha / (shape - 1) if shape != 1 else np.inf
-        super().__init__(n_lens, R1, R2, vertex=vertex)
+        super().__init__(n_lens, R1, R2, vertex=vertex, D=D, auto_half_angle_deg=auto_half_angle_deg)
 
 
 class ComaFree(Lens):
     """Create a coma-free thin lens."""
 
-    def __init__(self, n_lens, f, z_object, vertex=0):
+    def __init__(self, n_lens, f, z_object, vertex=0, D=None, auto_half_angle_deg=15.0):
         """
         Create a coma-free thin lens with for a specific object distance.
 
@@ -946,9 +1003,12 @@ class ComaFree(Lens):
             f:         focal length of lens                  [mm]
             z_object:  object distance from lens vertex      [mm]
             vertex:    location of lens on optical axis      [mm]
+            D:         optional lens diameter [mm]
+            auto_half_angle_deg: automatic half-angle for aperture
+                                 when ``D`` is omitted.
 
         """
-        lens = Simple(f)
+        lens = Simple(f, D=D, auto_half_angle_deg=auto_half_angle_deg)
         p = lens.position(z_object)
         G = (2 * n_lens + 1) / (4 * n_lens)
         W = (n_lens + 1) / (4 * n_lens * (n_lens - 1))
@@ -956,13 +1016,13 @@ class ComaFree(Lens):
         alpha = 2 * f * (n_lens - 1)
         R1 = alpha / (shape + 1) if shape != -1 else np.inf
         R2 = alpha / (shape - 1) if shape != 1 else np.inf
-        super().__init__(n_lens, R1, R2, vertex=vertex)
+        super().__init__(n_lens, R1, R2, vertex=vertex, D=D, auto_half_angle_deg=auto_half_angle_deg)
 
 
 class MinSpherical(Lens):
     """Create a thin lens with minimal spherical aberration."""
 
-    def __init__(self, n_lens, f, z_object, vertex=0):
+    def __init__(self, n_lens, f, z_object, vertex=0, D=None, auto_half_angle_deg=15.0):
         """
         Create a thin lens with minimal spherical aberration.
 
@@ -971,15 +1031,18 @@ class MinSpherical(Lens):
             f:         focal length of lens                  [mm]
             z_object:  object distance from lens vertex      [mm]
             vertex:    location of lens on optical axis      [mm]
+            D:         optional lens diameter [mm]
+            auto_half_angle_deg: automatic half-angle for aperture
+                                 when ``D`` is omitted.
 
         """
-        lens = Simple(f)
+        lens = Simple(f, D=D, auto_half_angle_deg=auto_half_angle_deg)
         p = lens.position(z_object)
         shape = -2 * (n_lens**2 - 1) * p / (n_lens + 2)
         alpha = 2 * f * (n_lens - 1)
         R1 = alpha / (shape + 1) if shape != -1 else np.inf
         R2 = alpha / (shape - 1) if shape != 1 else np.inf
-        super().__init__(n_lens, R1, R2, vertex=vertex)
+        super().__init__(n_lens, R1, R2, vertex=vertex, D=D, auto_half_angle_deg=auto_half_angle_deg)
 
 
 class Aplanatic(Lens):
@@ -993,7 +1056,7 @@ class Aplanatic(Lens):
     determined by the choice of f and z_object.
     """
 
-    def __init__(self, f, z_object, vertex=0):
+    def __init__(self, f, z_object, vertex=0, D=None, auto_half_angle_deg=15.0):
         """
         Create an aplanatic thin lens.
 
@@ -1001,9 +1064,12 @@ class Aplanatic(Lens):
             f:         focal length of lens                  [mm]
             z_object:  object distance from lens vertex      [mm]
             vertex:    location of lens on optical axis      [mm]
+            D:         optional lens diameter [mm]
+            auto_half_angle_deg: automatic half-angle for aperture
+                                 when ``D`` is omitted.
 
         """
-        lens = Simple(f)
+        lens = Simple(f, D=D, auto_half_angle_deg=auto_half_angle_deg)
         z_image = lens.image_distance(z_object)
 
         if lens.position(z_object) > 0:
@@ -1015,4 +1081,4 @@ class Aplanatic(Lens):
             R1 = z_object / (n_lens + 1)
             R2 = z_image
 
-        super().__init__(n_lens, R1, R2, vertex=vertex)
+        super().__init__(n_lens, R1, R2, vertex=vertex, D=D, auto_half_angle_deg=auto_half_angle_deg)

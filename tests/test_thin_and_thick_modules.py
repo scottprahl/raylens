@@ -85,6 +85,22 @@ def test_thin_lens_constructors_and_surfaces():
         assert np.isfinite(lens.EFL())
 
 
+def test_thin_lens_diameter_auto_and_override():
+    """Thin lens should support explicit D and automatic D when omitted."""
+    auto = thin.Simple(f=100.0)
+    expected_auto = 2 * abs(100.0) * np.sin(np.radians(15.0))
+    assert np.isclose(auto.D, expected_auto)
+
+    fixed = thin.Simple(f=100.0, D=40.0)
+    assert np.isclose(fixed.D, 40.0)
+
+    with pytest.raises(ValueError):
+        thin.Simple(f=100.0, D=250.0)
+
+    with pytest.raises(ValueError):
+        thin.Simple(f=100.0, auto_half_angle_deg=95.0)
+
+
 def test_thin_lens_draw_helpers_smoke():
     """Thin-lens plotting helpers should run without raising."""
     lens = thin.Simple(f=75.0, vertex=10.0)
