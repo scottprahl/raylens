@@ -85,6 +85,15 @@ def test_thin_lens_constructors_and_surfaces():
         assert np.isfinite(lens.EFL())
 
 
+def test_thin_aplanatic_requires_finite_object_distance():
+    """Thin aplanatic design should reject +/-infinity object distances."""
+    with pytest.raises(ValueError, match="finite object distance"):
+        thin.Aplanatic(f=100.0, z_object=np.inf)
+
+    with pytest.raises(ValueError, match="finite object distance"):
+        thin.Aplanatic(f=100.0, z_object=-np.inf)
+
+
 def test_thin_lens_diameter_auto_and_override():
     """Thin lens should support explicit D and automatic D when omitted."""
     auto = thin.Simple(f=100.0)
@@ -156,3 +165,12 @@ def test_thick_lens_polygon_draw_and_constructors():
 
     for built in (coma_free, min_spherical, aplanatic, thorlabs):
         assert np.isfinite(built.EFL())
+
+
+def test_thick_aplanatic_requires_finite_object_distance():
+    """Thick aplanatic design should reject +/-infinity object distances."""
+    with pytest.raises(ValueError, match="finite object distance"):
+        thick.Aplanatic(f=0.1, z_object=np.inf, t=0.005, vertex=0.0)
+
+    with pytest.raises(ValueError, match="finite object distance"):
+        thick.Aplanatic(f=0.1, z_object=-np.inf, t=0.005, vertex=0.0)

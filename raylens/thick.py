@@ -412,6 +412,9 @@ class Aplanatic(Lens):
         Returns:
             lens object that minimizes spherical and comatic
         """
+        if not np.isfinite(z_object):
+            raise ValueError("Aplanatic lens requires a finite object distance")
+
         if z_object * f < 0:
             n_lens = f / (z_object + f)
             R1 = -(n_lens - 1) / n_lens * f

@@ -1069,6 +1069,9 @@ class Aplanatic(Lens):
                                  when ``D`` is omitted.
 
         """
+        if not np.isfinite(z_object):
+            raise ValueError("Aplanatic lens requires a finite object distance")
+
         lens = Simple(f, D=D, auto_half_angle_deg=auto_half_angle_deg)
         z_image = lens.image_distance(z_object)
 
