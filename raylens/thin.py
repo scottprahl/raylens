@@ -923,22 +923,29 @@ class Lens:
     #         plt.ylabel("Height above Optical Axis [mm]")
     #         plt.title("z$_{object}$=%.0fmm, f=%.0fmm" % (z_object, self.EFL()))
 
-    def draw_system(self, z_start, y_start, z_final=None, rays=True):
+    def draw_system(self, z_start, y_start, z_final=None, rays=True, stop=None, virtual=True):
         """Draw non-aberrated rays from an object through a thin lens.
 
         Args:
-            z_start (float): Starting axial position.
-            y_start (float): Starting ray height.
-            z_final (float): Final axial position for drawing/tracing.
+            z_start (float): Object distance from lens vertex when ``z_final``
+                is omitted; otherwise absolute starting axial position.
+            y_start (float): Object height when ``z_final`` is omitted;
+                otherwise starting ray height.
+            z_final (float): Final axial position for drawing/tracing. If
+                omitted, draw object/image using lens-centered convention.
             rays (bool): If True, draw the principal rays.
+            stop: Optional aperture stop object with ``vertex``, ``D``, and
+                ``draw()`` attributes.
+            virtual (bool): Include virtual-image construction rays when
+                ``z_final`` is omitted.
         """
+        lay = layout.Thin(self, stop=stop)
         if z_final is None:
-            z_final = self.image_distance(z_start)
+            lay.draw_object_image(z_start, y_start, rays=rays, virtual=virtual)
+        else:
+            lay.draw_system(z_start, y_start, z_final, rays=rays)
 
-        lay = layout.Thin(self)
-        lay.draw_system(z_start, y_start, z_final, rays=rays)
-
-    def draw_object_image(self, z_object, y_object, _rays=True, _virtual=True):
+    def draw_object_image(self, z_object, y_object, _rays=True, _virtual=True, stop=None):
         """
         Draw non-aberrated rays from an object through a thin lens.
 
@@ -947,8 +954,10 @@ class Lens:
             y_object (float): Object height above the optical axis.
             rays (bool): If True, draw principal rays.
             virtual (bool): If True, include virtual-image rays.
+            stop: Optional aperture stop object with ``vertex``, ``D``, and
+                ``draw()`` attributes.
         """
-        lay = layout.Thin(self)
+        lay = layout.Thin(self, stop=stop)
         lay.draw_object_image(z_object, y_object, rays=_rays, virtual=_virtual)
 
 

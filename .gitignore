@@ -21,13 +21,10 @@ docs/api/
 _site/
 .lite_src/
 .jupyterlite.doit.db
-.doit.db
-.jupyterlite.doit.db.db
 
 # Documentation
 docs/_build/
 _build/
-_static/
 
 # GitHub Pages
 .gh-pages/

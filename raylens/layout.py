@@ -497,8 +497,13 @@ class Thin(Optical):
         """
         ds = self.lens.vertex - z_start
         df = z_final - self.lens.vertex
-        phi = self.lens.power()
-        u_start = (y_final - y_start + df * y_start * phi) / (ds + df - df * ds * phi)
+        # ``lens.power()`` is in diopters (1/m), but these layout distances
+        # are in millimeters. Convert to 1/mm before paraxial geometry.
+        phi = self.lens.power() / 1000
+        # Sign convention here follows Paraxial.move(): y <- y - t*u.
+        # Solve the thin-lens paraxial propagation so the ray intersects
+        # (z_final, y_final) exactly.
+        u_start = (y_start * (1 - df * phi) - y_final) / (ds + df - df * ds * phi)
         return u_start
 
     def starting_axial_angle(self, z_start):
@@ -518,7 +523,7 @@ class Thin(Optical):
             y_stop = self.stop.D / 2
             z_stop = self.stop.vertex
             if z_start < z_stop < z_lens:
-                u_start = y_stop / (z_stop - z_start)
+                u_start = -y_stop / (z_stop - z_start)
             if z_lens < z_stop:
                 u_start = self.start_angle(z_start, y_start, z_stop, y_stop)
         return u_start
@@ -536,12 +541,12 @@ class Thin(Optical):
         u_start = y_start / (z_lens - z_start)
 
         if self.stop:
-            y_stop = self.stop.D / 2
             z_stop = self.stop.vertex
             if z_start < z_stop < z_lens:
-                u_start = -y_start / (z_stop - z_start)
+                u_start = y_start / (z_stop - z_start)
             if z_lens < z_stop:
-                u_start = self.start_angle(z_start, y_start, z_stop, y_stop)
+                # Chief ray must pass through stop center (y=0), not edge.
+                u_start = self.start_angle(z_start, y_start, z_stop, 0)
         return u_start
 
     def draw_system(self, z_start, y_start, z_final, rays=True):

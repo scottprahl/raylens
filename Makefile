@@ -37,7 +37,7 @@ PYROMA          := $(PYTHON) -m pyroma
 RSTCHECK        := $(PYTHON) -m rstcheck
 YAMLLINT        := $(PYTHON) -m yamllint
 
-PYTEST_OPTS     := -q
+PYTEST_OPTS     := 
 SPHINX_OPTS     := -T -E -b html -d $(DOCS_DIR)/_build/doctrees -D language=en
 
 .PHONY: help
