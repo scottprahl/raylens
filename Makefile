@@ -1,12 +1,15 @@
 PACKAGE         := raylens
 GITHUB_USER     := scottprahl
 
-# -------- venv config --------
-PY_VERSION      ?= 3.12
-VENV            ?= .venv
-PY              := /opt/homebrew/opt/python@$(PY_VERSION)/bin/python$(PY_VERSION)
-PYTHON          := $(VENV)/bin/python
+# -------- uv config --------
+PY_VERSION      ?= 3.14
+UV              ?= uv
+RUN             := $(UV) run --extra dev
+RUN_DOCS        := $(UV) run --extra docs
+RUN_LITE        := $(UV) run --extra lite
 PYPROJECT       := pyproject.toml
+RM              ?= rm -f
+RMR             ?= rm -rf
 
 DOCS_DIR        := docs
 HTML_DIR        := $(DOCS_DIR)/_build/html
@@ -27,27 +30,21 @@ REMOTE          := origin
 HOST            := 127.0.0.1
 PORT            := 8000
 
-PYTEST          := $(VENV)/bin/pytest
-PYLINT          := $(VENV)/bin/pylint
-SPHINX          := $(VENV)/bin/sphinx-build
-RUFF            := $(VENV)/bin/ruff
-BLACK           := $(VENV)/bin/black
-CHECKMANIFEST   := $(VENV)/bin/check-manifest
-PYROMA          := $(PYTHON) -m pyroma
-RSTCHECK        := $(PYTHON) -m rstcheck
-YAMLLINT        := $(PYTHON) -m yamllint
-
-PYTEST_OPTS     := 
+PYTEST_OPTS     :=
 SPHINX_OPTS     := -T -E -b html -d $(DOCS_DIR)/_build/doctrees -D language=en
+
+PYLINT_TARGETS  := raylens/*.py tests/*.py docs/conf.py .github/scripts/update_citation.py
+YAML_TARGETS    := .github/workflows/*.yaml .readthedocs.yaml
+RST_TARGETS     := README.rst CHANGELOG.rst $(DOCS_DIR)/index.rst
 
 .PHONY: help
 help:
 	@echo "Build Targets:"
+	@echo "  sync           - Create/update uv environment for all extras"
 	@echo "  dist           - Build sdist+wheel locally"
 	@echo "  html           - Build Sphinx HTML documentation"
 	@echo "  lab            - Start jupyterlab"
 	@echo "  readme         - Generate README quick-start images"
-	@echo "  venv           - Create/provision the virtual environment ($(VENV))"
 	@echo ""
 	@echo "Test Targets:"
 	@echo "  test           - Run pytest on python files"
@@ -71,100 +68,65 @@ help:
 	@echo "Clean Targets:"
 	@echo "  clean          - Remove build caches and docs output"
 	@echo "  lite-clean     - Remove JupyterLite outputs"
-	@echo "  realclean      - clean + remove $(VENV)"
+	@echo "  realclean      - clean + remove .venv/worktree/uv.lock"
 
-# venv bootstrap
-$(VENV)/.ready: Makefile $(PYPROJECT)
-	@echo "==> Ensuring venv at $(VENV) using $(PY)"
-	@if [ ! -x "$(PY)" ]; then \
-		echo "ERROR: Homebrew Python $(PY_VERSION) not found at $(PY)"; \
-		echo "Try: brew install python@$(PY_VERSION)"; \
-		exit 1; \
-	fi
-	@if [ ! -d "$(VENV)" ]; then \
-		"$(PY)" -m venv "$(VENV)"; \
-	fi
-	@$(PYTHON) -m pip -q install --upgrade pip wheel
-	@echo "==> Installing raylens + dev extras"
-	@$(PYTHON) -m pip install -e ".[dev,docs,lite]"
-	@touch "$(VENV)/.ready"
-	@echo "venv ready"
-
-.PHONY: venv
-venv: $(VENV)/.ready
-	@:
+.PHONY: sync
+sync:
+	$(UV) sync --python $(PY_VERSION) --extra dev --extra docs --extra lite
 
 .PHONY: dist
-dist: venv
-	$(PYTHON) -m build
+dist:
+	$(RUN) python -m build
 
 .PHONY: readme
-readme: venv
-	PYTHONPATH=. $(PYTHON) docs/images/make_readme_images.py
+readme:
+	PYTHONPATH=. $(RUN) python docs/images/make_readme_images.py
 
 .PHONY: lab
-lab: venv
-	$(PYTHON) -m jupyter lab
+lab:
+	$(RUN) jupyter lab
 
 .PHONY: test
-test: venv
-	$(PYTEST) $(PYTEST_OPTS) tests --ignore=tests/test_all_notebooks.py
+test:
+	$(RUN) pytest $(PYTEST_OPTS) tests --ignore=tests/test_all_notebooks.py
 
 .PHONY: note-test
-note-test: venv
-	$(PYTEST) --verbose tests/test_all_notebooks.py
-	@echo "Notebook check complete"
+note-test:
+	$(RUN) pytest --verbose tests/test_all_notebooks.py
 
 .PHONY: html
-html: venv
+html:
 	@mkdir -p "$(HTML_DIR)"
-	$(SPHINX) $(SPHINX_OPTS) "$(DOCS_DIR)" "$(HTML_DIR)"
+	$(RUN_DOCS) sphinx-build $(SPHINX_OPTS) "$(DOCS_DIR)" "$(HTML_DIR)"
 	@command -v open >/dev/null 2>&1 && open "$(HTML_DIR)/index.html" || true
 
 .PHONY: pylint-check
-pylint-check: venv
-	-@$(PYLINT) raylens/__init__.py
-	-@$(PYLINT) raylens/layout.py
-	-@$(PYLINT) raylens/mirror.py
-	-@$(PYLINT) raylens/ray.py
-	-@$(PYLINT) raylens/raytrace1.py
-	-@$(PYLINT) raylens/surface.py
-	-@$(PYLINT) raylens/thick.py
-	-@$(PYLINT) raylens/thick_mirror.py
-	-@$(PYLINT) raylens/thin.py
-	-@$(PYLINT) raylens/two_lenses.py
-	-@$(PYLINT) tests/test_surface.py
-	-@$(PYLINT) tests/test_all_notebooks.py
-	-@$(PYLINT) docs/conf.py
-	-@$(PYLINT) .github/scripts/update_citation.py
+pylint-check:
+	-@$(RUN) pylint $(PYLINT_TARGETS)
 
 .PHONY: yaml-check
-yaml-check: venv
-	-@$(YAMLLINT) .github/workflows/citation.yaml
-	-@$(YAMLLINT) .github/workflows/pypi.yaml
-	-@$(YAMLLINT) .github/workflows/test.yaml
+yaml-check:
+	-@$(RUN) yamllint $(YAML_TARGETS)
 
 .PHONY: rst-check
-rst-check: venv
-	-@$(RSTCHECK) README.rst
-	-@$(RSTCHECK) CHANGELOG.rst
-	-@$(RSTCHECK) $(DOCS_DIR)/index.rst
+rst-check:
+	-@$(RUN) rstcheck $(RST_TARGETS)
 
 .PHONY: ruff-check
-ruff-check: venv
-	$(RUFF) check
+ruff-check:
+	$(RUN) ruff check
 
 .PHONY: black-check
-black-check: venv
-	$(BLACK) --check .
+black-check:
+	$(RUN) black --check .
 
 .PHONY: manifest-check
-manifest-check: venv
-	$(CHECKMANIFEST)
+manifest-check:
+	$(RUN) check-manifest
 
 .PHONY: pyroma-check
-pyroma-check: venv
-	$(PYROMA) -d .
+pyroma-check:
+	$(RUN) pyroma -d .
 
 .PHONY: rcheck
 rcheck:
@@ -184,55 +146,27 @@ rcheck:
 	@echo "Release checks complete"
 
 .PHONY: lite
-lite: venv $(LITE_CONFIG)
-	@echo "==> Building package wheel for Pyodide"
-	@$(PYTHON) -m build
-
-	@echo "==> Checking for .gh-pages worktree"
-	@if [ -d "$(WORKTREE)" ]; then \
-		echo "    Found .gh-pages worktree, removing..."; \
-		git worktree remove "$(WORKTREE)" --force 2>/dev/null || true; \
-		git worktree prune; \
-		rm -rf "$(WORKTREE)"; \
-		echo "    Removed"; \
-	else \
-		echo "    No .gh-pages worktree found"; \
-	fi
-
-	@echo "==> Cleaning previous builds"
-	@/bin/rm -rf "$(OUT_ROOT)"
-	@/bin/rm -rf "$(DOIT_DB)"
-	@/bin/rm -rf ".doit.db"
-	@/bin/rm -rf ".jupyterlite.doit.db.db"
-
+lite: lite-clean dist $(LITE_CONFIG)
 	@echo "==> Staging notebooks from docs -> $(STAGE_DIR)"
-	@/bin/rm -rf "$(STAGE_DIR)"; mkdir -p "$(STAGE_DIR)"
-	@if ls docs/*.ipynb 1> /dev/null 2>&1; then \
-		/bin/cp docs/*.ipynb "$(STAGE_DIR)"; \
-		/bin/rm -f "$(STAGE_DIR)"/x_*.ipynb; \
-		echo "==> Clearing outputs from staged notebooks"; \
-		"$(PYTHON)" -m jupyter nbconvert --clear-output --inplace "$(STAGE_DIR)"/*.ipynb; \
-	else \
-		echo "WARNING: No notebooks found in docs/"; \
-	fi
+	@$(RMR) "$(STAGE_DIR)"
+	@mkdir -p "$(STAGE_DIR)"
+	cp $(NOTEBOOK_TARGETS) "$(STAGE_DIR)"
+	$(RUN) jupyter nbconvert --clear-output --inplace "$(STAGE_DIR)"/*.ipynb; \
 
 	@echo "==> Building JupyterLite"
-	@"$(PYTHON)" -m jupyter lite build \
+	@$(RUN_LITE) jupyter lite build \
 		--config="$(LITE_CONFIG)" \
 		--contents="$(STAGE_DIR)" \
 		--output-dir="$(OUT_DIR)"
-
-	@echo "==> Adding .nojekyll for GitHub Pages"
-	@touch "$(OUT_DIR)/.nojekyll"
-	@echo "Build complete -> $(OUT_DIR)"
+	@touch "$(OUT_DIR)/.nojekyll"  # for github pages
 
 .PHONY: lite-serve
-lite-serve: venv
+lite-serve:
 	@test -d "$(OUT_DIR)" || { echo "run 'make lite' first"; exit 1; }
 	@echo "Serving at"
 	@echo "   http://$(HOST):$(PORT)/$(PACKAGE)/?disableCache=1"
 	@echo ""
-	"$(PYTHON)" -m http.server -d "$(OUT_ROOT)" --bind $(HOST) $(PORT)
+	$(RUN_LITE) python -m http.server -d "$(OUT_ROOT)" --bind $(HOST) $(PORT)
 
 .PHONY: lite-deploy
 lite-deploy:
@@ -250,7 +184,7 @@ lite-deploy:
 	@echo "==> Setup deployment worktree"
 	@git worktree remove "$(WORKTREE)" --force 2>/dev/null || true
 	@git worktree prune || true
-	@rm -rf "$(WORKTREE)"
+	@$(RMR) "$(WORKTREE)"
 	@git worktree add "$(WORKTREE)" "$(PAGES_BRANCH)"
 	@git -C "$(WORKTREE)" pull "$(REMOTE)" "$(PAGES_BRANCH)" 2>/dev/null || true
 
@@ -273,18 +207,20 @@ lite-deploy:
 
 .PHONY: lite-clean
 lite-clean:
-	@rm -rf "$(OUT_ROOT)" "$(STAGE_DIR)" "$(DOIT_DB)" ".doit.db" ".jupyterlite.doit.db.db"
+	@$(RMR) .cache "$(OUT_ROOT)" "$(STAGE_DIR)" "$(DOIT_DB)"
 
 .PHONY: clean
-clean:
-	rm -rf .pytest_cache .ruff_cache .cache
-	rm -rf _build _static
-	rm -rf docs/_build docs/api docs/.ipynb_checkpoints
-	rm -rf raylens/__pycache__ raylens/*.pyc
-	rm -rf *.egg-info dist build
-	rm -rf $(OUT_ROOT) $(STAGE_DIR) $(DOIT_DB) .doit.db .jupyterlite.doit.db.db
+clean: lite-clean
+	$(RMR) .DS_Store .pytest_cache .ruff_cache
+	@find . -path './.git' -prune -o -name '__pycache__' -type d -exec $(RMR) {} +
+	@find . -path './.git' -prune -o -name '.DS_Store' -type f -exec $(RM) {} +
+	@find . -path './.git' -prune -o -name '.ipynb_checkpoints' -type d -prune -exec $(RMR) {} +
+	@find . -path './.git' -prune -o -name '.pytest_cache' -type d -prune -exec $(RMR) {} +
+	$(RMR) dist $(PACKAGE).egg-info
+	$(RMR) docs/_build docs/api
 
 .PHONY: realclean
 realclean: clean
-	rm -rf $(VENV)
-	rm -rf $(WORKTREE)
+	$(RMR) .venv
+	$(RMR) $(WORKTREE)
+	$(RM) uv.lock

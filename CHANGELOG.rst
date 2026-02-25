@@ -1,8 +1,16 @@
 Changelog
 =========
 
-0.4.0 (unreleased)
-------------------
+Unreleased ()
+--------------
+* switch the Makefile to a uv-based workflow and remove venv readiness/bootstrap wiring
+* standardize cleanup and removal commands via shared ``$(RM)`` and ``$(RMR)`` variables
+* raise Python policy to ``>=3.10`` and align CI/runtime defaults to 3.14 with test matrix coverage for 3.10 and 3.14
+* update optional dependency ranges for docs and JupyterLite extras and use ``rstcheck[toml,sphinx]`` in dev tooling
+* add explicit release-date stamping for versioned changelog headings
+
+0.4.0 (2026-02-25)
+-------------------
 *   migrate package metadata and dependencies into pyproject.toml and remove legacy setup.py, setup.cfg, and requirements.txt files
 *   adopt the miepython-style Makefile with venv-based workflows, JupyterLite build targets, and updated developer task commands
 *   align GitHub Actions with miepython by updating PyPI publishing, replacing the legacy test workflow, and renaming citation automation
