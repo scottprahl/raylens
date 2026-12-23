@@ -42,3 +42,13 @@ html_sourcelink_suffix = ""
 
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
+
+
+def _readme_images(_app, _path, _docname, source):
+    """Correct image paths in README.rst, which are relative to the root of the repo."""
+    source[0] = source[0].replace(":: docs/images/", ":: images/")
+
+
+def setup(app):
+    """Connect to Sphinx."""
+    app.connect("include-read", _readme_images)

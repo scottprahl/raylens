@@ -1,0 +1,31 @@
+API for ``raylens`` package
+===========================
+
+``raylens.paraxial``, ``raylens.exact``, and ``raylens.plotting`` collect classes and
+functions from the modules below.
+
+.. automodapi:: raylens.ray
+
+.. automodapi:: raylens.sequential
+
+.. automodapi:: raylens.surface
+
+.. automodapi:: raylens.mirror
+
+.. automodapi:: raylens.plane
+
+.. automodapi:: raylens.prism
+
+.. automodapi:: raylens.thin
+
+.. automodapi:: raylens.thick
+
+.. automodapi:: raylens.thick_mirror
+
+.. automodapi:: raylens.two_lenses
+
+.. automodapi:: raylens.layout
+
+.. automodapi:: raylens.paraxial.api
+
+.. automodapi:: raylens.paraxial.types

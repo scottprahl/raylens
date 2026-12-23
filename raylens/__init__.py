@@ -1,12 +1,11 @@
 """Raylens package API.
 
-Raylens exposes four explicit namespaces:
+Raylens exposes three explicit namespaces:
 
 - `raylens.paraxial`: first-order optics models plus typed/dataclass
   boundaries.
 - `raylens.exact`: exact direction-cosine ray primitives.
 - `raylens.plotting`: paraxial layout and ray-diagram drawing helpers.
-- `raylens.legacy`: deprecated modules retained only for migration.
 
 Shared sequential tracing API:
 
@@ -21,7 +20,6 @@ __all__ = [
     "paraxial",
     "exact",
     "plotting",
-    "legacy",
     "SequentialSystem",
     "trace_paraxial",
     "trace_exact",
@@ -34,7 +32,7 @@ __all__ = [
     "mirror",
 ]
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 __author__ = "Scott Prahl"
 __email__ = "scott.prahl@oit.edu"
 __copyright__ = "2020-2026, Scott Prahl"
@@ -51,5 +49,4 @@ from . import mirror
 from . import paraxial
 from . import exact
 from . import plotting
-from . import legacy
 from .sequential import SequentialSystem, trace_exact, trace_paraxial

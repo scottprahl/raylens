@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=77", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
@@ -18,7 +18,7 @@ version = {attr = "raylens.__version__"}
 name = "raylens"
 authors = [{name = "Scott Prahl", email = "scott.prahl@oit.edu"}]
 description = "Ray tracing and third-order Seidel aberrations."
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 readme = "README.rst"
 license = "MIT"
 keywords = [
@@ -31,114 +31,113 @@ keywords = [
     "seidel",
 ]
 classifiers = [
+    "Private :: Do Not Upload",  # pypi.org refuses packages with this
     "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Scientific/Engineering :: Physics",
 ]
 dynamic = ["version"]
 dependencies = [
     "numpy",
     "matplotlib",
-    "scipy",
     "sympy",
 ]
 
 [project.optional-dependencies]
 docs = [
-    "Sphinx>=8.1.3",
-    "nbsphinx>=0.9.7",
-    "sphinx_automodapi",
-    "sphinx_rtd_theme",
-    "ipython",
+  "Sphinx>=8.1.3",
+  "nbsphinx>=0.9.7",
+  "sphinx_automodapi",
+  "sphinx_rtd_theme",
+  "ipython",
 ]
 
 dev = [
-    "pytest",
-    "ruff",
-    "pylint",
-    "yamllint",
-    "rstcheck[toml,sphinx]",
-    "pyroma",
-    "black[jupyter]",
-    "build",
-    "check-manifest",
-    "requests",
-    "pyyaml",
-    "jupyterlab",
-    "nbconvert",
-    "nbformat",
+  # Testing
+  "pytest",
+  "pytest-cov",
+  "pytest-xdist",
+
+  # Lint / QA
+  "ruff",
+  "yamllint",
+  "rstcheck[sphinx,toml]",
+  "pylint",
+  "pyroma",
+  "black[jupyter]",
+
+  # Release / packaging checks
+  "build",
+  "check-manifest",
+  "libarchive-c",
+  "pyyaml",
+  "twine",
+  "setuptools",
+
+  # Notebooks (local JupyterLab workflows)
+  "jupyterlab",
+  "nbclient",
+  "nbconvert",
+  "nbformat",
 ]
 
 lite = [
-    "jupyterlite-core>=0.7,<0.8",
-    "jupyterlite-pyodide-kernel>=0.7,<0.8",
+  "jupyterlite-core>=0.7,<0.8",
+  "jupyterlite-pyodide-kernel>=0.7,<0.8",
 ]
 
 [project.urls]
 Homepage = "https://github.com/scottprahl/raylens"
+Documentation = "https://raylens.readthedocs.io"
 Source = "https://github.com/scottprahl/raylens"
 Tracker = "https://github.com/scottprahl/raylens/issues"
+Changelog = "https://github.com/scottprahl/raylens/blob/main/CHANGELOG.rst"
 
 [tool.black]
-line-length = 110
-target-version = ["py39", "py310", "py311", "py312"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = [
-    "--ignore=tests/test_all_notebooks.py",
-]
-markers = ["notebooks"]
+line-length = 120
+target-version = ["py311", "py312", "py313", "py314", "py315"]
 
 [tool.pylint]
 disable = [
-    "invalid-name",
-    "line-too-long",
-    "too-many-locals",
-    "too-many-arguments",
-    "consider-using-f-string",
-    "too-few-public-methods",
-    "too-many-positional-arguments",
-    "too-many-instance-attributes",
-    "too-many-lines",
-    "too-many-public-methods",
+    "C0103", "C0209", "C0302",
+    "R0902", "R0904", "R0912", "R0913", "R0914", "R0915", "R0917", "R1702",
+    "W0511",
+    "R0801",  # thin and thick lenses are alike, and so are their tests
+    "R0903",
 ]
-max-line-length = 110
+max-line-length = 120
 
 [tool.ruff]
-line-length = 110
-exclude = ['.git', '__pycache__']
+line-length = 120
+exclude = ["docs", ".venv"]
+lint.select = ["D", "E", "F", "W"]
+lint.ignore = ["D200", "D212", "F403"]
+lint.pydocstyle.convention = "google"
 
-[tool.ruff.lint]
-select = ["D", "E", "F", "W"]
-ignore = ["D212", "F403"]
-pydocstyle.convention = "google"
+[tool.coverage.run]
+source = ["raylens"]
+branch = true
 
-[tool.ruff.lint.per-file-ignores]
-"raylens/__init__.py" = ["F401", "F403"]
+[tool.coverage.report]
+show_missing = true
+fail_under = 100
 
 [tool.check-manifest]
 ignore = [
-    ".github/**",
-    ".venv/**",
-    "miepython/**",
-    "docs/**",
-    "raylens/jupyter_lite_config.json",
-    "raylens.egg-info/**",
-    "_site/**",
-    ".gh-pages/**",
-    ".lite_src/**",
-    ".jupyterlite.doit.db",
-    ".readthedocs.yaml",
-    ".yamllint",
-    "Makefile",
-    "release.txt",
-    "todo",
+  ".readthedocs.yaml",
+  ".testignore",
+  "Makefile",
+  "common.mk",
+  "jupyter_lite_config.json",
+  "docs/*",
+  "docs/**/*",
+  "release.txt",
+  "todo.txt",
 ]

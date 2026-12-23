@@ -2,10 +2,6 @@
 
 from __future__ import annotations
 
-import matplotlib
-
-matplotlib.use("Agg")
-
 import matplotlib.pyplot as plt
 import numpy as np
 import pytest
@@ -113,7 +109,7 @@ def test_thin_lens_diameter_auto_and_override():
 def test_thin_lens_draw_helpers_smoke():
     """Thin-lens plotting helpers should run without raising."""
     lens = thin.Simple(f=75.0, vertex=10.0)
-    fig, ax = plt.subplots()
+    _, ax = plt.subplots()
     lens.draw(ax, text="Lens")
     assert len(ax.lines) > 0
 
@@ -130,7 +126,7 @@ def test_thick_lens_core_properties_and_surfaces():
 
     pts = lens.cardinal_points()
     assert len(pts) == 6
-    assert np.isinf(pts[1])
+    assert np.isclose(pts[1], 0.02)
 
     s1 = lens.front_surface()
     s2 = lens.back_surface()
@@ -139,10 +135,8 @@ def test_thick_lens_core_properties_and_surfaces():
 
     z_object = -0.3
     z_image = lens.image_distance(z_object)
-    phi_lens = lens.power()
-    expected_object = lens.n_before / (lens.n_after / z_image - phi_lens)
-    assert np.isclose(lens.object_distance(z_image), expected_object)
-    assert np.isclose(lens.axial_magnification(z_object), z_image**2 / z_object**2)
+    assert np.isclose(lens.object_distance(z_image), z_object)
+    assert np.isclose(lens.axial_magnification(z_object), lens.transverse_magnification(z_object) ** 2)
 
 
 def test_thick_lens_polygon_draw_and_constructors():
@@ -151,7 +145,7 @@ def test_thick_lens_polygon_draw_and_constructors():
     poly = lens.polygon()
     assert poly.get_xy().shape[0] > 0
 
-    fig, ax = plt.subplots()
+    _, ax = plt.subplots()
     lens.draw(ax)
     assert len(ax.patches) >= 1
 

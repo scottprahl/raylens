@@ -56,9 +56,8 @@ Examples:
         seidel = layout.aberrations(n, R, y_axial, u_axial, y_chief, u_chief, seidel=True)
 """
 
-import numpy as np
 import matplotlib.pyplot as plt
-import warnings
+import numpy as np
 from raylens import ray, surface
 
 
@@ -225,7 +224,7 @@ class Optical:
              z_start:  starting position relative to lens      [mm]
              y_start:  starting height above optical axis      [mm]
         """
-        return y_start / z_start
+        return -y_start / z_start
 
     def draw_system(self, z_start, y_start, z_final, rays=True):
         """
@@ -464,19 +463,16 @@ class Thin(Optical):
         and assuming that any bending takes place in a plane containing the
         lens vertex.
 
-        If more than one ray is traced, then the returned heights are a 2D
-        array with each row corresponding to a different ray.
-
         Args:
              z_start:   starting position on optical axis   [mm]
              y_start:   starting height above optical axis  [mm]
-             u_start:   starting angle                      [mm]
+             u_start:   starting angle                      [radians]
              z_final:   ending position on the optical axis [mm]
              draw: True to show ray trace
              **kwargs: extra drawing arguments
 
         Returns:
-            z, y
+            the ray at the final plane
         """
         z_lens = self.lens.vertex
         r = ray.Paraxial(z_start, y_start, u_start)
@@ -485,6 +481,7 @@ class Thin(Optical):
         r.move(self.lens.t, draw=draw, **kwargs)
         r.bend(self.lens.back_surface())
         r.move(z_final - z_lens - self.lens.t, draw=draw, **kwargs)
+        return r
 
     def start_angle(self, z_start, y_start, z_final, y_final):
         """Return starting angle to reach final point after lens.
@@ -495,16 +492,10 @@ class Thin(Optical):
             z_final (float): Final axial position for drawing/tracing.
             y_final (float): Final ray height target.
         """
-        ds = self.lens.vertex - z_start
-        df = z_final - self.lens.vertex
-        # ``lens.power()`` is in diopters (1/m), but these layout distances
-        # are in millimeters. Convert to 1/mm before paraxial geometry.
-        phi = self.lens.power() / 1000
-        # Sign convention here follows Paraxial.move(): y <- y - t*u.
-        # Solve the thin-lens paraxial propagation so the ray intersects
-        # (z_final, y_final) exactly.
-        u_start = (y_start * (1 - df * phi) - y_final) / (ds + df - df * ds * phi)
-        return u_start
+        # the final height is linear in the starting angle
+        y0 = self.trace(z_start, y_start, 0, z_final, draw=False).y
+        y1 = self.trace(z_start, y_start, 1, z_final, draw=False).y
+        return (y_final - y0) / (y1 - y0)
 
     def starting_axial_angle(self, z_start):
         """Return the starting axial angle.
@@ -567,7 +558,7 @@ class Thin(Optical):
         self.lens.draw(self.axis)
 
         # plot focal point
-        plt.plot([f + self.lens.vertex], [0], "o", color="black", markersize=6)
+        plt.plot([self.lens.vertex + self.lens.t + self.lens.BFL()], [0], "o", color="black", markersize=6)
 
         #        obj = surface.Object(z_start, y_start)
         #        obj.draw()
@@ -588,11 +579,11 @@ class Thin(Optical):
         z_image = self.lens.image_distance(z_object) + v
         y_image = self.lens.transverse_magnification(z_object) * y_object
 
-        bfl = self.lens.BFL() + v
+        bfl = self.lens.BFL() + v + self.lens.t
         ffl = self.lens.FFL() + v
 
         z_start = z_object + v
-        z_final = max([z_object, z_image, bfl, ffl])
+        z_final = max([z_start, z_image, bfl, ffl])
         self.draw_system(z_start, y_object, z_final, rays=rays)
 
         if rays and virtual and z_image < v:
@@ -608,18 +599,5 @@ class Thin(Optical):
                 plt.plot([v, bfl], [y_object, 0], color="blue", linestyle=":")
 
             # principal ray
-            if z_image < z_object:
-                plt.plot([z_object, z_image], [y_object, y_image], color="red", linestyle=":")
-
-
-def raytrace(n, R, d, y_start, u_start):
-    """Backward-compatible alias for :func:`yu_raytrace`.
-
-    This name is kept for older notebooks and scripts.
-    """
-    warnings.warn(
-        "raylens.layout.raytrace() is deprecated; use raylens.layout.yu_raytrace() instead.",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-    return yu_raytrace(n, R, d, y_start, u_start)
+            if z_image < z_start:
+                plt.plot([z_start, z_image], [y_object, y_image], color="red", linestyle=":")

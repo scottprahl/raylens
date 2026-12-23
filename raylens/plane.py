@@ -148,32 +148,6 @@ class Plane:
         if self.uvw[1] != 0:
             z1 = float(self.xyz[2] - 1.0 if not np.isfinite(zmin) else zmin)
             z2 = float(self.xyz[2] + 1.0 if not np.isfinite(zmax) else zmax)
-            y1 = float(-(self.D + self.uvw[2] * z1) / self.uvw[1])
-            y2 = float(-(self.D + self.uvw[2] * z2) / self.uvw[1])
-
-            t0 = 0.0
-            t1 = 1.0
-            if y2 != y1:
-                ty = (ymin - y1) / (y2 - y1)
-                if y2 > y1:
-                    t0 = max(t0, ty)
-                else:
-                    t1 = min(t1, ty)
-
-                ty = (ymax - y1) / (y2 - y1)
-                if y2 > y1:
-                    t1 = min(t1, ty)
-                else:
-                    t0 = max(t0, ty)
-            else:
-                if y1 < ymin or y1 > ymax:
-                    return
-
-            if t1 < t0:
-                return
-
-            zc1 = z1 + t0 * (z2 - z1)
-            zc2 = z1 + t1 * (z2 - z1)
-            yc1 = y1 + t0 * (y2 - y1)
-            yc2 = y1 + t1 * (y2 - y1)
-            plt.plot([zc1, zc2], [yc1, yc2], "k")
+            y1 = float(-self.D / self.uvw[1])
+            if ymin <= y1 <= ymax:
+                plt.plot([z1, z2], [y1, y1], "k")

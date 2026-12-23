@@ -26,16 +26,17 @@ class TestSpherical(unittest.TestCase):
 
     def test_on_surface(self):
         """Confirm whether points are correctly identified on the surface."""
-        self.assertTrue(self.surface.on_surface(0, 0, 10))
+        self.assertTrue(self.surface.on_surface(0, 0, 0))
+        self.assertTrue(self.surface.on_surface(0, 6, 2))
         self.assertFalse(self.surface.on_surface(1, 1, 1))
 
     def test_normal(self):
         """Validate surface-normal direction for points on both sides."""
-        u, v, w = self.surface.normal(0, 0, 10, draw=False)
+        u, v, w = self.surface.normal(0, 0, 20, draw=False)
         self.assertAlmostEqual(u, 0.0)
         self.assertAlmostEqual(v, 0.0)
         self.assertAlmostEqual(w, 1.0)
-        u, v, w = self.surface.normal(0, 0, -10, draw=False)
+        u, v, w = self.surface.normal(0, 0, 0, draw=False)
         self.assertAlmostEqual(u, 0.0)
         self.assertAlmostEqual(v, 0.0)
         self.assertAlmostEqual(w, -1.0)
@@ -96,14 +97,6 @@ class TestSpherical(unittest.TestCase):
         self.assertAlmostEqual(y_prime, 4)
         self.assertAlmostEqual(u_prime, -0.1)
 
-
-#     def test_aberrations(self):
-#         y_axial = 2.0
-#         u_axial = 0.1
-#         y_chief = 4.0
-#         u_chief = 0.2
-#         aberrations = self.surface.aberrations(y_axial, u_axial, y_chief, u_chief)
-#         self.assertEqual(len(aberrations), 5)
 
 if __name__ == "__main__":
     unittest.main()

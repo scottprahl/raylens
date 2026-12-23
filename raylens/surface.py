@@ -56,6 +56,24 @@ import matplotlib.pyplot as plt
 __all__ = ["draw_arrow", "Spherical", "Sphere", "Stop", "Object"]
 
 
+def arc_points(R, semi_diameter, N):
+    """Return points on a spherical or flat (infinite R) face with its vertex at z=0.
+
+    Args:
+        R (float): Radius of curvature.
+        semi_diameter (float): Largest height of the points.
+        N (int): Number of points.
+
+    Returns:
+        Arrays of axial positions and heights, from bottom to top.
+    """
+    if np.isinf(R):
+        return np.zeros(N), np.linspace(-semi_diameter, semi_diameter, N)
+    max_theta = np.arcsin(semi_diameter / abs(R))
+    theta = np.linspace(-max_theta, max_theta, N)
+    return R * (1 - np.cos(theta)), abs(R) * np.sin(theta)
+
+
 def draw_arrow(x0, y0, xf, yf):
     """
     Draw an arrow on the current plt object.
@@ -124,7 +142,7 @@ class Spherical:
             y (Any): Transverse height.
             z (Any): Axial position.
         """
-        zz = z - self.vertex
+        zz = z - self.vertex - self.R
         return abs(x**2 + y**2 + zz**2 - self.R**2) < 1e-8
 
     def normal(self, x, y, z, draw=True):
@@ -142,7 +160,7 @@ class Spherical:
         RR = abs(self.R)
         u = x / RR
         v = y / RR
-        w = (z - self.vertex) / RR
+        w = (z - z0) / RR
         if draw:
             plt.plot([z0, z], [0, y], "b:")
         return u, v, w
@@ -358,8 +376,7 @@ class Sphere:
     def draw_zy(self, ymax=np.inf, side="both"):
         """Draw sphere cross section in the ``z-y`` plane."""
         rr = np.sqrt(self.radius**2 - self.xyz[0] ** 2)
-        yy = min(ymax, rr)
-        y = np.linspace(-yy, yy, 50)
+        y = np.linspace(max(-ymax, self.xyz[1] - rr), min(ymax, self.xyz[1] + rr), 50)
         r = rr**2 - (y - self.xyz[1]) ** 2
         np.place(r, r < 0, 0)
         z = np.sqrt(r)

@@ -61,8 +61,7 @@ def test_two_lenses_consistency_identities():
 
     mt = two_lenses.transverse_magnification(f1, f2, d, z_object)
     ma = two_lenses.axial_magnification(f1, f2, d, z_object)
-    assert np.isclose(ma, z_image**2 / z_object**2)
-    assert np.isfinite(mt)
+    assert np.isclose(ma, mt**2)
 
 
 def test_thick_mirror_consistency_identities():
@@ -72,7 +71,9 @@ def test_thick_mirror_consistency_identities():
 
     phi = thick_mirror.power(n_lens, R1, R2, t=t, n_env=1.0)
     assert np.isclose(thick_mirror.EFL(n_lens, R1, R2, t=t, n_env=1.0), 1 / phi)
-    assert np.isclose(thick_mirror.BFL(n_lens, R1, R2, t=t, n_env=1.0), thick_mirror.FFL(n_lens, R1, R2, t=t, n_env=1.0))
+    assert np.isclose(
+        thick_mirror.BFL(n_lens, R1, R2, t=t, n_env=1.0), thick_mirror.FFL(n_lens, R1, R2, t=t, n_env=1.0)
+    )
     assert np.isclose(thick_mirror.hiatus(n_lens, R1, R2, t, 1.0), 0.0)
 
     pts = thick_mirror.cardinal_points(n_lens, R1, R2, t=t, n_env=1.0)

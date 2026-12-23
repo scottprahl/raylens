@@ -1,48 +1,53 @@
-.. |pypi| image:: https://img.shields.io/pypi/v/raylens?color=68CA66
-   :target: https://pypi.org/project/raylens/
-   :alt: PyPI
-
-.. |github| image:: https://img.shields.io/github/v/tag/scottprahl/raylens?label=github&color=68CA66
-   :target: https://github.com/scottprahl/raylens
-   :alt: GitHub
-
-.. |conda| image:: https://img.shields.io/conda/vn/conda-forge/raylens?label=conda&color=68CA66
-   :target: https://github.com/conda-forge/raylens-feedstock
-   :alt: Conda
-
-.. |doi| image:: https://zenodo.org/badge/DOI/10.5281/zenodo.7949263.svg
-   :target: https://doi.org/10.5281/zenodo.7949263
-   :alt: DOI
-
-.. |license| image:: https://img.shields.io/github/license/scottprahl/raylens?color=68CA66
-   :target: https://github.com/scottprahl/raylens/blob/main/LICENSE.txt
-   :alt: License
-
-.. |test| image:: https://github.com/scottprahl/raylens/actions/workflows/test.yaml/badge.svg
+.. |test-badge| image:: https://github.com/scottprahl/raylens/actions/workflows/test.yaml/badge.svg
    :target: https://github.com/scottprahl/raylens/actions/workflows/test.yaml
    :alt: Testing
 
-.. |docs| image:: https://readthedocs.org/projects/raylens/badge?color=68CA66
-   :target: https://raylens.readthedocs.io
-   :alt: Docs
+.. |coverage-badge| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/scottprahl/raylens/badges/coverage.json
+   :target: https://github.com/scottprahl/raylens/actions/workflows/test.yaml
+   :alt: Coverage
 
-.. |downloads| image:: https://img.shields.io/pypi/dm/raylens?color=68CA66
+.. |pypi-badge| image:: https://img.shields.io/pypi/v/raylens?color=4c1
+   :target: https://pypi.org/project/raylens/
+   :alt: PyPI
+
+.. |pyversions-badge| image:: https://img.shields.io/pypi/pyversions/raylens?color=4c1
+   :target: https://pypi.org/project/raylens/
+   :alt: Python versions
+
+.. |conda-badge| image:: https://img.shields.io/conda/vn/conda-forge/raylens?label=conda&color=4c1
+   :target: https://github.com/conda-forge/raylens-feedstock
+   :alt: Conda
+
+.. |downloads-badge| image:: https://img.shields.io/pypi/dm/raylens?color=4c1
    :target: https://pypi.org/project/raylens/
    :alt: Downloads
 
-.. |lite| image:: https://img.shields.io/badge/try-JupyterLite-68CA66.svg
+.. |license-badge| image:: https://img.shields.io/github/license/scottprahl/raylens?color=4c1
+   :target: https://github.com/scottprahl/raylens/blob/main/LICENSE.txt
+   :alt: License
+
+.. |readthedocs-badge| image:: https://readthedocs.org/projects/raylens/badge
+   :target: https://raylens.readthedocs.io
+   :alt: Docs
+
+.. |doi-badge| image:: https://img.shields.io/badge/DOI-not%20assigned-4c1
+   :target: https://github.com/scottprahl/raylens/blob/main/CITATION.cff
+   :alt: DOI
+
+.. |lite-badge| image:: https://img.shields.io/badge/try-JupyterLite-4c1.svg
    :target: https://scottprahl.github.io/raylens/
    :alt: Try JupyterLite
 
 
 raylens
-========
+=======
 
-|pypi| |github| |conda| |doi|
-
-|license| |test| |docs| |downloads|
-
-|lite|
+=================  =====================================================================
+**Testing**        |test-badge| |coverage-badge|
+**Package**        |pypi-badge| |conda-badge| |pyversions-badge| |downloads-badge|
+**Documentation**  |readthedocs-badge| |doi-badge| |license-badge|
+**Explore**        |lite-badge|
+=================  =====================================================================
 
 Paraxial and exact ray tracing for spherical optics
 ---------------------------------------------------
@@ -73,7 +78,6 @@ Primary namespaces are explicit and separated by purpose:
 - ``raylens.paraxial``: first-order optics and typed paraxial APIs
 - ``raylens.exact``: exact direction-cosine ray tracing
 - ``raylens.plotting``: layout and drawing helpers
-- ``raylens.legacy``: deprecated APIs kept for migration
 
 
 JupyterLite Implementation
@@ -81,7 +85,7 @@ JupyterLite Implementation
 
 You can run the project notebooks in the browser using JupyterLite:
 
-|lite|
+|lite-badge|
 
 This is useful for teaching, demos, and quick experiments without local
 installation.
@@ -90,17 +94,12 @@ installation.
 Installation
 ------------
 
-Install from PyPI:
+The repository is private and ``raylens`` is not on PyPI.  If you have access to it,
+install from GitHub:
 
 .. code-block:: bash
 
-    pip install raylens
-
-Conda (if/when available):
-
-.. code-block:: bash
-
-    conda install -c conda-forge raylens
+    pip install git+ssh://git@github.com/scottprahl/raylens.git
 
 
 Quick Start
@@ -166,8 +165,8 @@ Shared sequential tracing for paraxial and exact pathways:
 .. code-block:: text
 
     paraxial y @ z=40 mm: 3.533 mm
-    exact y @ z=40 mm:    -3.350 mm
-    difference:           6.883 mm
+    exact y @ z=40 mm:    3.115 mm
+    difference:           0.418 mm
 
 .. image:: docs/images/readme_quickstart_sequential.svg
    :alt: Sequential paraxial and exact quick-start plot
@@ -201,43 +200,25 @@ Repository notebooks and examples:
 - https://github.com/scottprahl/raylens/tree/main/docs
 
 
-Testing
--------
-
-The repository uses separate test targets for Python tests and notebook
-execution:
-
-.. code-block:: bash
-
-    make test
-
-Runs the non-notebook test suite.
-
-.. code-block:: bash
-
-    make note-test
-
-Runs notebook execution tests only.
-
-
 Citation
 --------
 
-If you use ``raylens`` in research, teaching, or technical work, cite:
+If you use ``raylens`` in academic, instructional, or applied technical work, please cite:
 
-Prahl, S. *raylens: paraxial and exact ray tracing with python.*
-https://doi.org/10.5281/zenodo.7949263
+Prahl, S. (2026). *raylens: Paraxial and exact ray tracing for spherical optics* (Version 0.5.0) [Computer software]. https://github.com/scottprahl/raylens
 
-BibTeX:
+BibTeX
+~~~~~~
 
 .. code-block:: bibtex
 
-    @software{prahl_raylens,
-      author  = {Scott Prahl},
-      title   = {raylens: paraxial and exact ray tracing with python},
-      doi     = {10.5281/zenodo.7949263},
-      url     = {https://github.com/scottprahl/raylens}
-    }
+   @software{raylens_prahl_2026,
+     author    = {Scott Prahl},
+     title     = {raylens: Paraxial and exact ray tracing for spherical optics},
+     year      = {2026},
+     version   = {0.5.0},
+     url       = {https://github.com/scottprahl/raylens}
+   }
 
 
 Support

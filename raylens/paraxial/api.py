@@ -10,13 +10,19 @@ directly when building external APIs or notebooks.
 
 from __future__ import annotations
 
-from typing import Literal
-
 import numpy as np
 import numpy.typing as npt
 
 from .. import layout, surface, thick, thin
-from .types import AberrationInput, LengthUnit, SphericalSurfaceSpec, ThickLensSpec, ThinLensSpec, TraceInput, TraceResult
+from .types import (
+    AberrationInput,
+    LengthUnit,
+    SphericalSurfaceSpec,
+    ThickLensSpec,
+    ThinLensSpec,
+    TraceInput,
+    TraceResult,
+)
 
 
 def yu_raytrace(spec: TraceInput, *, output_unit: LengthUnit = "mm") -> TraceResult:
@@ -38,7 +44,9 @@ def yu_raytrace(spec: TraceInput, *, output_unit: LengthUnit = "mm") -> TraceRes
     return result if output_unit == "mm" else result.to_unit(output_unit)
 
 
-def aberrations(spec: AberrationInput, *, seidel: bool = False, output_unit: LengthUnit = "mm") -> npt.NDArray[np.float64]:
+def aberrations(
+    spec: AberrationInput, *, seidel: bool = False, output_unit: LengthUnit = "mm"
+) -> npt.NDArray[np.float64]:
     """Compute system aberration terms from paraxial axial/chief rays.
 
     Args:

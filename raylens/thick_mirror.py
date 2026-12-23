@@ -177,9 +177,10 @@ def image_distance(n_lens, R1, R2, z_object, t=0, n_env=1):
         n_env:   index of refraction of environment     [-]
 
     Returns:
-        image distance from surface                    [m]
+        image distance from first surface, positive in front of mirror [m]
     """
-    return n_env / (n_env / z_object + power(n_lens, R1, R2, t, n_env))
+    pp = cardinal_points(n_lens, R1, R2, t, n_env)[2]
+    return 1 / (1 / (z_object - pp) + power(n_lens, R1, R2, t, n_env)) - pp
 
 
 def object_distance(n_lens, R1, R2, z_image, t=0, n_env=1):
@@ -197,7 +198,8 @@ def object_distance(n_lens, R1, R2, z_image, t=0, n_env=1):
     Returns:
         object distance from mirror                    [m]
     """
-    return n_env / (n_env / z_image - power(n_lens, R1, R2, t, n_env))
+    pp = cardinal_points(n_lens, R1, R2, t, n_env)[2]
+    return 1 / (1 / (z_image + pp) - power(n_lens, R1, R2, t, n_env)) + pp
 
 
 def transverse_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
@@ -213,9 +215,10 @@ def transverse_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
         n_env:   index of refraction of environment     [-]
 
     Returns:
-        transverse magnification by mirror             [m]
+        transverse magnification by mirror, negative when inverted [-]
     """
-    return -image_distance(n_lens, R1, R2, z_object, t, n_env) / z_object
+    pp = cardinal_points(n_lens, R1, R2, t, n_env)[2]
+    return 1 / (1 + power(n_lens, R1, R2, t, n_env) * (z_object - pp))
 
 
 def axial_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
@@ -231,6 +234,6 @@ def axial_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
         n_env:   index of refraction of environment     [-]
 
     Returns:
-        axial magnification by mirror                  [m]
+        axial magnification by mirror                  [-]
     """
     return transverse_magnification(n_lens, R1, R2, z_object, t, n_env) ** 2

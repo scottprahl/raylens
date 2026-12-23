@@ -108,9 +108,7 @@ class Lens:
         radii = []
         for radius in (self.R1, self.R2):
             if np.isfinite(radius):
-                r = abs(radius)
-                if r > 0:
-                    radii.append(r)
+                radii.append(abs(radius))
         return radii
 
     def _auto_semi_diameter(self):
@@ -437,7 +435,7 @@ class Lens:
             z_object:  location of object                    [mm]
             h_lens:    height of ray at lens                 [mm]
         """
-        return self.TSchC(z_object, h_lens) // (-self.u_k_prime(z_object, h_lens))
+        return self.TAchC(z_object, h_lens) / (-self.u_k_prime(z_object, h_lens))
 
     def TchC(self, _z_object, _h_lens):
         """
@@ -470,7 +468,7 @@ class Lens:
             z_object:  location of object                    [mm]
             h_lens:    height of ray at lens                 [mm]
         """
-        return self.TSchC(z_object, h_lens) // (-self.u_k_prime(z_object, h_lens))
+        return self.TSchC(z_object, h_lens) / (-self.u_k_prime(z_object, h_lens))
 
     def natural_stop(self, z_object):
         """
@@ -519,19 +517,17 @@ class Lens:
         """
         Return the minimum astigmatism location relative to vertex [mm].
 
-        This location is halfway between the sagittal focus and
-        the tangential focus.
+        This location is halfway between the sagittal focus (PC + AC from the
+        paraxial image) and the tangential focus (PC + 3*AC).  It includes the
+        field curvature, and does not depend on h_lens.
 
         Args:
             z_object:  object distance from vertex           [mm]
             h_lens:    height of ray at lens                 [mm]
             H:         height of ray in image plane          [mm]
         """
-        z_image = self.image_distance(z_object)
-        tac = self.TAC(z_object, h_lens, H)
-        ac = self.AC(z_object, h_lens, H)
-        defocus = 0.5 * (tac + ac)
-        return defocus + z_image
+        defocus = self.PC(z_object, h_lens, H) + 2 * self.AC(z_object, h_lens, H)
+        return defocus + self.image_distance(z_object)
 
     def _spherical_blur(self, z_object, h_lens):
         """
@@ -680,14 +676,8 @@ class Lens:
             return max(self.D / 10, edge)
 
         Y = min([self.D / 2, abs(0.9 * self.R1), abs(0.9 * self.R2)])
-        temp1 = 2 * np.sqrt((self.R1**2 - Y**2) * (self.R2**2 - Y**2))
-
-        if self.R2 < 0 < self.R1:
-            temp2 = -np.sqrt(self.R1**2 + self.R2**2 - 2 * Y**2 + temp1)
-        else:
-            temp2 = np.sqrt(self.R1**2 + self.R2**2 - 2 * Y**2 - temp1)
-
-        return self.R1 - self.R2 + temp2 + edge
+        sags = [0 if np.isinf(R) else R - np.sign(R) * np.sqrt(R**2 - Y**2) for R in (self.R1, self.R2)]
+        return sags[0] - sags[1] + edge
 
     def polygon(self, N=15):
         """
@@ -701,27 +691,15 @@ class Lens:
 
         t = self.nominal_thickness()
 
-        # front face
-        max_theta = abs(np.arcsin(self.D / 2 / self.R1))
-        theta1 = np.linspace(-max_theta, max_theta, N)
+        # front face, from bottom to top
+        z, y = surface.arc_points(self.R1, self.D / 2, N)
+        pts[:N, 0] = self.vertex + z
+        pts[:N, 1] = y
 
-        if self.R1 > 0:
-            pts[0:N, 0] = self.vertex + abs(self.R1) * (1 - np.cos(theta1))
-        else:
-            pts[0:N, 0] = self.vertex - abs(self.R1) * (1 - np.cos(theta1))
-
-        pts[0:N, 1] = abs(self.R1) * np.sin(theta1)
-
-        # back face
-        max_theta = abs(np.arcsin(self.D / 2 / self.R2))
-        theta2 = np.linspace(max_theta, -max_theta, N)
-
-        if self.R2 > 0:
-            pts[N : 2 * N, 0] = self.vertex + t + abs(self.R2) * (1 - np.cos(theta2))
-        else:
-            pts[N : 2 * N, 0] = self.vertex + t - abs(self.R2) * (1 - np.cos(theta2))
-
-        pts[N : 2 * N, 1] = abs(self.R2) * np.sin(theta2)
+        # back face, from top to bottom
+        z, y = surface.arc_points(self.R2, self.D / 2, N)
+        pts[N:, 0] = self.vertex + t + z[::-1]
+        pts[N:, 1] = y[::-1]
 
         return pts
 

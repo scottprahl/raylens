@@ -36,7 +36,7 @@ def test_oslo_aberration_vector_matches_doc_case():
 
     assert lens.CC3(z_object, h, H) == pytest.approx(3 * 0.592695, abs=2e-5)
 
-    s1, s2, s3, s4, _ = lens.aberrations(z_object, h, H, seidel=True)
+    _, s2, s3, s4, _ = lens.aberrations(z_object, h, H, seidel=True)
     seidel_factor = -2 * lens.u_k_prime(z_object, h)
     assert s2 / seidel_factor == pytest.approx(0.592695, abs=1e-5)
     assert s3 / seidel_factor == pytest.approx(-1.3285, abs=1e-4)

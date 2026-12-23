@@ -98,13 +98,13 @@ class Lens:
         """Back focal length of a thick lens [m]."""
         phi = self.power()
         phi1 = (self.n_lens - self.n_before) / self.R1
-        return (1 - self.t * phi1 * self.n_after / self.n_lens) / phi
+        return self.n_after * (1 - self.t * phi1 / self.n_lens) / phi
 
     def FFL(self):
         """Front focal length of a thick lens [m]."""
         phi = self.power()
         phi2 = (self.n_after - self.n_lens) / self.R2
-        return (self.t * phi2 * self.n_before / self.n_lens - 1) / phi
+        return self.n_before * (self.t * phi2 / self.n_lens - 1) / phi
 
     def hiatus(self):
         """Distance or hiatus between principal planes [m]."""
@@ -117,7 +117,7 @@ class Lens:
 
     def cardinal_points(self):
         """
-        Cardinal points relative to front vertex of thick lens.
+        Positions of the cardinal points of a thick lens on the optical axis.
 
         Returns:
             [Front focal point, front face of lens, first principal plane,
@@ -127,25 +127,23 @@ class Lens:
         bfl = self.BFL()
         ffl = self.FFL()
         sep = self.hiatus()
-        pts = np.array([ffl, np.inf, ffl + efl, ffl + efl + sep, self.t, self.t + bfl])
+        pp1 = ffl + self.n_before * efl
+        pts = np.array([ffl, 0, pp1, pp1 + sep, self.t, self.t + bfl])
         return pts + self.vertex
 
     def image_distance(self, z_object):
         """Image location of an object passing through a thick lens.
 
         Args:
-            z_object - location of object [m]
-
-            z_object (float): Object distance referenced from the first vertex.
+            z_object (float): Object position relative to the front vertex.
 
         Returns:
-            image position [m]
+            image position relative to the front vertex
         """
         _, vertex, pp1, pp2, _, _ = self.cardinal_points()
         z = z_object - (pp1 - vertex)
         z_prime = self.n_after / (self.n_before / z + self.power())
-        z_image = z_prime + (pp2 - pp1)
-        return z_image
+        return z_prime + (pp2 - vertex)
 
     def object_distance(self, z_image):
         """
@@ -155,11 +153,12 @@ class Lens:
             z_image: location of image relative to front vertex [m]
 
         Returns:
-            object position [m]
+            object position relative to front vertex [m]
         """
-        phi = self.power()
-        z_object = self.n_before / (self.n_after / z_image - phi)
-        return z_object
+        _, vertex, pp1, pp2, _, _ = self.cardinal_points()
+        z_prime = z_image - (pp2 - vertex)
+        z = self.n_before / (self.n_after / z_prime - self.power())
+        return z + (pp1 - vertex)
 
     def transverse_magnification(self, z_object):
         """
@@ -169,24 +168,22 @@ class Lens:
             z_object: location of object relative to front vertex [m]
 
         Returns:
-            transverse magnification of image [m]
+            height of the image divided by the height of the object
         """
-        z_image = self.image_distance(z_object)
-        return (z_image / self.n_after) / (z_object / self.n_before)
+        _, vertex, pp1, _, _, _ = self.cardinal_points()
+        z = z_object - (pp1 - vertex)
+        return 1 / (1 + self.power() * z / self.n_before)
 
     def axial_magnification(self, z_object):
-        """Transverse magnification of an object passing through a thick lens.
+        """Axial magnification of an object passing through a thick lens.
 
         Args:
-            z_object- location of object [m]
-
-            z_object (float): Object distance referenced from the first vertex.
+            z_object (float): Object position relative to the front vertex.
 
         Returns:
-            transverse magnification of image [m]
+            distance the image moves divided by the distance the object moves
         """
-        z_image = self.image_distance(z_object)
-        return z_image**2 / z_object**2
+        return self.n_after / self.n_before * self.transverse_magnification(z_object) ** 2
 
     def front_surface(self):
         """Create surface object for the front surface."""
@@ -208,27 +205,15 @@ class Lens:
         N = 15
         pts = np.zeros((2 * N + 1, 2))
 
-        # front face
-        max_theta = abs(np.arcsin(self.D / 2 / self.R1))
-        theta1 = np.linspace(-max_theta, max_theta, N)
+        # front face, from bottom to top
+        z, y = surface.arc_points(self.R1, self.D / 2, N)
+        pts[:N, 0] = self.vertex + z
+        pts[:N, 1] = y
 
-        if self.R1 > 0:
-            pts[0:N, 0] = self.vertex + abs(self.R1) * (1 - np.cos(theta1))
-        else:
-            pts[0:N, 0] = self.vertex - abs(self.R1) * (1 - np.cos(theta1))
-
-        pts[0:N, 1] = abs(self.R1) * np.sin(theta1)
-
-        # back face
-        max_theta = abs(np.arcsin(self.D / 2 / self.R2))
-        theta2 = np.linspace(max_theta, -max_theta, N)
-
-        if self.R2 > 0:
-            pts[N : 2 * N, 0] = self.vertex + self.t + abs(self.R2) * (1 - np.cos(theta2))
-        else:
-            pts[N : 2 * N, 0] = self.vertex + self.t - abs(self.R2) * (1 - np.cos(theta2))
-
-        pts[N : 2 * N, 1] = abs(self.R2) * np.sin(theta2)
+        # back face, from top to bottom
+        z, y = surface.arc_points(self.R2, self.D / 2, N)
+        pts[N:-1, 0] = self.vertex + self.t + z[::-1]
+        pts[N:-1, 1] = y[::-1]
 
         # close polygon
         pts[-1, 0] = pts[0, 0]
@@ -323,6 +308,20 @@ class Lens:
         lay.draw_object_image(z_object, y_object, rays=_rays, virtual=_virtual)
 
 
+def back_radius(n_lens, f, R1, t):
+    """Return the radius of the back face that gives a lens in air a focal length f.
+
+    Args:
+        n_lens (float): Refractive index of the lens material.
+        f (float): Desired effective focal length.
+        R1 (float): Radius of curvature of the front surface.
+        t (float): Center thickness of the lens.
+    """
+    phi1 = (n_lens - 1) / R1
+    phi2 = (1 / f - phi1) / (1 - t * phi1 / n_lens)
+    return (1 - n_lens) / phi2 if phi2 != 0 else np.inf
+
+
 class ComaFree(Lens):
     """A class for coma-free thick lenses."""
 
@@ -351,11 +350,7 @@ class ComaFree(Lens):
         alpha = 2 * f * (n_lens - 1)
         R1 = alpha / (shape + 1) if shape != -1 else np.inf
 
-        denom = n_lens * (2 * n_lens + 1) - 2 * (n_lens + 2)
-        if denom == 0:
-            R2 = np.inf
-        else:
-            R2 = (n_lens - 1) * (2 * (n_lens + 2) * f - (2 * n_lens + 1) * t) / denom
+        R2 = back_radius(n_lens, f, R1, t)
         super().__init__(n_lens, R1, R2, t, vertex=vertex)
 
 
@@ -380,11 +375,7 @@ class MinSpherical(Lens):
         alpha = 2 * f * (n_lens - 1)
         R1 = alpha / (shape + 1) if shape != -1 else np.inf
 
-        denom = n_lens * (2 * n_lens + 1) - 2 * (n_lens + 2)
-        if denom == 0:
-            R2 = np.inf
-        else:
-            R2 = (n_lens - 1) * (2 * (n_lens + 2) * f - (2 * n_lens + 1) * t) / denom
+        R2 = back_radius(n_lens, f, R1, t)
         super().__init__(n_lens, R1, R2, t, vertex=vertex)
 
 
@@ -399,6 +390,8 @@ class Aplanatic(Lens):
 
         Note that the index of refraction is no longer a free parameter,
         but is determined by the choice of f and z_object.
+
+        The focal length approaches f as the thickness goes to zero.
 
         Args:
             f        - focal length of thin lens       [m]
@@ -415,14 +408,16 @@ class Aplanatic(Lens):
         if not np.isfinite(z_object):
             raise ValueError("Aplanatic lens requires a finite object distance")
 
-        if z_object * f < 0:
+        if -2 * f / z_object > 1:
+            # front face is concentric with the object, back face is aplanatic
             n_lens = f / (z_object + f)
-            R1 = -(n_lens - 1) / n_lens * f
-            R2 = (n_lens - 1) * (f + t) / (1 + n_lens)
+            R1 = z_object
+            R2 = (z_object - t) * n_lens / (n_lens + 1)
         else:
+            # front face is aplanatic, back face is concentric with the image
             n_lens = (z_object + f) / f
-            R1 = (n_lens - 1) / (n_lens + 1) * f
-            R2 = (n_lens - 1) * (f + t - t / n_lens) / n_lens
+            R1 = z_object / (n_lens + 1)
+            R2 = z_object / n_lens - t
         super().__init__(n_lens, R1, R2, t, vertex=vertex)
 
 
@@ -624,15 +619,9 @@ class Thorlabs(Lens):
         Returns:
             lens object that minimizes spherical and comatic
         """
-        try:
-            n, r1, r2, t, D, abbe = thorlabs_singlet_dict[name]
-
-        except KeyError:
-            print("Thorlabs lens named '%s' not found" % name)
-            print("A list of all Thorlabs lenses can be obtained by via")
-            print("   print(thorlabs_singlet_dict.keys())")
-            print()
-
+        if name not in thorlabs_singlet_dict:
+            raise ValueError("no Thorlabs lens named '%s', see thick.thorlabs_singlet_dict" % name)
+        n, r1, r2, t, D, abbe = thorlabs_singlet_dict[name]
         super().__init__(n, r1, r2, t, D=D, abbe=abbe, vertex=vertex)
 
     def list(self):

@@ -30,7 +30,7 @@ def _ray_plot_kwargs(draw: bool, **kwargs):
     """
     plot_kwargs = dict(kwargs)
     if draw and "color" not in plot_kwargs and "c" not in plot_kwargs:
-        plot_kwargs["color"] = plt.gca()._get_lines.get_next_color()
+        plot_kwargs["color"] = plt.gca()._get_lines.get_next_color()  # pylint: disable=protected-access
     return plot_kwargs
 
 
@@ -48,6 +48,7 @@ class SequentialSystem:
     default_z_plane: float | None = None
 
     def __init__(self, surfaces: Sequence[object], default_z_plane: float | None = None):
+        """Check and store the surfaces."""
         surf_tuple = tuple(surfaces)
         for i, surf in enumerate(surf_tuple):
             missing = [name for name in ("vertex", "mu", "R") if not hasattr(surf, name)]
@@ -100,8 +101,8 @@ class SequentialSystem:
             z_object: Starting axial coordinate of the ray.
             h_ray: Starting ray height.
             z_plane: Optional output plane; defaults to inferred plane.
-            u_start: Optional starting paraxial angle. If omitted, a chief-ray
-                style launch is used (`-h_ray / z_object`).
+            u_start: Optional starting paraxial angle. If omitted, the ray
+                is aimed at the origin (`-h_ray / z_object`).
             draw: If True, draw segments with matplotlib.
             **kwargs: Plot keyword arguments forwarded to paraxial moves.
 
@@ -139,8 +140,8 @@ class SequentialSystem:
             h_ray: Starting ray height.
             z_plane: Optional output plane; defaults to inferred plane.
             uvw_start: Optional `(u, v, w)` launch direction cosines. If
-                omitted, a launch angle matching the legacy exact pathway is
-                used.
+                omitted, the ray is aimed at the origin, as in
+                `trace_paraxial`.
             draw: If True, draw segments with matplotlib.
             **kwargs: Plot keyword arguments forwarded to exact moves.
 
@@ -152,7 +153,7 @@ class SequentialSystem:
         if uvw_start is None:
             if z_object == 0:
                 raise ValueError("z_object must be non-zero when uvw_start is omitted")
-            theta = np.arctan(h_ray / (2 * z_object))
+            theta = np.arctan(h_ray / z_object)
             uvw_start = (0.0, float(np.sin(theta)), float(np.cos(theta)))
 
         traced_ray = Exact(xyz=(0.0, h_ray, z_object), uvw=uvw_start)

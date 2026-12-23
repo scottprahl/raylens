@@ -44,6 +44,7 @@ class TraceInput:
     unit: LengthUnit = "mm"
 
     def __post_init__(self) -> None:
+        """Convert the arrays and check that their lengths match."""
         n = np.asarray(self.n, dtype=float)
         r = np.asarray(self.R, dtype=float)
         d = np.asarray(self.d, dtype=float)
@@ -97,6 +98,7 @@ class AberrationInput:
     unit: LengthUnit = "mm"
 
     def __post_init__(self) -> None:
+        """Convert the arrays and check that their lengths match."""
         n = np.asarray(self.n, dtype=float)
         r = np.asarray(self.R, dtype=float)
         y_a = np.asarray(self.y_axial, dtype=float)
@@ -140,6 +142,7 @@ class SphericalSurfaceSpec:
     unit: LengthUnit = "mm"
 
     def to_mm(self) -> "SphericalSurfaceSpec":
+        """Return an equivalent specification expressed in mm."""
         scale = _scale_to_mm(self.unit)
         if scale == 1:
             return self
@@ -167,6 +170,7 @@ class ThinLensSpec:
     unit: LengthUnit = "mm"
 
     def to_mm(self) -> "ThinLensSpec":
+        """Return an equivalent specification expressed in mm."""
         scale = _scale_to_mm(self.unit)
         if scale == 1:
             return self
@@ -199,6 +203,7 @@ class ThickLensSpec:
     unit: LengthUnit = "mm"
 
     def to_mm(self) -> "ThickLensSpec":
+        """Return an equivalent specification expressed in mm."""
         scale = _scale_to_mm(self.unit)
         if scale == 1:
             return self

@@ -1,28 +1,10 @@
-#!/usr/bin/env python3
-"""Generate README figures from the quick-start code snippets.
-
-Run from the repository root:
-
-    PYTHONPATH=. python docs/images/make_readme_images.py
-"""
-
-from __future__ import annotations
+"""Generate the images in README.rst, using the code shown there."""
 
 from pathlib import Path
-import sys
 
-import matplotlib
-
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-
-ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from raylens import SequentialSystem, layout, surface, thin  # noqa: E402
-
+from raylens import SequentialSystem, layout, surface, thin
 
 OUT_DIR = Path(__file__).resolve().parent
 FIGSIZE = (8, 4.5)
@@ -134,4 +116,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    plt.switch_backend("Agg")
     main()

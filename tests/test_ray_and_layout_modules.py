@@ -2,16 +2,10 @@
 
 from __future__ import annotations
 
-import matplotlib
-
-matplotlib.use("Agg")
-
 import numpy as np
-import pytest
 import matplotlib.pyplot as plt
 
 from raylens import layout, mirror, ray, surface
-from raylens.legacy import raytrace1 as legacy_rt1
 
 
 def test_paraxial_move_move_to_plane_and_bend():
@@ -36,7 +30,7 @@ def test_exact_move_and_move_to_plane():
     """Exact ray move operations should update position using current direction cosines."""
     r = ray.Exact(xyz=(1.0, 2.0, 3.0), uvw=(0.1, 0.2, 0.9))
     r.move(4.0, draw=False)
-    L = 2 * 4.0 / 0.9
+    L = 4.0 / 0.9
     assert np.isclose(r.x, 1.0 + L * 0.1)
     assert np.isclose(r.y, 2.0 + L * 0.2)
     assert np.isclose(r.z, 7.0)
@@ -76,8 +70,8 @@ def test_layout_arrays_and_yu_raytrace_manual_values():
     assert np.isclose(y[2], -19.253333333333334)
 
 
-def test_layout_aberrations_and_deprecated_alias():
-    """aberrations should return five terms and raytrace alias should warn."""
+def test_layout_aberrations():
+    """Aberrations should return five terms."""
     n = np.array([1.0, 1.5, 1.0])
     R = np.array([np.inf, 50.0, -50.0])
     d = np.array([-250.0, 4.0, 60.0])
@@ -87,25 +81,6 @@ def test_layout_aberrations_and_deprecated_alias():
     ab = layout.aberrations(n, R, y_axial, u_axial, y_chief, u_chief, seidel=False)
     assert ab.shape == (5,)
     assert np.all(np.isfinite(ab))
-
-    with pytest.warns(DeprecationWarning):
-        y_alias, u_alias = layout.raytrace(n, R, d, y_start=0.0, u_start=0.08)
-    y_direct, u_direct = layout.yu_raytrace(n, R, d, y_start=0.0, u_start=0.08)
-    assert np.allclose(y_alias, y_direct)
-    assert np.allclose(u_alias, u_direct)
-
-
-def test_legacy_raytrace1_basics(monkeypatch):
-    """Legacy raytrace1 objects should remain constructible and operational."""
-    monkeypatch.setattr(plt, "show", lambda: None)
-
-    r = legacy_rt1.Ray(xyz=(0.0, 1.0, 0.0), uvw=(0.0, 0.0, 1.0))
-    r.move(2.0, draw=False)
-    assert np.allclose(r.xyz, np.array([0.0, 1.0, 2.0]))
-
-    s = legacy_rt1.SphericalSurface(vertex=0.0, R=20.0, mu=1.0)
-    s.draw()  # smoke test
-    legacy_rt1.trace_ray(z_object=-200.0, n=1.5, R1=80.0, R2=-80.0, t=6.0, h=10.0)
 
 
 def test_layout_mirror_virtual_image_uses_dashed_extensions_only():

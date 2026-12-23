@@ -69,4 +69,3 @@ def test_make_surface_and_lenses_use_mm_internal_values():
     assert np.isclose(klens.t, 5.0)
     assert np.isclose(klens.vertex, 10.0)
     assert np.isclose(klens.D, 25.0)
-

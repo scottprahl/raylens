@@ -1,9 +1,5 @@
 """Regression tests for layout/exact pathways and documented API examples."""
 
-import matplotlib
-
-matplotlib.use("Agg")
-
 import matplotlib.pyplot as plt
 import numpy as np
 

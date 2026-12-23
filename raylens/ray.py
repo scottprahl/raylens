@@ -121,7 +121,7 @@ class Paraxial:
 
     def __str__(self):
         """Describe self."""
-        return "z=%.2f y=%.2f u=%.4f" % (self.y, self.z, self.u)
+        return "z=%.2f y=%.2f u=%.4f" % (self.z, self.y, self.u)
 
     def move(self, t, draw=True, **kwargs):
         """Move ray a distance t along optical axis.
@@ -211,7 +211,7 @@ class Exact:
             **kwargs (Any): Additional keyword arguments forwarded to
                 `matplotlib.pyplot.plot`.
         """
-        L = 2 * t / self.w
+        L = t / self.w  # distance along the ray
 
         xp = self.x + L * self.u
         yp = self.y + L * self.v
@@ -240,15 +240,20 @@ class Exact:
 
         1951 Feder paper (equations 1-9)
 
+        The ray stops where it meets the curved surface, and not at the vertex.
+
         Args:
             surface: Surface object
-            t:       distance to move along optical axis   [m]
+            t:       distance along optical axis to the vertex.  Not used, because
+                     surface.vertex gives the position.  It is here so that the call
+                     is the same as for `Paraxial`.
             draw:    boolean if drawing is desired         [True]
             **kwargs (Any): Additional keyword arguments forwarded to
                 `matplotlib.pyplot.plot`.
         """
+        del t
         original_z = self.z
-        self.z -= surface.vertex + t
+        self.z -= surface.vertex  # Feder's equations have the origin at the vertex
 
         e = -self.u * self.x - self.v * self.y - self.w * self.z
         M1z = self.z + e * self.w

@@ -1,14 +1,11 @@
 """Regression checks extracted from docs/03c-thin-lens-natural-stop.ipynb."""
 
-import matplotlib
+import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 
 from raylens import layout, ray, surface
 from raylens.paraxial import thin
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 
 
 @pytest.mark.parametrize(

@@ -1,26 +1,37 @@
-Releasing a new version
+Releasing a new version (X.Y.Z)
 
-# sanity test the release
+# 1. set __version__ in raylens/__init__.py
+
+# 2. make the top entry in CHANGELOG.rst "X.Y.Z (unreleased)"
+#    list any changed results or dropped python versions first
+  git log --oneline $(git describe --tags --abbrev=0)..HEAD
+
+# 3. write version and today's date to CITATION.cff, README.rst, and CHANGELOG.rst
+  make citation
+
+# 4. run all release checks, this also builds the JupyterLite site
+#    new files must be added to git first
+#    release-check fails if the version is not newer than every tag on github
   make rcheck
-  
-# update the version in raylens/__init__.py
-  git commit raylens/__init__.py -m 'update version'
+
+# 5. commit so that the tag contains the correct citation
+  git commit -m 'release X.Y.Z' raylens/__init__.py CITATION.cff README.rst CHANGELOG.rst
   git push
 
-# update CHANGELOG
-  git shortlog v0.3.0..HEAD
-  git commit CHANGELOG.rst -m 'update recent changes' 
-  git push
+# 6. make sure that nothing is left uncommitted, then test on linux, macos, and
+#    windows and wait until everything passes
+  git status
+  gh workflow run test.yaml
+  open https://github.com/scottprahl/raylens/actions
 
-# create release tag on github
-  git tag v0.4.0
-  git push origin v0.4.0
+# 7. if today is not the date in CHANGELOG.rst, change the date there by hand and
+#    repeat steps 3 and 5
 
-# upload source to pypi
-  python3 -m build
-  python3 -m twine upload dist/*
+# 8. create release tag on github, it must match __version__
+  git tag X.Y.Z
+  git push origin X.Y.Z
 
-# update/check releases
-  open https://github.com/scottprahl/raylens
-  open https://pypi.org/project/raylens/
-  open https://raylens.readthedocs.io
+# This repository is private, so stop here.  These would make the code public:
+#   - `make lite-deploy`, because the JupyterLite site contains the package
+#   - publishing a release on github, which starts the upload to pypi.  The
+#     classifier "Private :: Do Not Upload" in pyproject.toml makes pypi refuse it

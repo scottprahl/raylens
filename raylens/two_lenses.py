@@ -221,7 +221,7 @@ def transverse_magnification(f1, f2, d, z_object):
 
 def axial_magnification(f1, f2, d, z_object):
     """
-    Transverse magnification of an object passing through a lens (paraxial).
+    Axial magnification of an object passing through a lens (paraxial).
 
     Args:
         f1:        focal length of first lens  [m]
@@ -232,5 +232,4 @@ def axial_magnification(f1, f2, d, z_object):
     Returns:
         axial magnification of image           [-]
     """
-    z_image = image_distance(f1, f2, d, z_object)
-    return z_image**2 / z_object**2
+    return transverse_magnification(f1, f2, d, z_object) ** 2

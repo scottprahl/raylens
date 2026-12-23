@@ -1,9 +1,5 @@
 """Tests for shared sequential paraxial/exact tracing pathways."""
 
-import matplotlib
-
-matplotlib.use("Agg")
-
 import numpy as np
 import pytest
 
@@ -48,7 +44,7 @@ def test_trace_exact_matches_manual_step_pipeline():
 
     traced = SequentialSystem(surfaces).trace_exact(z_object, h_ray, z_plane=z_plane, draw=False)
 
-    theta = np.arctan(h_ray / (2 * z_object))
+    theta = np.arctan(h_ray / z_object)
     manual = ray.Exact(xyz=(0.0, h_ray, z_object), uvw=(0.0, np.sin(theta), np.cos(theta)))
     previous_z = z_object
     for current_surface in surfaces:
