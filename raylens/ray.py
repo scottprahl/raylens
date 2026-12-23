@@ -4,8 +4,9 @@ Paraxial and exact ray primitives used throughout raylens.
 This module defines lightweight ray objects for propagating and bending rays
 through optical systems:
 
-1. `Paraxial`: a 2D small-angle model in the `(z, y)` plane.
-2. `Exact`: a 3D direction-cosine model for non-paraxial geometry.
+1. `Ray`: a simple geometric 3D ray with point + direction vector.
+2. `Paraxial`: a 2D small-angle model in the `(z, y)` plane.
+3. `Exact`: a 3D direction-cosine model for non-paraxial geometry.
 
 Both classes support axial propagation and plotting helpers, and both can
 interact with spherical interfaces from `raylens.surface`.
@@ -44,6 +45,62 @@ Examples:
 
 import numpy as np
 import matplotlib.pyplot as plt
+
+__all__ = ["Ray", "Paraxial", "Exact"]
+
+
+def _normalize(v):
+    """Return normalized copy of vector ``v``."""
+    vv = np.array(v, dtype=float)
+    n = np.linalg.norm(vv)
+    if n == 0:
+        raise ValueError("vector must be non-zero")
+    return vv / n
+
+
+class Ray:
+    """A simple geometric 3D ray specified by point and direction."""
+
+    def __init__(self, xyz=(0, 0, 0), uvw=(0, 0, 1)):
+        """Initialize a geometric 3D ray.
+
+        Args:
+            xyz: Starting point.
+            uvw: Direction vector.
+        """
+        self.xyz = np.array(xyz, dtype=float)
+        self.uvw = _normalize(uvw)
+
+    def __str__(self):
+        """Describe self with an implicit direction-normalization check."""
+        a = "xyz=[%.3f,%.3f,%.3f]" % (self.xyz[0], self.xyz[1], self.xyz[2])
+        b = "uvw=[%.3f,%.3f,%.3f]" % (self.uvw[0], self.uvw[1], self.uvw[2])
+        length = np.linalg.norm(self.uvw)
+        return a + ", " + b + " norm=%.4f" % length
+
+    def __repr__(self):
+        """Return an unambiguous representation."""
+        a = "[%f,%f,%f]" % (self.xyz[0], self.xyz[1], self.xyz[2])
+        b = "[%f,%f,%f]" % (self.uvw[0], self.uvw[1], self.uvw[2])
+        return "Ray(" + a + ", " + b + ")"
+
+    def move(self, d, draw_zy=False, **kwargs):
+        """Advance the ray by path length ``d``.
+
+        Args:
+            d: Distance along current direction.
+            draw_zy: If True, draw segment in the ``z-y`` view.
+            **kwargs: Optional drawing kwargs forwarded to ``plt.plot``.
+        """
+        dest = self.xyz + d * self.uvw
+        if draw_zy:
+            plt.plot([self.xyz[2], dest[2]], [self.xyz[1], dest[1]], **kwargs)
+        self.xyz = dest
+
+    def reflect_from_plane(self, plane):
+        """Reflect the ray from a plane normal."""
+        normal = _normalize(plane.uvw)
+        self.uvw = _normalize(self.uvw - 2 * np.dot(self.uvw, normal) * normal)
 
 
 class Paraxial:

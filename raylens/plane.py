@@ -98,23 +98,82 @@ class Plane:
         p = _as_vector3(point, name="point")
         return abs(float(np.dot(p, self.uvw)) + self.D) <= tol
 
-    def draw_zy(self, ymin=0, ymax=1, zmin=0, zmax=1):
-        """Draw a clipped segment of the plane in the ``z-y`` view."""
+    def draw_zy(self, ymin=None, ymax=1, zmin=-np.inf, zmax=np.inf):
+        """Draw a clipped segment of the plane in the ``z-y`` view.
+
+        Defaults are symmetric about the optical axis (``y=0``) and unclipped
+        in ``z`` unless explicit limits are provided.
+        """
+        if ymin is None:
+            ymin = -ymax
+
+        if ymax < ymin:
+            ymin, ymax = ymax, ymin
+
         if self.uvw[2] != 0:
-            ymn = ymin
-            ymx = ymax
-            zmn = -(self.D + self.uvw[1] * ymin) / self.uvw[2]
-            zmx = -(self.D + self.uvw[1] * ymax) / self.uvw[2]
-            zmn = max(zmin, zmn)
-            zmx = min(zmax, zmx)
-            plt.plot([zmn, zmx], [ymn, ymx], "k")
+            y1 = float(ymin)
+            y2 = float(ymax)
+            z1 = float(-(self.D + self.uvw[1] * y1) / self.uvw[2])
+            z2 = float(-(self.D + self.uvw[1] * y2) / self.uvw[2])
+
+            t0 = 0.0
+            t1 = 1.0
+            if z2 != z1:
+                if np.isfinite(zmin):
+                    tz = (zmin - z1) / (z2 - z1)
+                    if z2 > z1:
+                        t0 = max(t0, tz)
+                    else:
+                        t1 = min(t1, tz)
+                if np.isfinite(zmax):
+                    tz = (zmax - z1) / (z2 - z1)
+                    if z2 > z1:
+                        t1 = min(t1, tz)
+                    else:
+                        t0 = max(t0, tz)
+            else:
+                if (np.isfinite(zmin) and z1 < zmin) or (np.isfinite(zmax) and z1 > zmax):
+                    return
+
+            if t1 < t0:
+                return
+
+            yc1 = y1 + t0 * (y2 - y1)
+            yc2 = y1 + t1 * (y2 - y1)
+            zc1 = z1 + t0 * (z2 - z1)
+            zc2 = z1 + t1 * (z2 - z1)
+            plt.plot([zc1, zc2], [yc1, yc2], "k")
             return
 
         if self.uvw[1] != 0:
-            ymn = -(self.D + self.uvw[2] * zmin) / self.uvw[1]
-            ymx = -(self.D + self.uvw[2] * zmax) / self.uvw[1]
-            ymn = max(ymn, ymin)
-            ymx = min(ymx, ymax)
-            zmn = zmin
-            zmx = zmax
-            plt.plot([zmn, zmx], [ymn, ymx], "k")
+            z1 = float(self.xyz[2] - 1.0 if not np.isfinite(zmin) else zmin)
+            z2 = float(self.xyz[2] + 1.0 if not np.isfinite(zmax) else zmax)
+            y1 = float(-(self.D + self.uvw[2] * z1) / self.uvw[1])
+            y2 = float(-(self.D + self.uvw[2] * z2) / self.uvw[1])
+
+            t0 = 0.0
+            t1 = 1.0
+            if y2 != y1:
+                ty = (ymin - y1) / (y2 - y1)
+                if y2 > y1:
+                    t0 = max(t0, ty)
+                else:
+                    t1 = min(t1, ty)
+
+                ty = (ymax - y1) / (y2 - y1)
+                if y2 > y1:
+                    t1 = min(t1, ty)
+                else:
+                    t0 = max(t0, ty)
+            else:
+                if y1 < ymin or y1 > ymax:
+                    return
+
+            if t1 < t0:
+                return
+
+            zc1 = z1 + t0 * (z2 - z1)
+            zc2 = z1 + t1 * (z2 - z1)
+            yc1 = y1 + t0 * (y2 - y1)
+            yc2 = y1 + t1 * (y2 - y1)
+            plt.plot([zc1, zc2], [yc1, yc2], "k")

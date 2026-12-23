@@ -47,6 +47,7 @@ Examples:
 """
 
 import numpy as np
+import matplotlib.pyplot as plt
 from raylens import surface, layout
 
 
@@ -1094,3 +1095,68 @@ class Aplanatic(Lens):
             R2 = z_image
 
         super().__init__(n_lens, R1, R2, vertex=vertex, D=D, auto_half_angle_deg=auto_half_angle_deg)
+
+
+class ThinLens(Simple):
+    """Geometric thin-lens adapter with a legacy two-surface call pattern."""
+
+    def __init__(self, xyz=(0, 0, 0), focal_length=10.0, diameter=10.0, thickness=1e-3):
+        """Initialize a thin lens from point ``xyz`` and focal length.
+
+        Args:
+            xyz: Lens center point (only ``xyz[1]`` and ``xyz[2]`` are used).
+            focal_length: Effective focal length.
+            diameter: Lens diameter used for stop clipping and drawing.
+            thickness: Synthetic spacing between surface 1 and 2 for
+                two-surface stepping compatibility.
+        """
+        self.xyz = np.array(xyz, dtype=float)
+        self.thickness = float(thickness)
+        super().__init__(f=float(focal_length), vertex=float(self.xyz[2]), D=float(diameter))
+
+    def distance(self, ray, which_surface=1):
+        """Return distance to selected lens plane.
+
+        Args:
+            ray: Ray with ``xyz`` and ``uvw`` attributes.
+            which_surface: ``1`` for front plane, otherwise back plane.
+        """
+        if not hasattr(ray, "xyz") or not hasattr(ray, "uvw"):
+            raise TypeError("ray must provide xyz and uvw attributes")
+
+        z_target = self.vertex if which_surface == 1 else self.vertex + self.thickness
+        direction = np.asarray(ray.uvw, dtype=float)
+        w = direction[2]
+        if abs(w) < 1e-12:
+            return np.inf
+        origin = np.asarray(ray.xyz, dtype=float)
+        return (z_target - origin[2]) / w
+
+    def refract(self, ray, which_surface=1):
+        """Return refracted direction using split paraxial lens power.
+
+        Args:
+            ray: Ray with ``xyz`` and ``uvw`` attributes.
+            which_surface: Surface selector used for split-power stepping.
+        """
+        if not hasattr(ray, "xyz") or not hasattr(ray, "uvw"):
+            raise TypeError("ray must provide xyz and uvw attributes")
+
+        point = np.asarray(ray.xyz, dtype=float)
+        direction = np.asarray(ray.uvw, dtype=float)
+        y_rel = point[1] - self.xyz[1]
+        slope = direction[1] / direction[2]
+        delta_slope = y_rel / self.EFL()
+        slope_out = slope - 0.5 * delta_slope if which_surface in (1, 2) else slope - delta_slope
+
+        z_sign = 1.0 if direction[2] >= 0 else -1.0
+        wz = z_sign / np.sqrt(1 + slope_out**2)
+        wy = slope_out * wz
+        return np.array([0.0, wy, wz])
+
+    def draw_zy(self):
+        """Draw lens in the ``z-y`` view using the optional ``xyz[1]`` offset."""
+        z = self.vertex
+        yc = self.xyz[1]
+        h = self.D / 2
+        plt.plot([z, z], [yc - h, yc + h], ":r")

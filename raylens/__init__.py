@@ -25,6 +25,8 @@ __all__ = [
     "SequentialSystem",
     "trace_paraxial",
     "trace_exact",
+    "plane",
+    "prism",
     "surface",
     "thin",
     "two_lenses",
@@ -40,6 +42,8 @@ __license__ = "MIT"
 __url__ = "https://github.com/scottprahl/raylens"
 
 from . import surface
+from . import plane
+from . import prism
 from . import thin
 from . import two_lenses
 from . import thick

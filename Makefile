@@ -7,7 +7,6 @@ UV              ?= uv
 RUN             := $(UV) run --extra dev
 RUN_DOCS        := $(UV) run --extra docs
 RUN_LITE        := $(UV) run --extra lite
-PYPROJECT       := pyproject.toml
 RM              ?= rm -f
 RMR             ?= rm -rf
 
@@ -25,8 +24,6 @@ LITE_CONFIG     := $(ROOT)/$(PACKAGE)/jupyter_lite_config.json
 PAGES_BRANCH    := gh-pages
 WORKTREE        := .gh-pages
 REMOTE          := origin
-
-# --- server config (override on CLI if needed) ---
 HOST            := 127.0.0.1
 PORT            := 8000
 
@@ -150,7 +147,7 @@ lite: lite-clean dist $(LITE_CONFIG)
 	@echo "==> Staging notebooks from docs -> $(STAGE_DIR)"
 	@$(RMR) "$(STAGE_DIR)"
 	@mkdir -p "$(STAGE_DIR)"
-	cp $(NOTEBOOK_TARGETS) "$(STAGE_DIR)"
+	cp "$(DOCS_DIR)"/*ipynb "$(STAGE_DIR)"
 	$(RUN) jupyter nbconvert --clear-output --inplace "$(STAGE_DIR)"/*.ipynb; \
 
 	@echo "==> Building JupyterLite"

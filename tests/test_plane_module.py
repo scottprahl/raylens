@@ -9,8 +9,7 @@ matplotlib.use("Agg")
 import numpy as np
 import matplotlib.pyplot as plt
 
-from raylens import exact, plane
-from raylens.legacy.raytrace_basics import Ray as LegacyRay
+from raylens import exact, plane, ray
 
 
 def test_plane_normalization_and_repr():
@@ -22,17 +21,17 @@ def test_plane_normalization_and_repr():
     assert repr(p).startswith("Plane([")
 
 
-def test_plane_distance_supports_legacy_and_exact_rays():
-    """distance() should work for both legacy and exact ray objects."""
+def test_plane_distance_supports_ray_and_exact_rays():
+    """distance() should work for both geometric and exact ray objects."""
     p = plane.Plane(xyz=(0.0, 0.0, 5.0), uvw=(0.0, 0.0, 1.0))
 
-    legacy = LegacyRay(xyz=(0.0, 1.0, 1.0), uvw=(0.0, 0.0, 1.0))
-    assert np.isclose(p.distance(legacy), 4.0)
+    geom = ray.Ray(xyz=(0.0, 1.0, 1.0), uvw=(0.0, 0.0, 1.0))
+    assert np.isclose(p.distance(geom), 4.0)
 
     exact_ray = exact.Exact(xyz=(0.0, 1.0, 1.0), uvw=(0.0, 0.0, 1.0))
     assert np.isclose(p.distance(exact_ray), 4.0)
 
-    parallel = LegacyRay(xyz=(0.0, 1.0, 1.0), uvw=(1.0, 0.0, 0.0))
+    parallel = ray.Ray(xyz=(0.0, 1.0, 1.0), uvw=(1.0, 0.0, 0.0))
     assert p.distance(parallel) == np.inf
 
 
@@ -52,3 +51,23 @@ def test_plane_is_in_plane_and_draw_zy(monkeypatch):
     p2.draw_zy(ymin=-10.0, ymax=10.0, zmin=0.0, zmax=4.0)
     assert np.allclose(calls[-1][0][0], [0.0, 4.0])
     assert np.allclose(calls[-1][0][1], [3.0, 3.0])
+
+
+def test_plane_draw_zy_defaults_are_symmetric_and_unclipped(monkeypatch):
+    """draw_zy(ymax=...) should use y=[-ymax,+ymax] and no default z clipping."""
+    calls = []
+    monkeypatch.setattr(plt, "plot", lambda *args, **kwargs: calls.append((args, kwargs)))
+
+    # A slightly tilted mirror centered at z=3 should be offset at both ends.
+    p = plane.Plane(
+        xyz=(0.0, 0.0, 3.0),
+        uvw=(0.0, np.sin(-1.0 * np.pi / 180.0), np.cos(-1.0 * np.pi / 180.0)),
+    )
+    p.draw_zy(ymax=10.0)
+
+    assert calls
+    z_drawn = np.asarray(calls[-1][0][0], dtype=float)
+    y_drawn = np.asarray(calls[-1][0][1], dtype=float)
+    assert np.allclose(y_drawn, [-10.0, 10.0], atol=1e-12)
+    assert np.allclose(z_drawn[0] + z_drawn[1], 6.0, atol=1e-8)
+    assert z_drawn[0] < 3.0 < z_drawn[1]

@@ -17,6 +17,8 @@ def test_root_namespace_exports():
         "exact",
         "plotting",
         "legacy",
+        "plane",
+        "prism",
         "surface",
         "thin",
         "thick",
@@ -31,7 +33,7 @@ def test_root_namespace_exports():
 
 def test_subnamespace_exports():
     """Subnamespaces should expose the documented symbols."""
-    assert {"Exact", "SequentialSystem", "trace_exact"} == set(exact.__all__)
+    assert {"Exact", "Plane", "Prism", "SequentialSystem", "trace_exact"} == set(exact.__all__)
     assert "trace_paraxial" in paraxial.__all__
     assert "SequentialSystem" in paraxial.__all__
     assert {"Optical", "Spherical", "Thin", "Object", "Stop", "draw_arrow"} == set(plotting.__all__)

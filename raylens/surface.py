@@ -53,7 +53,7 @@ Examples:
 import numpy as np
 import matplotlib.pyplot as plt
 
-__all__ = ["draw_arrow", "Spherical", "Stop", "Object"]
+__all__ = ["draw_arrow", "Spherical", "Sphere", "Stop", "Object"]
 
 
 def draw_arrow(x0, y0, xf, yf):
@@ -290,6 +290,83 @@ class Spherical:
         tpc = (1 - self.mu) / self.R * invariant / (2 * self.n_i)
         dc = B_chief * i_axial * i_chief + 0.5 * (u_chief_prime**2 - u_chief**2)
         return np.array([tsc, cc, tac, tpc, dc])
+
+
+class Sphere:
+    """Geometric sphere helper for exact-ray intersection examples."""
+
+    def __init__(self, xyz=(0, 0, 0), R=1.0, n=1.0):
+        """Initialize a sphere.
+
+        Args:
+            xyz: Center of the sphere.
+            R: Sphere radius.
+            n: Refractive index placeholder kept for compatibility.
+        """
+        self.xyz = np.array(xyz, dtype=float)
+        self.radius = float(R)
+        self.n = float(n)
+
+    def __str__(self):
+        """Return a compact human-readable representation."""
+        a = "center=[%.3f,%.3f,%.3f]" % (self.xyz[0], self.xyz[1], self.xyz[2])
+        b = ", radius = %f" % self.radius
+        return a + b
+
+    def __repr__(self):
+        """Return an unambiguous representation."""
+        a = "[%f,%f,%f]" % (self.xyz[0], self.xyz[1], self.xyz[2])
+        return "Sphere(" + a + ", %f)" % self.radius
+
+    def unit_normal_at(self, point):
+        """Return outward unit normal at a point on the sphere."""
+        p = np.asarray(point, dtype=float)
+        diff = p - self.xyz
+        mag = np.linalg.norm(diff)
+        if mag == 0:
+            raise ValueError("point must not equal sphere center")
+        return diff / mag
+
+    def distance(self, ray):
+        """Return nearest positive intersection distance with ``ray``.
+
+        The ray must provide ``xyz`` and ``uvw`` attributes.
+        """
+        if not hasattr(ray, "xyz") or not hasattr(ray, "uvw"):
+            raise TypeError("ray must provide xyz and uvw attributes")
+
+        origin = np.asarray(ray.xyz, dtype=float)
+        direction = np.asarray(ray.uvw, dtype=float)
+        os_vec = origin - self.xyz
+        b = 2 * np.dot(direction, os_vec)
+        c = np.dot(os_vec, os_vec) - self.radius * self.radius
+
+        disc = b * b - 4 * c
+        if disc < 0:
+            return np.inf
+
+        root = np.sqrt(disc)
+        d1 = (-b - root) / 2
+        d2 = (-b + root) / 2
+
+        if d1 > 1e-6:
+            return d1
+        if d2 > 1e-6:
+            return d2
+        return np.inf
+
+    def draw_zy(self, ymax=np.inf, side="both"):
+        """Draw sphere cross section in the ``z-y`` plane."""
+        rr = np.sqrt(self.radius**2 - self.xyz[0] ** 2)
+        yy = min(ymax, rr)
+        y = np.linspace(-yy, yy, 50)
+        r = rr**2 - (y - self.xyz[1]) ** 2
+        np.place(r, r < 0, 0)
+        z = np.sqrt(r)
+        if side in ("both", "right"):
+            plt.plot(z + self.xyz[2], y, "k")
+        if side in ("both", "left"):
+            plt.plot(-z + self.xyz[2], y, "k")
 
 
 class Stop:
