@@ -1,4 +1,4 @@
-"""Third-order aberrations of any lens with two spherical surfaces."""
+"""Third-order aberrations of lenses with two spherical surfaces, and of mirrors."""
 
 # the lens classes supply the surfaces and the first-order properties
 # pylint: disable=no-member
@@ -64,11 +64,17 @@ class ThirdOrder:
             z_object:  object distance from vertex           [mm]
             h_lens:    height of ray at lens                 [mm]
         """
-        return h_lens * self._rays(z_object)[1][2]
+        return h_lens * self._rays(z_object)[1][-1]
 
-    def _surface_aberrations(self, z_object, h_lens, H, seidel=False):
+    def _unit_aberrations(self, z_object):
+        """Return the sum of the aberrations of all surfaces, for h_lens=1 and H=1."""
+        y_a, u_a, y_c, u_c = self._rays(z_object)
+        total = self.front_surface().aberrations(y_a[0], u_a[0], y_c[0], u_c[0])
+        return total + self.back_surface().aberrations(y_a[1], u_a[1], y_c[1], u_c[1])
+
+    def _scaled_aberrations(self, z_object, h_lens, H, seidel=False):
         """
-        Return the transverse aberrations as a sum over the two surfaces [mm].
+        Return the transverse aberrations as a sum over all surfaces [mm].
 
         Args:
             z_object:  object distance from vertex           [mm]
@@ -80,10 +86,7 @@ class ThirdOrder:
             [TSC,CC,TAC,TPC,DC]                              [mm]
         """
         # the rays have unit heights because h_lens and H may be zero
-        y_a, u_a, y_c, u_c = self._rays(z_object)
-        total = self.front_surface().aberrations(y_a[0], u_a[0], y_c[0], u_c[0])
-        total = total + self.back_surface().aberrations(y_a[1], u_a[1], y_c[1], u_c[1])
-
+        total = self._unit_aberrations(z_object)
         factor = self._seidel_factor(z_object, h_lens) if seidel else 1
         powers = (h_lens**3, h_lens**2 * H, h_lens * H**2, h_lens * H**2, H**3)
         return [factor * a * p for a, p in zip(total, powers)]
@@ -101,7 +104,7 @@ class ThirdOrder:
             h_lens:    height of ray at lens                 [mm]
             seidel:    whether to return Seidel coefficients
         """
-        return self._surface_aberrations(z_object, h_lens, 0, seidel)[0]
+        return self._scaled_aberrations(z_object, h_lens, 0, seidel)[0]
 
     def CC(self, z_object, h_lens, H, seidel=False):
         """
@@ -113,7 +116,7 @@ class ThirdOrder:
             H:         distance to axis in image plane       [mm]
             seidel:    whether to return Seidel coefficients
         """
-        return self._surface_aberrations(z_object, h_lens, H, seidel)[1]
+        return self._scaled_aberrations(z_object, h_lens, H, seidel)[1]
 
     def TAC(self, z_object, h_lens, H, seidel=False):
         """
@@ -125,7 +128,7 @@ class ThirdOrder:
             H:         distance to axis in image plane       [mm]
             seidel:    whether to return Seidel coefficients
         """
-        return self._surface_aberrations(z_object, h_lens, H, seidel)[2]
+        return self._scaled_aberrations(z_object, h_lens, H, seidel)[2]
 
     def TPC(self, z_object, h_lens, H, seidel=False):
         """
@@ -137,7 +140,7 @@ class ThirdOrder:
             H:         distance to axis in image plane       [mm]
             seidel:    whether to return Seidel coefficients
         """
-        return self._surface_aberrations(z_object, h_lens, H, seidel)[3]
+        return self._scaled_aberrations(z_object, h_lens, H, seidel)[3]
 
     def DC(self, z_object, h_lens, H, seidel=False):
         """
@@ -149,7 +152,7 @@ class ThirdOrder:
             H:         distance to axis in image plane       [mm]
             seidel:    whether to return Seidel coefficients
         """
-        return self._surface_aberrations(z_object, h_lens, H, seidel)[4]
+        return self._scaled_aberrations(z_object, h_lens, H, seidel)[4]
 
     def SC(self, z_object, h_lens):
         """

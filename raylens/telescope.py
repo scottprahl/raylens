@@ -235,8 +235,8 @@ class Newtonian(Telescope):
             raise ValueError("The offset must be positive and less than the focal length of the primary mirror")
 
     def primary(self):
-        """Return a spherical mirror with the focal length and the diameter of the primary mirror."""
-        return mirror.Spherical(-2 * self.f_objective, vertex=self.vertex, D=self.D)
+        """Return the parabolic primary mirror."""
+        return mirror.Parabolic(self.f_objective, vertex=self.vertex, D=self.D)
 
     def field_of_view(self, field_stop):
         """

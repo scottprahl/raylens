@@ -11,6 +11,7 @@ functions from the modules below.
 .. automodapi:: raylens.surface
 
 .. automodapi:: raylens.mirror
+   :inherited-members:
 
 .. automodapi:: raylens.plane
 

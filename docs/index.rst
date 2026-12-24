@@ -6,6 +6,7 @@
 
    01-surface.ipynb
    02-mirror.ipynb
+   02b-mirror-aberrations.ipynb
 
 .. toctree::
    :caption: Lenses

@@ -30,6 +30,9 @@ Changelog
 * add classic and infinity-corrected microscopes in ``raylens.microscope``, and a notebook that shows how they are used
 * add a notebook on the aberrations of thick lenses
 * allow a height and a stop position in ``TchC()``, because moving the stop gives a thin lens lateral color
+* add third-order aberrations, blurs, ``aberrations_with_stop()``, and ``natural_stop()`` to mirrors, and a notebook that shows them; the old ``aberrations()`` of a mirror is now ``surface_aberrations()``
+* add ``mirror.Conic`` and ``mirror.Parabolic``, and ``reflect_exact()`` for exact rays
+* return a parabolic mirror from ``Newtonian.primary()``
 * return diopters from ``power()`` in all modules, as thin lenses did; it was 1/mm for surfaces, mirrors, thick lenses, and pairs of lenses
 * describe all lengths in mm
 * swap ``z`` and ``y`` in the description of a ``Paraxial`` ray, which were reversed

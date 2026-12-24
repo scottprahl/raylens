@@ -3,9 +3,6 @@ Ideas for later versions
 more elements
     lens objects instead of functions in two_lenses.py
 
-mirrors
-    aberrations
-
 graphs
     transverse aberration as a function of tan(u)
     dotted line for the marginal ray
