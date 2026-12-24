@@ -30,8 +30,8 @@
    :target: https://raylens.readthedocs.io
    :alt: Docs
 
-.. |doi-badge| image:: https://img.shields.io/badge/DOI-not%20assigned-4c1
-   :target: https://github.com/scottprahl/raylens/blob/main/CITATION.cff
+.. |doi-badge| image:: https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25614685-4c1
+   :target: https://doi.org/10.5281/zenodo.25614685
    :alt: DOI
 
 .. |lite-badge| image:: https://img.shields.io/badge/try-JupyterLite-4c1.svg

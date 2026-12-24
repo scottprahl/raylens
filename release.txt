@@ -43,7 +43,7 @@ Releasing a new version (X.Y.Z)
   open https://github.com/scottprahl/raylens/actions
   open https://pypi.org/project/raylens/
   open https://app.readthedocs.org/projects/raylens/builds/
-  open "https://zenodo.org/search?q=raylens"
+  open https://doi.org/10.5281/zenodo.25614685
   open https://scottprahl.github.io/raylens/
 
 # 12. wait for feedstock update, and check that its minimum python and
