@@ -42,6 +42,8 @@ class ThirdOrder:
             y_axial, u_axial, y_chief, u_chief
             with heights at both surfaces, and slopes in front of, in, and behind the lens
         """
+        if np.ndim(z_object) == 0 and z_object == 0:
+            raise ValueError("Aberrations need an axial ray with a height at the front vertex, so z_object cannot be 0")
 
         def trace(y, u):
             """Return the heights and slopes of a ray."""

@@ -24,6 +24,7 @@ Changelog
 * fix ``astigmatic_blur_location()``, which was not halfway between the sagittal and tangential foci
 * add third-order aberrations, axial and lateral color, blurs, ``aberrations_with_stop()``, and ``natural_stop()`` to thick lenses
 * raise ``ValueError`` in ``natural_stop()`` if no position of the stop eliminates coma, instead of returning a wrong position
+* add ``thick.Amici`` and ``thick.Bravais`` lenses, and ``two_lenses.bravais()``
 * add a notebook on the aberrations of thick lenses
 * allow a height and a stop position in ``TchC()``, because moving the stop gives a thin lens lateral color
 * return diopters from ``power()`` in all modules, as thin lenses did; it was 1/mm for surfaces, mirrors, thick lenses, and pairs of lenses

@@ -56,3 +56,24 @@ def aplanatic_index(f, z_object):
             "No aplanatic lens for f=%g and z_object=%g because its index would be %.3f" % (f, z_object, n_lens)
         )
     return n_lens, is_concentric
+
+
+def two_powers(m, s, gap, s_image):
+    """
+    Return the powers of two surfaces or thin lenses that form a given image.
+
+    All distances are divided by the index of refraction.
+
+    Args:
+        m: transverse magnification
+        s: position of the object relative to the first surface
+        gap: distance between the surfaces
+        s_image: position of the image relative to the second surface
+    """
+    if gap <= 0:
+        raise ValueError("The distance between the two surfaces must be positive")
+    if m == 0:
+        raise ValueError("The magnification cannot be zero")
+    if s == 0 or s_image == 0:
+        raise ValueError("The object and the image cannot be on a surface")
+    return (m * s - m * gap - s_image) / (m * s * gap), (gap - m * s + s_image) / (gap * s_image)

@@ -63,9 +63,9 @@ import matplotlib.patches
 
 from raylens import surface, layout
 from raylens._third_order import ThirdOrder
-from raylens._paraxial_math import add_powers, aplanatic_index, conjugate, divide, magnification
+from raylens._paraxial_math import add_powers, aplanatic_index, conjugate, divide, magnification, two_powers
 
-__all__ = ["Lens", "back_radius", "ComaFree", "MinSpherical", "Aplanatic", "Thorlabs"]
+__all__ = ["Lens", "back_radius", "ComaFree", "MinSpherical", "Aplanatic", "Amici", "Bravais", "Thorlabs"]
 
 
 class Lens(ThirdOrder):
@@ -377,6 +377,84 @@ class Aplanatic(Lens):
             R1 = z_object / (n_lens + 1)
             R2 = z_object / n_lens - t
         super().__init__(n_lens, R1, R2, t, vertex=vertex)
+
+
+class Amici(Lens):
+    """
+    Amici lens, a hyperhemisphere with its flat face toward the object.
+
+    The object is at the aplanatic point of the spherical face, so that face
+    adds no spherical aberration, coma, or astigmatism.  The virtual image is
+    magnified by n_lens**2 when the object touches the flat face.
+
+    See Mahajan, Optical Imaging and Aberrations, problems 1.16 and 5.11, and
+    Smith, Modern Optical Engineering, figure 17.9.
+    """
+
+    def __init__(self, n_lens, R, z_object=0, n_before=1, vertex=0):
+        """
+        Create an Amici lens with a spherical face of radius R.
+
+        The object may touch the flat face, or be some distance in front of
+        it.  Use n_before for the index of the immersion oil between them.  The
+        flat face adds no aberrations when the oil matches the lens.
+
+        Args:
+            n_lens (float): Refractive index of the lens material.
+            R (float): Radius of the spherical face, which is positive.
+            z_object (float): Object distance from the flat face, zero or negative.
+            n_before (float): Refractive index between the object and the lens.
+            vertex (float): Position of the flat face on the optical axis.
+        """
+        if R <= 0:
+            raise ValueError("The radius of an Amici lens must be positive")
+        if z_object > 0:
+            raise ValueError("The object must be in front of an Amici lens")
+        # the flat face moves the object to z_object * n_lens / n_before
+        t = R + R / n_lens + z_object * n_lens / n_before
+        if t <= 0:
+            raise ValueError("The object is too far from the flat face of the Amici lens")
+        # angle at the center of the sphere from the back vertex to the edge of the flat face
+        self._edge = np.arccos((R - t) / R)
+        super().__init__(n_lens, np.inf, -R, t, n_before=n_before, vertex=vertex, D=2 * R * np.sin(self._edge))
+
+    def polygon(self):
+        """
+        Create a lens polygon in the zy-plane.
+
+        Returns:
+            a polygon to attach to an axis
+        """
+        # the closing line is the flat face
+        theta = np.linspace(-self._edge, self._edge, 61)
+        R = -self.R2
+        pts = np.transpose([self.vertex + self.t - R + R * np.cos(theta), R * np.sin(theta)])
+        return matplotlib.patches.Polygon(pts, closed=True, facecolor="blue", alpha=0.1)
+
+
+class Bravais(Lens):
+    """
+    Bravais lens, which has its image at the same place as its object.
+
+    It changes the size of an image formed by another lens without moving it.
+    See `raylens.two_lenses.bravais` for a pair of thin lenses.
+    """
+
+    def __init__(self, n_lens, m, t, z_object, vertex=0):
+        """
+        Create a Bravais lens in air.
+
+        Args:
+            n_lens (float): Refractive index of the lens material.
+            m (float): Transverse magnification.
+            t (float): Center thickness of the lens.
+            z_object (float): Position of the object and the image relative to
+                the front vertex.  It is positive (a virtual object) when the
+                lens is in front of the image formed by another lens.
+            vertex (float): Position of the front vertex on the optical axis.
+        """
+        phi1, phi2 = two_powers(m, z_object, t / n_lens, z_object - t)
+        super().__init__(n_lens, divide(n_lens - 1, phi1), divide(1 - n_lens, phi2), t, vertex=vertex)
 
 
 thorlabs_singlet_dict = {

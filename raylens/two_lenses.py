@@ -34,13 +34,18 @@ Examples:
         m_a = two_lenses.axial_magnification(f1, f2, d, z_object)
         print(z_image, m_t, m_a)
 
+    Change the size of an image, but not its position::
+
+        f1, f2 = two_lenses.bravais(m=1.5, d=20.0, z_object=100.0)
+        print(f1, f2, two_lenses.image_distance(f1, f2, 20.0, 100.0))
+
     Retrieve the six cardinal points::
 
         pts = two_lenses.cardinal_points(f1, f2, d)
         print(pts)
 """
 
-from raylens._paraxial_math import add_powers, conjugate, divide, magnification
+from raylens._paraxial_math import add_powers, conjugate, divide, magnification, two_powers
 
 __all__ = [
     "power",
@@ -53,6 +58,7 @@ __all__ = [
     "object_distance",
     "transverse_magnification",
     "axial_magnification",
+    "bravais",
 ]
 
 
@@ -227,3 +233,23 @@ def axial_magnification(f1, f2, d, z_object):
         axial magnification of image           [-]
     """
     return transverse_magnification(f1, f2, d, z_object) ** 2
+
+
+def bravais(m, d, z_object):
+    """
+    Focal lengths of a Bravais system, which has its image at the same place as its object.
+
+    The object is usually the image formed by another lens.  It is virtual
+    (z_object > 0) when the Bravais system is in front of that image.
+    See Smith, Modern Optical Engineering, section 13.9.
+
+    Args:
+        m:         transverse magnification    [-]
+        d:         separation between lenses   [mm]
+        z_object:  location of object and image relative to first lens  [mm]
+
+    Returns:
+        f1, f2:    focal lengths of the first and second lens  [mm]
+    """
+    phi1, phi2 = two_powers(m, z_object, d, z_object - d)
+    return divide(1, phi1), divide(1, phi2)
