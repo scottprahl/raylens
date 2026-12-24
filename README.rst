@@ -336,7 +336,7 @@ Citation
 
 If you use ``raylens`` in academic, instructional, or applied technical work, please cite:
 
-Prahl, S. (2026). *raylens: Paraxial and exact ray tracing for spherical optics* (Version 0.5.0) [Computer software]. https://github.com/scottprahl/raylens
+Prahl, S. (2026). *raylens: Paraxial and exact ray tracing for spherical optics* (Version 0.5.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25614685
 
 BibTeX
 ~~~~~~
@@ -348,16 +348,25 @@ BibTeX
      title     = {raylens: Paraxial and exact ray tracing for spherical optics},
      year      = {2026},
      version   = {0.5.0},
-     url       = {https://github.com/scottprahl/raylens}
+     doi       = {10.5281/zenodo.25614685},
+     url       = {https://github.com/scottprahl/raylens},
+     publisher = {Zenodo}
    }
 
+Citing an earlier version
+~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Support
--------
+The DOI above always resolves to the newest release.  Zenodo also assigns a separate DOI
+to each release.  To cite the version that you used:
 
-Issues and feature requests:
+1. Find your version with ``print(raylens.__version__)``.
+2. Open the `Zenodo record <https://doi.org/10.5281/zenodo.25614685>`_ and select that
+   version from the list of versions.
+3. In the citation above, replace the version, the year, and the DOI with those shown on
+   that page.
 
-- https://github.com/scottprahl/raylens/issues
+For example, version 0.5.0 was released in 2026 and its DOI is
+`10.5281/zenodo.25614686 <https://doi.org/10.5281/zenodo.25614686>`_.
 
 
 License
