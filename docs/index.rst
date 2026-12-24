@@ -33,6 +33,7 @@
 
    07-telescopes.ipynb
    08-eyepieces.ipynb
+   09-microscopes.ipynb
 
 .. toctree::
    :caption: Ray Tracing

@@ -21,6 +21,7 @@ def test_root_namespace_exports():
         "two_lenses",
         "telescope",
         "eyepiece",
+        "microscope",
         "SequentialSystem",
         "trace_paraxial",
         "trace_exact",

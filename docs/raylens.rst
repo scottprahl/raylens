@@ -32,6 +32,9 @@ functions from the modules below.
 .. automodapi:: raylens.eyepiece
    :inherited-members:
 
+.. automodapi:: raylens.microscope
+   :inherited-members:
+
 .. automodapi:: raylens.layout
 
 .. automodapi:: raylens.paraxial.api

@@ -6,7 +6,7 @@ Key exports:
 
 - Core optical models re-exported from the package root:
   `surface`, `thin`, `thick`, `mirror`, `two_lenses`, `telescope`,
-  `eyepiece`.
+  `eyepiece`, `microscope`.
 - Ray primitive: `Paraxial`.
 - Typed/dataclass API: `TraceInput`, `TraceResult`, `AberrationInput`,
   `SphericalSurfaceSpec`, `ThinLensSpec`, `ThickLensSpec`.
@@ -15,7 +15,7 @@ Key exports:
 - Shared sequential entry points: `SequentialSystem`, `trace_paraxial`.
 """
 
-from .. import eyepiece, mirror, surface, telescope, thick, thin, two_lenses
+from .. import eyepiece, microscope, mirror, surface, telescope, thick, thin, two_lenses
 from ..ray import Paraxial
 from ..sequential import SequentialSystem, trace_paraxial
 from .api import aberrations, make_surface, make_thick_lens, make_thin_lens, yu_raytrace
@@ -29,6 +29,7 @@ __all__ = [
     "two_lenses",
     "telescope",
     "eyepiece",
+    "microscope",
     "Paraxial",
     "SequentialSystem",
     "TraceInput",

@@ -27,6 +27,7 @@ Changelog
 * add ``thick.Amici`` and ``thick.Bravais`` lenses, and ``two_lenses.bravais()``
 * add Galilean and Newtonian telescopes in ``raylens.telescope``, and a notebook that shows how they are used
 * add Huygens and Ramsden eyepieces in ``raylens.eyepiece``, and a notebook that compares them and shows how to remove their coma
+* add classic and infinity-corrected microscopes in ``raylens.microscope``, and a notebook that shows how they are used
 * add a notebook on the aberrations of thick lenses
 * allow a height and a stop position in ``TchC()``, because moving the stop gives a thin lens lateral color
 * return diopters from ``power()`` in all modules, as thin lenses did; it was 1/mm for surfaces, mirrors, thick lenses, and pairs of lenses
