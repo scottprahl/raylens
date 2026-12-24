@@ -94,8 +94,11 @@ def test_thorlabs(capsys):
     """Every lens in the catalog has about the focal length implied by its radii."""
     lens = thick.Thorlabs("LA1509")
     assert np.isclose(lens.EFL(), 51.5 / 0.5168)
-    lens.list()
-    assert len(capsys.readouterr().out.splitlines()) == len(thick.thorlabs_singlet_dict)
+    thick.Thorlabs.list()
+    lines = capsys.readouterr().out.splitlines()
+    assert len(lines) == len(thick.thorlabs_singlet_dict)
+    assert "LA1254 " in "".join(lines)
+    assert next(line for line in lines if line.startswith("LBF254-050")).endswith("best form")
     with pytest.raises(ValueError, match="LA0000"):
         thick.Thorlabs("LA0000")
 
@@ -110,7 +113,6 @@ def test_longitudinal_aberrations():
     assert np.isclose(lens.PC(z, h, H), lens.TPC(z, h, H) / slope)
     assert np.isclose(lens.tangential_curvature(z, h, H), lens.PC(z, h, H) + 3 * lens.AC(z, h, H))
     assert np.isclose(lens.CC3(z, h, H), 3 * lens.CC(z, h, H))
-    assert np.isclose(lens.SchC(z, h), lens.TSchC(z, h) / slope)
     assert lens.TchC(z, h) == 0
 
 

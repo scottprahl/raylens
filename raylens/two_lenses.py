@@ -40,6 +40,8 @@ Examples:
         print(pts)
 """
 
+from raylens._paraxial_math import add_powers, conjugate, divide, magnification
+
 __all__ = [
     "power",
     "EFL",
@@ -52,6 +54,11 @@ __all__ = [
     "transverse_magnification",
     "axial_magnification",
 ]
+
+
+def _matrix(f1, f2, d):
+    """Return the elements of the matrix from the first to the second lens."""
+    return 1 - d / f1, d, -power(f1, f2, d), 1 - d / f2
 
 
 def power(f1, f2, d):
@@ -68,7 +75,7 @@ def power(f1, f2, d):
     """
     phi1 = 1 / f1
     phi2 = 1 / f2
-    return phi1 + phi2 - d * phi1 * phi2
+    return add_powers(phi1, phi2, -d * phi1 * phi2)
 
 
 def EFL(f1, f2, d):
@@ -83,7 +90,7 @@ def EFL(f1, f2, d):
     Returns:
         effective focal length of both lenses  [m]
     """
-    return 1 / power(f1, f2, d)
+    return divide(1, power(f1, f2, d))
 
 
 def BFL(f1, f2, d):
@@ -98,11 +105,7 @@ def BFL(f1, f2, d):
     Returns:
         back focal length from second lens     [m]
     """
-    phi1 = 1 / f1
-    phi = power(f1, f2, d)
-    delta_star = -phi1 / phi * d
-    efl = 1 / phi
-    return delta_star + efl
+    return divide(1 - d / f1, power(f1, f2, d))
 
 
 def FFL(f1, f2, d):
@@ -117,11 +120,7 @@ def FFL(f1, f2, d):
     Returns:
         front focal length from first lens     [m]
     """
-    phi2 = 1 / f2
-    phi = power(f1, f2, d)
-    delta = phi2 / phi * d
-    efl = 1 / phi
-    return delta - efl
+    return -divide(1 - d / f2, power(f1, f2, d))
 
 
 def hiatus(f1, f2, d):
@@ -136,12 +135,8 @@ def hiatus(f1, f2, d):
     Returns:
         separation between principal planes    [m]
     """
-    phi1 = 1 / f1
-    phi2 = 1 / f2
-    phi = power(f1, f2, d)
-    delta = phi2 / phi * d
-    delta_star = -phi1 / phi * d
-    return d - delta + delta_star
+    _, _, pp1, pp2, _, _ = cardinal_points(f1, f2, d)
+    return pp2 - pp1
 
 
 def cardinal_points(f1, f2, d):
@@ -157,11 +152,10 @@ def cardinal_points(f1, f2, d):
         [Front focal point, front face of lens, first principal plane,
         second principal plane, back face of lens, back focal point]
     """
-    efl = EFL(f1, f2, d)
-    bfl = BFL(f1, f2, d)
-    ffl = FFL(f1, f2, d)
-    sep = hiatus(f1, f2, d)
-    return [ffl, 0, ffl + efl, ffl + efl + sep, d, d + bfl]
+    phi = power(f1, f2, d)
+    pp1 = divide(d / f2, phi)
+    pp2 = d - divide(d / f1, phi)
+    return [FFL(f1, f2, d), 0, pp1, pp2, d, d + BFL(f1, f2, d)]
 
 
 def image_distance(f1, f2, d, z_object):
@@ -177,11 +171,7 @@ def image_distance(f1, f2, d, z_object):
     Returns:
         image position relative to first lens  [m]
     """
-    phi1 = 1 / f1
-    phi2 = 1 / f2
-    z1p = 1 / (phi1 + 1 / z_object)
-    z2p = 1 / (phi2 + 1 / (z1p - d))
-    return z2p + d
+    return d + conjugate(*_matrix(f1, f2, d), -z_object)
 
 
 def object_distance(f1, f2, d, z_image):
@@ -197,9 +187,8 @@ def object_distance(f1, f2, d, z_image):
     Returns:
         object position relative to first lens [m]
     """
-    numer = f1 * (d**2 - d * z_image + f2 * z_image)
-    denom = -(d**2) + f1 * f2 - (f1 + f2) * z_image + d * (f1 + z_image)
-    return numer / denom
+    a, b, c, dd = _matrix(f1, f2, d)
+    return -conjugate(dd, b, c, a, z_image - d)
 
 
 def transverse_magnification(f1, f2, d, z_object):
@@ -215,8 +204,8 @@ def transverse_magnification(f1, f2, d, z_object):
     Returns:
         transverse magnification of image      [-]
     """
-    mag = f1 * f2 / (f2 * z_object - d * (f1 + z_object) + f1 * (f2 + z_object))
-    return mag
+    _, _, c, dd = _matrix(f1, f2, d)
+    return magnification(c, dd, -z_object)
 
 
 def axial_magnification(f1, f2, d, z_object):

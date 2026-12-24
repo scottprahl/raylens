@@ -49,6 +49,7 @@ Examples:
 import numpy as np
 import matplotlib.pyplot as plt
 from raylens import surface, layout
+from raylens._paraxial_math import add_powers, aplanatic_index, divide, magnification
 
 
 class Lens:
@@ -160,11 +161,11 @@ class Lens:
         """Return the optical power [diopters]."""
         phi1 = (self.n_lens - self.n_before) / self.R1
         phi2 = (self.n_after - self.n_lens) / self.R2
-        return 1000 * (phi1 + phi2)
+        return 1000 * add_powers(phi1, phi2)
 
     def EFL(self):
         """Return the effective focal length [mm]."""
-        return 1000 / self.power()
+        return divide(1000, self.power())
 
     def BFL(self):
         """Return the back focal length [mm]."""
@@ -194,7 +195,7 @@ class Lens:
             z_object:  object distance from vertex  [mm]
 
         """
-        return self.n_after / (1 / self.EFL() + self.n_before / z_object)
+        return divide(self.n_after, 1 / self.EFL() + divide(self.n_before, z_object))
 
     def object_distance(self, z_image):
         """
@@ -204,11 +205,11 @@ class Lens:
             z_image:   image distance from vertex   [mm]
 
         """
-        return self.n_before / (self.n_after / z_image - 1 / self.EFL())
+        return -divide(self.n_before, 1 / self.EFL() - divide(self.n_after, z_image))
 
     def shape(self):
         """Return the Coddington shape factor [-]."""
-        return (1 / self.R2 + 1 / self.R1) / (1 / self.R1 - 1 / self.R2)
+        return divide(1 / self.R2 + 1 / self.R1, 1 / self.R1 - 1 / self.R2)
 
     def position(self, z_object):
         """
@@ -218,7 +219,7 @@ class Lens:
             z_object:  object distance from vertex  [mm]
         """
         z_image = self.image_distance(z_object)
-        return (1 / z_image + 1 / z_object) / (1 / z_object - 1 / z_image)
+        return divide(1 / z_image + 1 / z_object, 1 / z_object - 1 / z_image)
 
     def transverse_magnification(self, z_object):
         """
@@ -228,7 +229,7 @@ class Lens:
             z_object:  object distance from vertex  [mm]
 
         """
-        return (self.image_distance(z_object) / self.n_after) / (z_object / self.n_before)
+        return magnification(-1 / self.EFL(), 1, -z_object / self.n_before)
 
     def longitudinal_magnification(self, z_object):
         """
@@ -251,6 +252,56 @@ class Lens:
         z_image = self.image_distance(z_object)
         return -h_lens / z_image
 
+    def _finite_image(self, z_object):
+        """Return the image distance, or raise an error if it is infinite."""
+        z_image = self.image_distance(z_object)
+        if np.ndim(z_image) == 0 and np.isinf(z_image):
+            raise ValueError("Transverse aberrations are not defined for an image at infinity")
+        return z_image
+
+    def _in_air(self):
+        """Return True when the lens has air on both sides."""
+        return self.n_before == 1 and self.n_after == 1
+
+    def _surface_aberrations(self, z_object, h_lens, H):
+        """
+        Return the transverse aberrations as a sum over the two surfaces [mm].
+
+        This works for any media around the lens.  The equations in `TSC`,
+        `CC`, `TAC`, `TPC`, and `DC` are only for a lens in air.
+
+        Args:
+            z_object:  object distance from vertex           [mm]
+            h_lens:    height of ray at lens                 [mm]
+            H:         distance to axis in image plane       [mm]
+
+        Returns:
+            [TSC,CC,TAC,TPC,DC]                              [mm]
+        """
+        front, back = self.front_surface(), self.back_surface()
+
+        # start with an image height of 1 because H may be zero
+        u_axial = [-h_lens / z_object]
+        u_chief = [self.n_after / self.n_before / self.image_distance(z_object)]
+        for s in (front, back):
+            u_axial.append(s.refract(h_lens, u_axial[-1]))
+            u_chief.append(s.refract(0, u_chief[-1]))
+
+        # layout.aberrations() needs the object first and the image last
+        total = layout.aberrations(
+            np.array([self.n_before, self.n_lens, self.n_after, self.n_after]),
+            np.array([np.inf, self.R1, self.R2, np.inf]),
+            np.array([0, h_lens, h_lens, 0]),
+            np.array([u_axial[0], *u_axial]),
+            np.array([0, 0, 0, 1]),
+            np.array([u_chief[0], *u_chief]),
+        )
+        return total * np.array([1, H, H**2, H**2, H**3])
+
+    def _seidel_factor(self, z_object, h_lens):
+        """Return the ratio of Seidel to transverse aberrations."""
+        return -2 * self.n_after * self.u_k_prime(z_object, h_lens)
+
     def TSC(self, z_object, h_lens, seidel=False):
         """
         Return the tansverse spherical aberration [mm].
@@ -263,7 +314,7 @@ class Lens:
             h_lens:    height of ray at lens                 [mm]
             seidel:    whether to return Seidel coefficients
         """
-        z_image = self.image_distance(z_object)
+        z_image = self._finite_image(z_object)
         c1 = 1 / self.R1
         v = 1 / z_object
         c = 1 / self.R1 - 1 / self.R2
@@ -276,9 +327,10 @@ class Lens:
         s1 = G1 * c * c * c - G2 * c * c * c1 + G3 * c * c * v
         s1 += G4 * c * c1 * c1 - G5 * c * c1 * v + G6 * c * v * v
         tsc = -(h_lens**3) * z_image * s1
+        if not self._in_air():
+            tsc = self._surface_aberrations(z_object, h_lens, 0)[0]
         if seidel:
-            s = -2 * (1.0) * self.u_k_prime(z_object, h_lens)
-            return s * tsc
+            return self._seidel_factor(z_object, h_lens) * tsc
         return tsc
 
     def CC(self, z_object, h_lens, H, seidel=False):
@@ -294,6 +346,7 @@ class Lens:
             H:         distance to axis in image plane       [mm]
             seidel:    whether to return Seidel coefficients
         """
+        self._finite_image(z_object)
         v = 1 / z_object
         c1 = 1 / self.R1
         c = 1 / self.R1 - 1 / self.R2
@@ -302,9 +355,10 @@ class Lens:
         G8 = self.n_lens * (self.n_lens - 1) / 2
         total = G5 * c * c1 - G7 * c * v - G8 * c * c
         cc = -H * h_lens**2 * total
+        if not self._in_air():
+            cc = self._surface_aberrations(z_object, h_lens, H)[1]
         if seidel:
-            s = -2 * (1.0) * self.u_k_prime(z_object, h_lens)
-            return s * cc
+            return self._seidel_factor(z_object, h_lens) * cc
         return cc
 
     def TAC(self, z_object, h_lens, H, seidel=False):
@@ -317,9 +371,12 @@ class Lens:
             H:         distance to axis in image plane       [mm]
             seidel:    whether to return Seidel coefficients
         """
+        self._finite_image(z_object)
         tac = H**2 / self.EFL() * self.u_k_prime(z_object, h_lens) / 2
+        if not self._in_air():
+            tac = self._surface_aberrations(z_object, h_lens, H)[2]
         if seidel:
-            tac *= -2 * (1.0) * self.u_k_prime(z_object, h_lens)
+            tac *= self._seidel_factor(z_object, h_lens)
         return tac
 
     def TPC(self, z_object, h_lens, H, seidel=False):
@@ -333,13 +390,17 @@ class Lens:
             seidel:    whether to return Seidel coefficients
         """
         tpc = self.TAC(z_object, h_lens, H) / self.n_lens
+        if not self._in_air():
+            tpc = self._surface_aberrations(z_object, h_lens, H)[3]
         if seidel:
-            tpc *= -2 * (1.0) * self.u_k_prime(z_object, h_lens)
+            tpc *= self._seidel_factor(z_object, h_lens)
         return tpc
 
-    def DC(self, _z_object, _h_lens, _H, seidel=False):
+    def DC(self, z_object, h_lens, H, seidel=False):
         """
         Return the distortion [mm].
+
+        This is zero for a lens in air because the stop is at the lens.
 
         Args:
             z_object:  object distance from vertex           [mm]
@@ -347,8 +408,13 @@ class Lens:
             H:         distance to axis in image plane       [mm]
             seidel:    whether to return Seidel coefficients
         """
-        _ = seidel  # keep API consistent with other aberration methods
-        return 0
+        self._finite_image(z_object)
+        if self._in_air():
+            return 0
+        dc = self._surface_aberrations(z_object, h_lens, H)[4]
+        if seidel:
+            dc *= self._seidel_factor(z_object, h_lens)
+        return dc
 
     def SC(self, z_object, h_lens):
         """
@@ -424,8 +490,10 @@ class Lens:
             z_object:  location of object                    [mm]
             h_lens:    height of ray at lens                 [mm]
         """
-        tachc = h_lens**2 / self.EFL() / (self.abbe * self.u_k_prime(z_object, h_lens))
-        return tachc
+        self._finite_image(z_object)
+        # change in 1/EFL between the F and C lines, assuming only the lens is dispersive
+        delta_phi = (self.n_lens - 1) * (1 / self.R1 - 1 / self.R2) / self.abbe
+        return h_lens**2 * delta_phi / (self.n_after * self.u_k_prime(z_object, h_lens))
 
     def LchC(self, z_object, h_lens):
         """
@@ -447,29 +515,6 @@ class Lens:
         """
         return 0
 
-    def TSchC(self, z_object, h_lens):
-        """
-        Return the transverse secondary spectrum contribution [mm].
-
-        NEEDS WORK TO ESTIMATE
-
-        Args:
-            z_object:  location of object                    [mm]
-            h_lens:    height of ray at lens                 [mm]
-        """
-        P = 1400 * self.abbe
-        return P * self.TAchC(z_object, h_lens)
-
-    def SchC(self, z_object, h_lens):
-        """
-        Return the longitudinal secondary spectrum contribution [mm].
-
-        Args:
-            z_object:  location of object                    [mm]
-            h_lens:    height of ray at lens                 [mm]
-        """
-        return self.TSchC(z_object, h_lens) / (-self.u_k_prime(z_object, h_lens))
-
     def natural_stop(self, z_object):
         """
         Return the natural stop position relative to lens vertex [mm].
@@ -485,11 +530,13 @@ class Lens:
         h_lens = 1  # doesn't affect stop position
         H = 1  # same, these are just placeholders
         tsc = self.TSC(z_object, h_lens)
+        if tsc == 0:
+            raise ValueError("No position of the stop changes the coma of a lens without spherical aberration")
         coma = self.CC(z_object, h_lens, H)
         Qp = coma / tsc * h_lens / H
 
         # axial position assuming the stop is an entrance pupil
-        z_stop = Qp / (1 / self.EFL() + (1 + Qp) / z_object)
+        z_stop = Qp / (1 / self.EFL() / self.n_before + (1 + Qp) / z_object)
 
         # if axial position is positive, recalculate becase stop is an exit pupil
         if z_stop > 0:
@@ -505,13 +552,8 @@ class Lens:
             z_object:  object distance from vertex           [mm]
             h_lens:    height of ray at lens                 [mm]
         """
-        efl = self.EFL()
-        z_image = self.image_distance(z_object)
-        D = 2 * h_lens
-        f_number = efl / D
-        tsc = self.TSC(z_object, h_lens)
-        defocus = 1.5 * tsc * f_number
-        return defocus + z_image
+        defocus = 0.75 * self.SC(z_object, h_lens)
+        return defocus + self.image_distance(z_object)
 
     def astigmatic_blur_location(self, z_object, h_lens, H):
         """
@@ -541,18 +583,15 @@ class Lens:
         blur = abs(tsc / 2)
         return blur
 
-    def _chromatic_blur(self, h_lens):
+    def _chromatic_blur(self, z_object, h_lens):
         """
         Return the minimum chromatic blur diameter [mm].
 
         Args:
+            z_object:  object distance from vertex           [mm]
             h_lens:    height of ray at lens                 [mm]
         """
-        efl = self.EFL()
-        D = 2 * h_lens
-        f_number = efl / D
-        blur = efl / (2 * self.abbe * f_number)
-        return abs(blur)
+        return abs(self.TAchC(z_object, h_lens))
 
     def _comatic_blur(self, z_object, h_lens, H):
         """
@@ -589,7 +628,7 @@ class Lens:
             [Spherical, Chromatic, Comatic, Astigmatic]
         """
         spy_blur = self._spherical_blur(z_object, h_lens)
-        chr_blur = self._chromatic_blur(h_lens)
+        chr_blur = self._chromatic_blur(z_object, h_lens)
         com_blur = self._comatic_blur(z_object, h_lens, H)
         ast_blur = self._astigmatic_blur(z_object, h_lens, H)
         return np.array([spy_blur, chr_blur, com_blur, ast_blur])
@@ -644,7 +683,8 @@ class Lens:
         if z_stop > 0:
             y_bar = -z_stop / (z_image - z_stop) * H
         else:
-            y_bar = -z_stop / z_image * H
+            # the chief ray from the object passes through the center of the stop
+            y_bar = -z_stop / z_image * H * self.n_after / self.n_before / (1 - z_stop / z_object)
 
         Q = y_bar / h_lens
 
@@ -750,157 +790,6 @@ class Lens:
         y = np.array([y_start, y_lens, y_final]).T.tolist()
 
         return z, y
-
-    #     def draw_axial_ray(self, z_object, y_object, stop=None, virtual=True, **kwargs):
-    #         """
-    #         Draw a paraxial axial ray from base of object through lens.
-    #
-    #         When a stop is present, the ray will be a marginal ray set by the stop.
-    #
-    #         *Not tested for objects on the right side of the lens.*
-    #
-    #         Args:
-    #             z_object:  object distance from vertex           [mm]
-    #             y_object:  object height above optical axis      [mm]
-    #             stop:      aperture stop data object
-    #             virtual:   include lines to virtual image
-    #
-    #         """
-    #         z_image = self.image_distance(z_object)
-    #
-    #         y_lens = self.D/2
-    #
-    #         if stop:
-    #             y_stop = stop.D/2
-    #             z_stop = stop.vertex - self.vertex
-    #             if z_object < z_stop < self.vertex:
-    #                 y_lens = y_stop * z_object/(z_object-z_stop)
-    #             if self.vertex < z_stop < z_image:
-    #                 y_lens = y_stop * z_image/(z_image-z_stop)
-    #
-    #         if z_image > 0:
-    #             z = np.array([z_object, 0, z_image]) + self.vertex
-    #             plt.plot(z, [0, y_lens, 0], **kwargs)
-    #             return
-    #
-    #         z = np.array([z_object, 0, -z_image]) + self.vertex
-    #         plt.plot(z, [0, y_lens, 2*y_lens], **kwargs)
-    #         if virtual:
-    #             plt.plot([self.vertex, z_image+self.vertex], [y_lens, 0],
-    #                      **kwargs, linestyle=':')
-    #
-    #     def draw_principal_ray(self, z_object, y_object, stop=None, virtual=True, **kwargs):
-    #         """
-    #         Draw a paraxial principal ray from top of object through lens.
-    #
-    #         Args:
-    #             z_object:  object distance from vertex           [mm]
-    #             y_object:  object height above optical axis      [mm]
-    #             stop:      aperture stop data object
-    #             virtual:   include lines to virtual image
-    #
-    #         """
-    #         z_image = self.image_distance(z_object)
-    #         y_image = y_object * z_image/z_object
-    #
-    #         y_lens = 0
-    #
-    #         if stop:
-    #             z_stop = stop.vertex - self.vertex
-    #             if z_object < z_stop < 0:
-    #                 y_lens = -y_object * z_stop/(z_object-z_stop)
-    #             if 0 < z_stop < z_image:
-    #                 y_lens = -y_image * z_stop/(z_image-z_stop)
-    #
-    #         if z_image > 0:
-    #             z = np.array([z_object, 0, z_image]) + self.vertex
-    #             plt.plot(z, [y_object, y_lens, y_image], **kwargs)
-    #             return
-    #
-    #         z = np.array([z_object, 0, -z_image]) + self.vertex
-    #         plt.plot(z, [y_object, y_lens, -y_image+2*y_lens], **kwargs)
-    #         if virtual:
-    #             plt.plot([self.vertex, z_image+self.vertex], [y_lens, y_image],
-    #                      **kwargs, linestyle=':')
-    #
-    #     def draw_horizontal_ray(self, z_object, y_object, stop=None, virtual=True, **kwargs):
-    #         """
-    #         Draw a paraxial horizontal ray from top of object through lens.
-    #
-    #         Args:
-    #             z_object:  object distance from vertex           [mm]
-    #             y_object:  object height above optical axis      [mm]
-    #             stop:      aperture stop data object
-    #             virtual:   include lines to virtual image
-    #
-    #         """
-    #         z_image = self.image_distance(z_object)
-    #         y_image = y_object * z_image/z_object
-    #
-    #         if z_image > 0:
-    #             z = np.array([z_object, 0, z_image]) + self.vertex
-    #             plt.plot(z, [y_object, y_object, y_image], **kwargs)
-    #             return
-    #
-    #         z = np.array([z_object, 0, -z_image]) + self.vertex
-    #         plt.plot(z, [y_object, y_object, 2*y_object-y_image], **kwargs)
-    #         if not virtual:
-    #             return
-    #
-    #         if self.EFL() > 0:
-    #             plt.plot([self.vertex, z_image+self.vertex], [y_object, y_image],
-    #                      **kwargs, linestyle=':')
-    #         else:
-    #             plt.plot([self.vertex, self.EFL()+self.vertex], [y_object, 0],
-    #                      **kwargs, linestyle=':')
-    #
-    #     def draw_system(self, z_object, y_object, stop=None, virtual=True, rays=True, arrows=True):
-    #         """
-    #         Draw non-aberrated rays from an object through a thin lens.
-    #
-    #         Args:
-    #             z_object:  object distance from vertex           [mm]
-    #             y_object:  object height above optical axis      [mm]
-    #             stop:      aperture stop data object
-    #             virtual:   include lines to virtual image
-    #             rays:      include rays in drawing
-    #
-    #         """
-    #         _, ax = plt.subplots()
-    #
-    #         if arrows:
-    #             self.draw(ax)
-    #         else:
-    #             pts = self.polygon()
-    #             p = matplotlib.patches.Polygon(pts, True, facecolor='blue', alpha=0.1)
-    #             ax.add_patch(p)
-    #
-    #         obj = raylens.surface.Object(z_object+self.vertex, y_object)
-    #         obj.draw()
-    #
-    #         if stop:
-    #             stop.draw()
-    #
-    #         if rays:
-    #             z_image = self.image_distance(z_object)
-    #             y_image = y_object * z_image/z_object
-    #             img = raylens.surface.Object(z_image+self.vertex, y_image)
-    #             img.draw()
-    #
-    #             self.draw_axial_ray(z_object, y_object, stop,
-    #                                 virtual=virtual, color='red')
-    #             self.draw_horizontal_ray(
-    #                 z_object, y_object, stop, virtual=virtual, color='blue')
-    #             self.draw_principal_ray(
-    #                 z_object, y_object, stop, virtual=virtual, color='blue')
-    #
-    #         plt.plot([self.EFL()+self.vertex], [0],
-    #                  'o', color='black', markersize=6)
-    #
-    #         plt.axhline(0, color='black', linestyle='-.')
-    #         plt.xlabel("Position along Optical Axis [mm]")
-    #         plt.ylabel("Height above Optical Axis [mm]")
-    #         plt.title("z$_{object}$=%.0fmm, f=%.0fmm" % (z_object, self.EFL()))
 
     def draw_system(self, z_start, y_start, z_final=None, rays=True, stop=None, virtual=True):
         """Draw non-aberrated rays from an object through a thin lens.
@@ -1041,7 +930,8 @@ class Aplanatic(Lens):
     (Mahajan, Optical Imaging and Aberrations, Vol 1, section 5.10.5).
 
     Note that the index of refraction is no longer a free parameter, but is
-    determined by the choice of f and z_object.
+    determined by the choice of f and z_object.  A ``ValueError`` is raised if
+    the index would not be greater than one.
     """
 
     def __init__(self, f, z_object, vertex=0, D=None, auto_half_angle_deg=15.0):
@@ -1057,18 +947,13 @@ class Aplanatic(Lens):
                                  when ``D`` is omitted.
 
         """
-        if not np.isfinite(z_object):
-            raise ValueError("Aplanatic lens requires a finite object distance")
+        n_lens, is_concentric = aplanatic_index(f, z_object)
+        z_image = 1 / (1 / f + 1 / z_object)
 
-        lens = Simple(f, D=D, auto_half_angle_deg=auto_half_angle_deg)
-        z_image = lens.image_distance(z_object)
-
-        if lens.position(z_object) > 0:
-            n_lens = f / (z_object + f)
+        if is_concentric:
             R1 = z_object
             R2 = z_image / (n_lens + 1)
         else:
-            n_lens = 1 + z_object / f
             R1 = z_object / (n_lens + 1)
             R2 = z_image
 

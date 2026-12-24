@@ -1,78 +1,27 @@
-consider using yapf
-Change units to mm
+Ideas for later versions
 
-thin lens
+all modules
+    use mm everywhere: thin.power() is in diopters for lengths in mm, but
+    the other modules return 1/length
 
-    Create narrative for thin lens in index.rst
+thick lenses
+    Seidel and chromatic aberrations, blurs, and stop shift
+    natural stop
 
-    Figure out how to handle afocal cases
+more elements
+    Amici and Bravais lenses
+    Galilean and Newtonian telescopes
+    Ramsden and Huygens eyepieces
+    lens objects instead of functions in two_lenses.py
 
-    test non-zero vertex aberrations
-    test non-zero vertex aberrations with stop
+mirrors
+    aberrations
 
-    test basic implementation of before and after n
+graphs
+    transverse aberration as a function of tan(u)
+    dotted line for the marginal ray
+    drawings of Thorlabs lenses with name, shape, and diameter
 
-    track down errors in marjaron aberrations (05-aberrations.ipynb)
-    test chromatic aberrations
-
-    support object on the right side of lens
-    add optional dotted lines for aperture stops?
-    add optional dotted line for marginal ray
-
-    add function to return L-H' points
-    add function for tan(u)-H'
-    add function to graph TSA
-    
-thick lens stuff
-
-    test non-zero vertex working
-    
-    test better support for before and after n
-    
-    add paraxial/exact ray trace
-
-    add Seidel aberrations
-    add chromatic aberrations
-    add blurs
-    add stop-shift
-
-    test coma free lens
-    test min spherical lens
-    test aplanatic lens
-
-    add function to return pts for ray trace through thick lens
-
-    add function to return L-H'
-    
-    finish list() for Thorlabs lenses (add kind and diameter)
-    create display() for Thorlabs lenses (add kind and diameter)
-
-    add Amici lens
-    add Bravais lens
-    fix aplanatic lens
-
-06-multi-surface.ipynb
-
-    test chromatic aberrations
-
-mirror stuff
-
-    add thick mirror implementations
-    
-    add drawing to mirror.py and test (02-mirror.ipynb)
-
-    test mirror aberrations  (02-mirror.ipynb)
-
-surface.py
-
-    better drawing?
-    
-two_lenses.py
-
-    bring into the world of objects
-    
-    add galilean and newton telescopes
-    
-    add ramsden and huygens eyepieces
-
-
+notebooks
+    find out why the tangential coma of O'Shea's example 6B differs by 3%
+    (06-multi-lens-aberrations.ipynb)

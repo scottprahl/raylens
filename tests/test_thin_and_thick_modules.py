@@ -154,7 +154,7 @@ def test_thick_lens_polygon_draw_and_constructors():
 
     coma_free = thick.ComaFree(n_lens=1.5, f=0.1, t=0.005, z_object=-0.3, vertex=0.0)
     min_spherical = thick.MinSpherical(n_lens=1.5, f=0.1, t=0.005, z_object=-0.3, vertex=0.0)
-    aplanatic = thick.Aplanatic(f=0.1, z_object=-0.3, t=0.005, vertex=0.0)
+    aplanatic = thick.Aplanatic(f=0.1, z_object=-0.06, t=0.005, vertex=0.0)
     thorlabs = thick.Thorlabs("LA1026", vertex=0.0)
 
     for built in (coma_free, min_spherical, aplanatic, thorlabs):

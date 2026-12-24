@@ -55,6 +55,9 @@ import numpy as np
 import matplotlib.patches
 
 from raylens import surface, layout
+from raylens._paraxial_math import add_powers, aplanatic_index, conjugate, divide, magnification
+
+__all__ = ["Lens", "back_radius", "ComaFree", "MinSpherical", "Aplanatic", "Thorlabs"]
 
 
 class Lens:
@@ -88,32 +91,33 @@ class Lens:
         """Effective power of a thick lens [diopters]."""
         phi1 = (self.n_lens - self.n_before) / self.R1
         phi2 = (self.n_after - self.n_lens) / self.R2
-        return phi1 + phi2 - self.t * phi1 * phi2 / self.n_lens
+        return add_powers(phi1, phi2, -self.t * phi1 * phi2 / self.n_lens)
+
+    def _matrix(self):
+        """Return the elements of the matrix from the front to the back vertex."""
+        phi1 = (self.n_lens - self.n_before) / self.R1
+        phi2 = (self.n_after - self.n_lens) / self.R2
+        t = self.t / self.n_lens
+        return 1 - t * phi1, t, -self.power(), 1 - t * phi2
 
     def EFL(self):
         """Effective focal length of a thick lens [m]."""
-        return 1 / self.power()
+        return divide(1, self.power())
 
     def BFL(self):
         """Back focal length of a thick lens [m]."""
-        phi = self.power()
-        phi1 = (self.n_lens - self.n_before) / self.R1
-        return self.n_after * (1 - self.t * phi1 / self.n_lens) / phi
+        a, _, c, _ = self._matrix()
+        return divide(self.n_after * a, -c)
 
     def FFL(self):
         """Front focal length of a thick lens [m]."""
-        phi = self.power()
-        phi2 = (self.n_after - self.n_lens) / self.R2
-        return self.n_before * (self.t * phi2 / self.n_lens - 1) / phi
+        _, _, c, d = self._matrix()
+        return -divide(self.n_before * d, -c)
 
     def hiatus(self):
         """Distance or hiatus between principal planes [m]."""
-        phi = self.power()
-        phi1 = (self.n_lens - self.n_before) / self.R1
-        phi2 = (self.n_after - self.n_lens) / self.R2
-        delta_star = -self.t * self.n_after / self.n_lens * phi1 / phi
-        delta = self.t * self.n_before / self.n_lens * phi2 / phi
-        return self.t - delta + delta_star
+        _, _, pp1, pp2, _, _ = self.cardinal_points()
+        return pp2 - pp1
 
     def cardinal_points(self):
         """
@@ -123,12 +127,10 @@ class Lens:
             [Front focal point, front face of lens, first principal plane,
             second principal plane, back face of lens, back focal point]
         """
-        efl = self.EFL()
-        bfl = self.BFL()
-        ffl = self.FFL()
-        sep = self.hiatus()
-        pp1 = ffl + self.n_before * efl
-        pts = np.array([ffl, 0, pp1, pp1 + sep, self.t, self.t + bfl])
+        a, _, c, d = self._matrix()
+        pp1 = divide(self.n_before * (1 - d), -c)
+        pp2 = self.t - divide(self.n_after * (1 - a), -c)
+        pts = np.array([self.FFL(), 0, pp1, pp2, self.t, self.t + self.BFL()])
         return pts + self.vertex
 
     def image_distance(self, z_object):
@@ -140,10 +142,7 @@ class Lens:
         Returns:
             image position relative to the front vertex
         """
-        _, vertex, pp1, pp2, _, _ = self.cardinal_points()
-        z = z_object - (pp1 - vertex)
-        z_prime = self.n_after / (self.n_before / z + self.power())
-        return z_prime + (pp2 - vertex)
+        return self.t + self.n_after * conjugate(*self._matrix(), -z_object / self.n_before)
 
     def object_distance(self, z_image):
         """
@@ -155,10 +154,8 @@ class Lens:
         Returns:
             object position relative to front vertex [m]
         """
-        _, vertex, pp1, pp2, _, _ = self.cardinal_points()
-        z_prime = z_image - (pp2 - vertex)
-        z = self.n_before / (self.n_after / z_prime - self.power())
-        return z + (pp1 - vertex)
+        a, b, c, d = self._matrix()
+        return -self.n_before * conjugate(d, b, c, a, (z_image - self.t) / self.n_after)
 
     def transverse_magnification(self, z_object):
         """
@@ -170,9 +167,8 @@ class Lens:
         Returns:
             height of the image divided by the height of the object
         """
-        _, vertex, pp1, _, _, _ = self.cardinal_points()
-        z = z_object - (pp1 - vertex)
-        return 1 / (1 + self.power() * z / self.n_before)
+        _, _, c, d = self._matrix()
+        return magnification(c, d, -z_object / self.n_before)
 
     def axial_magnification(self, z_object):
         """Axial magnification of an object passing through a thick lens.
@@ -228,59 +224,6 @@ class Lens:
         """
         p = self.polygon()
         axis.add_patch(p)
-
-    #     def draw_system(self, z_object, h_object, stop=None, virtual=True, rays=True):
-    #         """
-    #         Draw a ray trace for a lens with diameter D located at z=0.
-    #
-    #         Args:
-    #             z_object   - position of object
-    #             h_object   - height of object
-    #             stop   - aperture object
-    #             virtual    - include lines to virtual image
-    #             rays       - include rays in drawing
-    #         """
-    #         _, ax = plt.subplots()
-    #         p = self.polygon()
-    #         ax.add_patch(p)
-    #
-    #         obj = raylens.surface.Object(z_object, h_object)
-    #         obj.draw()
-    #
-    #         if stop:
-    #             stop.draw()
-    #
-    #         if rays:
-    #             z_image = self.image_distance(z_object)
-    #             s1 = self.front_surface()
-    #             s2 = self.back_surface()
-    #
-    #             # axial ray
-    #             r = raylens.ray.Paraxial(z_object, np.inf, self.D/2/z_object)
-    #             r.move_and_bend(s1, s1.vertex-z_object)
-    #             r.move_and_bend(s2, self.t)
-    #             r.move(z_image - s2.vertex)
-    #
-    #             # principal ray
-    #             r = raylens.ray.Paraxial(z_object, h_object, -h_object/z_object)
-    #             r.move_and_bend(s1, s1.vertex-z_object)
-    #             r.move_and_bend(s2, self.t)
-    #             r.move(z_image - s2.vertex)
-    #
-    #             # object ray
-    #             r = raylens.ray.Paraxial(z_object, h_object, 0)
-    #             r.move_and_bend(s1, s1.vertex-z_object)
-    #             r.move_and_bend(s2, self.t)
-    #             r.move(z_image - s2.vertex)
-    #
-    #             h_image = h_object * z_image/z_object
-    #             img = raylens.surface.Object(z_image, h_image)
-    #             img.draw()
-    #
-    #         ffl = self.FFL()
-    #         bfl = self.BFL()
-    #         plt.plot([ffl, bfl], [0, 0], 'o', color='black', markersize=6)
-    #         plt.axhline(0, color='black', linestyle='-.')
 
     def draw_system(self, z_start, y_start, z_final, rays=True):
         """Draw non-aberrated rays from an object through a thin lens.
@@ -389,7 +332,8 @@ class Aplanatic(Lens):
         aberrations using equations from Mahajan 5.10.5.
 
         Note that the index of refraction is no longer a free parameter,
-        but is determined by the choice of f and z_object.
+        but is determined by the choice of f and z_object.  A ``ValueError``
+        is raised if the index would not be greater than one.
 
         The focal length approaches f as the thickness goes to zero.
 
@@ -405,17 +349,14 @@ class Aplanatic(Lens):
         Returns:
             lens object that minimizes spherical and comatic
         """
-        if not np.isfinite(z_object):
-            raise ValueError("Aplanatic lens requires a finite object distance")
+        n_lens, is_concentric = aplanatic_index(f, z_object)
 
-        if -2 * f / z_object > 1:
+        if is_concentric:
             # front face is concentric with the object, back face is aplanatic
-            n_lens = f / (z_object + f)
             R1 = z_object
             R2 = (z_object - t) * n_lens / (n_lens + 1)
         else:
             # front face is aplanatic, back face is concentric with the image
-            n_lens = (z_object + f) / f
             R1 = z_object / (n_lens + 1)
             R2 = z_object / n_lens - t
         super().__init__(n_lens, R1, R2, t, vertex=vertex)
@@ -465,9 +406,9 @@ thorlabs_singlet_dict = {
     "LA1908": [1.5168, 257.5, np.inf, 2.3, 25.4, 64.17],
     "LA1978": [1.5168, 386.3, np.inf, 2.2, 25.4, 64.17],
     "LA1464": [1.5168, 515.1, np.inf, 2.2, 25.4, 64.17],
-    "LA1254c": [1.5168, 775.2, np.inf, 2.1, 25.4, 64.17],
-    "LA1258c": [1.5168, 1033.6, np.inf, 2.1, 25.4, 64.17],
-    "LA1259c": [1.5168, 1292, np.inf, 2.1, 25.4, 64.17],
+    "LA1254": [1.5168, 775.2, np.inf, 2.1, 25.4, 64.17],
+    "LA1258": [1.5168, 1033.6, np.inf, 2.1, 25.4, 64.17],
+    "LA1259": [1.5168, 1292, np.inf, 2.1, 25.4, 64.17],
     "LA1274": [1.5168, 20.6, np.inf, 9, 30, 64.17],
     "LA1102": [1.5168, 25.8, np.inf, 7.3, 30, 64.17],
     "LA1765": [1.5168, 38.6, np.inf, 5.5, 30, 64.17],
@@ -551,9 +492,9 @@ thorlabs_singlet_dict = {
     "LC1715": [1.5168, -25.7, np.inf, 3.5, 25.4, 64.17],
     "LC1582": [1.5168, -38.6, np.inf, 3.5, 25.4, 64.17],
     "LC1120": [1.5168, -51.5, np.inf, 4, 25.4, 64.17],
-    "LC1315c": [1.5168, -38.6, np.inf, 3.5, 50.8, 64.17],
-    "LC1093c": [1.5168, -51.5, np.inf, 4, 50.8, 64.17],
-    "LC1611d": [1.5168, -77.2, np.inf, 4, 50.8, 64.17],
+    "LC1315": [1.5168, -38.6, np.inf, 3.5, 50.8, 64.17],
+    "LC1093": [1.5168, -51.5, np.inf, 4, 50.8, 64.17],
+    "LC1611": [1.5168, -77.2, np.inf, 4, 50.8, 64.17],
     "LD2746": [1.7847, -9.7, 9.7, 1.5, 6, 25.68],
     "LD2568": [1.7847, -14.4, 14.4, 2, 9, 25.68],
     "LD2060": [1.7847, -24, 24, 3, 12.7, 25.68],
@@ -562,15 +503,15 @@ thorlabs_singlet_dict = {
     "LD1464": [1.5168, -52, 52, 3, 25.4, 64.17],
     "LD1170": [1.5168, -77.9, 77.9, 3.5, 25.4, 64.17],
     "LD1613": [1.5168, -103.7, 103.7, 4, 25.4, 64.17],
-    "LE1156e": [1.5168, 40.6, 106.9, 3.3, 25.4, 64.17],
-    "LE1104e": [1.5168, 49.1, 131.6, 3.1, 25.4, 64.17],
-    "LE1202e": [1.5168, 66.2, 182.2, 2.8, 25.4, 64.17],
-    "LE1929e": [1.5168, 100.9, 288.2, 2.5, 25.4, 64.17],
-    "LE1076e": [1.5168, 30.3, 65.8, 9.7, 50.8, 64.17],
-    "LE1418e": [1.5168, 47.9, 119.3, 7.3, 50.8, 64.17],
-    "LE1015e": [1.5168, 65.2, 171.6, 6.2, 50.8, 64.17],
-    "LE1613e": [1.5168, 82.5, 224.7, 5.5, 50.8, 64.17],
-    "LE1985e": [1.5168, 100.1, 279.1, 5.1, 50.8, 64.17],
+    "LE1156": [1.5168, 40.6, 106.9, 3.3, 25.4, 64.17],
+    "LE1104": [1.5168, 49.1, 131.6, 3.1, 25.4, 64.17],
+    "LE1202": [1.5168, 66.2, 182.2, 2.8, 25.4, 64.17],
+    "LE1929": [1.5168, 100.9, 288.2, 2.5, 25.4, 64.17],
+    "LE1076": [1.5168, 30.3, 65.8, 9.7, 50.8, 64.17],
+    "LE1418": [1.5168, 47.9, 119.3, 7.3, 50.8, 64.17],
+    "LE1015": [1.5168, 65.2, 171.6, 6.2, 50.8, 64.17],
+    "LE1613": [1.5168, 82.5, 224.7, 5.5, 50.8, 64.17],
+    "LE1985": [1.5168, 100.1, 279.1, 5.1, 50.8, 64.17],
     "LF1547": [1.5168, 100, 43.1, 3, 25.4, 64.17],
     "LF1097": [1.5168, 100, 50.2, 3, 25.4, 64.17],
     "LF1015": [1.5168, 250, 95.1, 3, 25.4, 64.17],
@@ -624,9 +565,19 @@ class Thorlabs(Lens):
         n, r1, r2, t, D, abbe = thorlabs_singlet_dict[name]
         super().__init__(n, r1, r2, t, D=D, abbe=abbe, vertex=vertex)
 
-    def list(self):
-        """List all Thorlabs lenses."""
+    @staticmethod
+    def list():
+        """Print the name, focal length, diameter, and shape of every lens."""
+        shapes = {
+            "LA": "plano-convex",
+            "LB": "biconvex",
+            "LBF": "best form",
+            "LC": "plano-concave",
+            "LD": "biconcave",
+            "LE": "positive meniscus",
+            "LF": "negative meniscus",
+        }
         for name in thorlabs_singlet_dict:
             lens = Thorlabs(name)
-            kind = name[1]
-            print("'%10s' %6.0fmm '%s'" % (name, lens.EFL(), kind))
+            prefix = name[:3] if name.startswith("LBF") else name[:2]
+            print("%-10s f=%6.0fmm D=%5.1fmm %s" % (name, lens.EFL(), lens.D, shapes[prefix]))

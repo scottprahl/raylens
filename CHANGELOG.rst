@@ -16,17 +16,34 @@ Changelog
 * fix ``Spherical.normal()`` and ``Spherical.on_surface()``, which had the center of the sphere at the vertex of the surface
 * fix drawings and ``nominal_thickness()`` of lenses with a flat side
 * fix the back-projected principal ray and the right edge in ``draw_object_image()`` for lenses that are not at the origin
-* fix ``LchC()`` and ``SchC()``, which rounded down to a whole number, and use the primary color in ``LchC()``
+* fix ``LchC()``, which rounded down to a whole number and used the secondary color
+* remove ``TSchC()`` and ``SchC()``, because their estimate of the secondary spectrum was wrong
+* fix ``aberrations_with_stop()`` for a stop in front of the lens and an object that is not at infinity
+* fix the aberrations, axial color, and natural stop of thin lenses that are not in air
+* fix ``spherical_blur_location()`` and the chromatic blur in ``blurs()`` for objects that are not at infinity
 * fix ``astigmatic_blur_location()``, which was not halfway between the sagittal and tangential foci
 * swap ``z`` and ``y`` in the description of a ``Paraxial`` ray, which were reversed
 * raise ``ValueError`` for an unknown lens in ``Thorlabs()``
+* allow ``thick.Thorlabs.list()`` without a lens, and also list the diameter and shape
+* remove the lowercase letter at the end of 15 Thorlabs part numbers, such as ``LA1254c``
+* raise ``ValueError`` for ``Aplanatic`` lenses that would need an index of one or less
+* return infinity instead of raising ``ZeroDivisionError`` for lenses without power and objects at a focal point
+* raise ``ValueError`` for transverse aberrations when the image is at infinity
 * remove ``raylens.legacy``, ``raylens.raytrace1``, and ``layout.raytrace()``; use ``ray.Exact``, ``surface.Spherical``, and ``layout.yu_raytrace()``
+* reword the problems in the notebooks, and give each one a descriptive heading
+* give the notebooks titles in the same style, remove their dates, and group them by topic in the documentation
+* fix the image location, defocus, and radii printed in ``03a-thin-lens-aberrations.ipynb``
+* fix lens powers, focal points, the image formed by a glass sphere, and drawings with a stop in the notebooks
+* install ``raylens`` instead of ``miepython`` when ``01-surface.ipynb`` runs in JupyterLite
+* fix the Amici prism in ``01c-prism.ipynb``, so that light goes through all three prisms
+* rename the notebooks to ``01b-raytrace-basics.ipynb``, ``01c-prism.ipynb``, and ``05-two-lenses.ipynb``
+* remove the notebook ``06-layout.ipynb``, which repeated ``06-multi-lens-aberrations.ipynb``
 * move the notebook ``paraxial-testing.ipynb`` to ``pyraytrace``
 * add ``Ray``, ``Sphere``, ``ThinLens``, and ``Prism``, and draw planes on both sides of the axis
 * require Python 3.11 or later, and support Python 3.15
 * remove ``scipy`` from the requirements, because it was not used
 * add tests against independent calculations, and require 100% coverage
-* test the built wheel, on Linux for each push, and also on macOS and Windows before a release
+* test the built wheel, on Linux for each push, and also on Windows before a release
 * move the Makefile targets shared with other packages to ``common.mk``, and run the checks in ``make rcheck`` in parallel
 * add ``make citation`` and remove the citation workflow, so that a tagged release contains its own citation
 * remove the DOI from the citation, which was the one for ``miepython``

@@ -162,6 +162,17 @@ def aberrations(n, R, y_axial, u_axial, y_chief, u_chief, seidel=False):
     return a
 
 
+def _finite(*positions):
+    """Return the positions that are not at infinity."""
+    return [z for z in positions if np.isfinite(z)]
+
+
+def _last_plane(vertex, *positions):
+    """Return the plane behind the vertex where rays from the first position end."""
+    z_final = max(_finite(*positions))
+    return z_final if z_final > vertex else 2 * vertex - positions[0]
+
+
 class Optical:
     """Base interface for paraxial layout models used for ray diagrams.
 
@@ -371,7 +382,7 @@ class Spherical(Optical):
         if is_mirror:
             # Mirrors form real images on the same side as the object and
             # virtual images on the opposite side.
-            is_virtual = z_object * z_image_rel < 0
+            is_virtual = np.isfinite(z_image) and z_object * z_image_rel < 0
 
             if is_virtual:
                 # For virtual mirror images, keep solid rays to the mirror
@@ -380,11 +391,11 @@ class Spherical(Optical):
             else:
                 # Draw reflected rays on the object side of the surface.
                 if z_start <= v:
-                    z_final = min([z_start, z_image, bfl, ffl])
+                    z_final = min(_finite(z_start, z_image, bfl, ffl))
                 else:
-                    z_final = max([z_start, z_image, bfl, ffl])
+                    z_final = max(_finite(z_start, z_image, bfl, ffl))
         else:
-            z_final = max([z_start, z_image, bfl, ffl])
+            z_final = _last_plane(v, z_start, z_image, bfl, ffl)
 
         self.draw_system(z_start, y_object, z_final, rays=False)
 
@@ -583,7 +594,7 @@ class Thin(Optical):
         ffl = self.lens.FFL() + v
 
         z_start = z_object + v
-        z_final = max([z_start, z_image, bfl, ffl])
+        z_final = _last_plane(v, z_start, z_image, bfl, ffl)
         self.draw_system(z_start, y_object, z_final, rays=rays)
 
         if rays and virtual and z_image < v:

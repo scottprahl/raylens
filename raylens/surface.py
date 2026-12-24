@@ -52,6 +52,7 @@ Examples:
 
 import numpy as np
 import matplotlib.pyplot as plt
+from raylens._paraxial_math import divide, magnification
 
 __all__ = ["draw_arrow", "Spherical", "Sphere", "Stop", "Object"]
 
@@ -171,15 +172,15 @@ class Spherical:
 
     def EFL(self):
         """Effective focal length of spherical lens surface [m]."""
-        return 1 / self.power()
+        return divide(1, self.power())
 
     def BFL(self):
         """Back focal length of a lens surface [m]."""
-        return self.n_t / self.power()
+        return divide(self.n_t, self.power())
 
     def FFL(self):
         """Front focal length of a lens surface [m]."""
-        return -self.n_i / self.power()
+        return -divide(self.n_i, self.power())
 
     def image_distance(self, z_object):
         """Location of the image of an object created by spherical surface.
@@ -192,7 +193,7 @@ class Spherical:
         Returns:
             image distance from surface [m]
         """
-        return self.n_t / (self.n_i / z_object + self.power())
+        return divide(self.n_t, divide(self.n_i, z_object) + self.power())
 
     def object_distance(self, z_image):
         """Location of an object needed to create image by spherical surface.
@@ -205,7 +206,7 @@ class Spherical:
         Returns:
             object distance from surface [m]
         """
-        return self.n_i / (self.n_t / z_image - self.power())
+        return -divide(self.n_i, self.power() - divide(self.n_t, z_image))
 
     def transverse_magnification(self, z_object):
         """Magnification of the image by an object created by spherical surface.
@@ -218,8 +219,7 @@ class Spherical:
         Returns:
             image distance from surface [m]
         """
-        z_image = self.image_distance(z_object)
-        return (z_image / self.n_t) / (z_object / self.n_i)
+        return magnification(-self.power(), 1, -z_object / self.n_i)
 
     def axial_magnification(self, z_object):
         """Magnification of the image by an object created by spherical surface.
@@ -232,8 +232,7 @@ class Spherical:
         Returns:
             axial magnification after passing through surface
         """
-        z_image = self.image_distance(z_object)
-        return (z_image**2 / self.n_t) / (z_object**2 / self.n_i)
+        return self.n_t / self.n_i * self.transverse_magnification(z_object) ** 2
 
     def refract(self, y, u):
         """Refract at surface and return exit angle.

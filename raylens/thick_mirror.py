@@ -40,6 +40,8 @@ Examples:
         print(pts)
 """
 
+from raylens._paraxial_math import divide, magnification
+
 __all__ = [
     "power",
     "EFL",
@@ -52,6 +54,12 @@ __all__ = [
     "transverse_magnification",
     "axial_magnification",
 ]
+
+
+def _principal_plane(n_lens, R1, t, n_env):
+    """Return the position of both principal planes relative to the first surface."""
+    n = n_lens / n_env
+    return t * R1 / (t - t * n + n * R1)
 
 
 def power(n_lens, R1, R2, t=0, n_env=1):
@@ -86,7 +94,7 @@ def EFL(n_lens, R1, R2, t=0, n_env=1):
     Returns:
         effective focal length                                [m]
     """
-    return 1 / power(n_lens, R1, R2, t, n_env)
+    return divide(1, power(n_lens, R1, R2, t, n_env))
 
 
 def BFL(n_lens, R1, R2, t=0, n_env=1):
@@ -103,8 +111,7 @@ def BFL(n_lens, R1, R2, t=0, n_env=1):
     Returns:
         back focal length                                     [m]
     """
-    n = n_lens / n_env
-    return t * R1 / (t - t * n + n * R1) - EFL(n_lens, R1, R2, t, n_env)
+    return _principal_plane(n_lens, R1, t, n_env) - EFL(n_lens, R1, R2, t, n_env)
 
 
 def FFL(n_lens, R1, R2, t=0, n_env=1):
@@ -121,8 +128,7 @@ def FFL(n_lens, R1, R2, t=0, n_env=1):
     Returns:
         front focal length                             [m]
     """
-    n = n_lens / n_env
-    return t * R1 / (t - t * n + n * R1) - EFL(n_lens, R1, R2, t, n_env)
+    return _principal_plane(n_lens, R1, t, n_env) - EFL(n_lens, R1, R2, t, n_env)
 
 
 def hiatus(_n_lens, _R1, _R2, _t=0, _n_env=1):
@@ -157,11 +163,11 @@ def cardinal_points(n_lens, R1, R2, t=0, n_env=1):
         [Front focal point, front face of mirror, first principal plane,
         second principal plane, back face of mirror, back focal point]
     """
-    efl = EFL(n_lens, R1, R2, t, n_env)
+    pp = _principal_plane(n_lens, R1, t, n_env)
     bfl = BFL(n_lens, R1, R2, t, n_env)
     ffl = FFL(n_lens, R1, R2, t, n_env)
     sep = hiatus(n_lens, R1, R2, t, n_env)
-    return [ffl, 0, ffl + efl, ffl + efl + sep, t, t + bfl]
+    return [ffl, 0, pp, pp + sep, t, t + bfl]
 
 
 def image_distance(n_lens, R1, R2, z_object, t=0, n_env=1):
@@ -179,8 +185,8 @@ def image_distance(n_lens, R1, R2, z_object, t=0, n_env=1):
     Returns:
         image distance from first surface, positive in front of mirror [m]
     """
-    pp = cardinal_points(n_lens, R1, R2, t, n_env)[2]
-    return 1 / (1 / (z_object - pp) + power(n_lens, R1, R2, t, n_env)) - pp
+    pp = _principal_plane(n_lens, R1, t, n_env)
+    return divide(1, divide(1, z_object - pp) + power(n_lens, R1, R2, t, n_env)) - pp
 
 
 def object_distance(n_lens, R1, R2, z_image, t=0, n_env=1):
@@ -198,8 +204,8 @@ def object_distance(n_lens, R1, R2, z_image, t=0, n_env=1):
     Returns:
         object distance from mirror                    [m]
     """
-    pp = cardinal_points(n_lens, R1, R2, t, n_env)[2]
-    return 1 / (1 / (z_image + pp) - power(n_lens, R1, R2, t, n_env)) + pp
+    pp = _principal_plane(n_lens, R1, t, n_env)
+    return pp - divide(1, power(n_lens, R1, R2, t, n_env) - divide(1, z_image + pp))
 
 
 def transverse_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
@@ -217,8 +223,8 @@ def transverse_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
     Returns:
         transverse magnification by mirror, negative when inverted [-]
     """
-    pp = cardinal_points(n_lens, R1, R2, t, n_env)[2]
-    return 1 / (1 + power(n_lens, R1, R2, t, n_env) * (z_object - pp))
+    pp = _principal_plane(n_lens, R1, t, n_env)
+    return magnification(-power(n_lens, R1, R2, t, n_env), 1, pp - z_object)
 
 
 def axial_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):

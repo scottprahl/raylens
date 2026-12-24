@@ -94,12 +94,11 @@ installation.
 Installation
 ------------
 
-The repository is private and ``raylens`` is not on PyPI.  If you have access to it,
-install from GitHub:
+Install ``raylens`` from GitHub:
 
 .. code-block:: bash
 
-    pip install git+ssh://git@github.com/scottprahl/raylens.git
+    pip install git+https://github.com/scottprahl/raylens.git
 
 
 Quick Start
