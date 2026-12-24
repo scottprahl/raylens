@@ -64,6 +64,8 @@ class Lens(ThirdOrder):
 
     """
 
+    _has_exact_rays = False
+
     def __init__(
         self,
         n_lens,
@@ -468,7 +470,7 @@ class Lens(ThirdOrder):
 
         return z, y
 
-    def draw_system(self, z_start, y_start, z_final=None, rays=True, stop=None, virtual=True):
+    def draw_system(self, z_start, y_start, z_final=None, rays=True, stop=None, virtual=True, marginal=False):
         """Draw non-aberrated rays from an object through a thin lens.
 
         Args:
@@ -479,6 +481,7 @@ class Lens(ThirdOrder):
             z_final (float): Final axial position for drawing/tracing. If
                 omitted, draw object/image using lens-centered convention.
             rays (bool): If True, draw the principal rays.
+            marginal (bool): If True, draw dotted marginal rays.
             stop: Optional aperture stop object with ``vertex``, ``D``, and
                 ``draw()`` attributes.
             virtual (bool): Include virtual-image construction rays when
@@ -486,11 +489,11 @@ class Lens(ThirdOrder):
         """
         lay = layout.Thin(self, stop=stop)
         if z_final is None:
-            lay.draw_object_image(z_start, y_start, rays=rays, virtual=virtual)
+            lay.draw_object_image(z_start, y_start, rays=rays, virtual=virtual, marginal=marginal)
         else:
-            lay.draw_system(z_start, y_start, z_final, rays=rays)
+            lay.draw_system(z_start, y_start, z_final, rays=rays, marginal=marginal)
 
-    def draw_object_image(self, z_object, y_object, _rays=True, _virtual=True, stop=None):
+    def draw_object_image(self, z_object, y_object, _rays=True, _virtual=True, stop=None, marginal=False):
         """
         Draw non-aberrated rays from an object through a thin lens.
 
@@ -499,11 +502,12 @@ class Lens(ThirdOrder):
             y_object (float): Object height above the optical axis.
             rays (bool): If True, draw principal rays.
             virtual (bool): If True, include virtual-image rays.
+            marginal (bool): If True, draw dotted marginal rays.
             stop: Optional aperture stop object with ``vertex``, ``D``, and
                 ``draw()`` attributes.
         """
         lay = layout.Thin(self, stop=stop)
-        lay.draw_object_image(z_object, y_object, rays=_rays, virtual=_virtual)
+        lay.draw_object_image(z_object, y_object, rays=_rays, virtual=_virtual, marginal=marginal)
 
 
 class Simple(Lens):

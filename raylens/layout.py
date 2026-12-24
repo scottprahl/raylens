@@ -236,7 +236,7 @@ class Optical:
         """
         return -y_start / z_start
 
-    def draw_system(self, z_start, y_start, z_final, rays=True):
+    def draw_system(self, z_start, y_start, z_final, rays=True, marginal=False):
         """
         Draw non-aberrated rays from an object through a thin lens.
 
@@ -245,6 +245,7 @@ class Optical:
              y_start:  starting height above optical axis      [mm]
              z_final:  final position      [mm]
              rays:      include rays in drawing
+             marginal:  include dotted marginal rays
         """
         _, self.axis = plt.subplots()
 
@@ -260,6 +261,12 @@ class Optical:
             # principal ray
             u_start = self.starting_chief_angle(z_start, y_start)
             self.trace(z_start, y_start, u_start, z_final, color="red")
+
+        if marginal:
+            # both edges of the light from the point of the object on the axis
+            u_start = self.starting_axial_angle(z_start)
+            for u in (-u_start, u_start):
+                self.trace(z_start, 0, u, z_final, color="green", linestyle=":")
 
         plt.axhline(0, color="black", linestyle="-.")
         plt.xlabel("Position along Optical Axis [mm]")
@@ -335,7 +342,7 @@ class Spherical(Optical):
         """
         return y_start / (self.surface.vertex - z_start)
 
-    def draw_system(self, z_start, y_start, z_final, rays=True):
+    def draw_system(self, z_start, y_start, z_final, rays=True, marginal=False):
         """
         Draw paraxial rays from a starting point through a spherical surface.
 
@@ -344,8 +351,9 @@ class Spherical(Optical):
              y_start:  starting height above optical axis      [mm]
              z_final:  final position      [mm]
              rays:      include rays in drawing
+             marginal:  include dotted marginal rays
         """
-        super().draw_system(z_start, y_start, z_final, rays=rays)
+        super().draw_system(z_start, y_start, z_final, rays=rays, marginal=marginal)
 
         plt.title("$n_i$=%.4f, $n_t$=%.4f, R=%.0fmm" % (self.surface.n_i, self.surface.n_t, self.surface.R))
 
@@ -356,7 +364,7 @@ class Spherical(Optical):
         ffl = self.surface.FFL() + self.surface.vertex
         plt.plot([ffl, bfl], [0, 0], "o", color="black", markersize=6)
 
-    def draw_object_image(self, z_object, y_object, rays=True, virtual=True):
+    def draw_object_image(self, z_object, y_object, rays=True, virtual=True, marginal=False):
         """Draw object and image layout for a single spherical surface.
 
         Args:
@@ -365,6 +373,7 @@ class Spherical(Optical):
             rays (bool): If True, draw principal paraxial rays.
             virtual (bool): If True, include dotted back-projections for
                 virtual images.
+            marginal (bool): If True, include dotted marginal rays.
         """
         v = self.surface.vertex
         z_image_rel = self.surface.image_distance(z_object)
@@ -396,7 +405,7 @@ class Spherical(Optical):
         else:
             z_final = _last_plane(v, z_start, z_image, bfl, ffl)
 
-        self.draw_system(z_start, y_object, z_final, rays=False)
+        self.draw_system(z_start, y_object, z_final, rays=False, marginal=marginal)
 
         if rays:
             if not is_mirror:
@@ -550,7 +559,7 @@ class Thin(Optical):
                 u_start = self.start_angle(z_start, y_start, z_stop, 0)
         return u_start
 
-    def draw_system(self, z_start, y_start, z_final, rays=True):
+    def draw_system(self, z_start, y_start, z_final, rays=True, marginal=False):
         """
         Draw non-aberrated rays from an object through a thin lens.
 
@@ -559,8 +568,9 @@ class Thin(Optical):
              y_start:   starting height above optical axis  [mm]
              z_final:   ending position on the optical axis [mm]
              rays:      include rays in drawing
+             marginal:  include dotted marginal rays
         """
-        super().draw_system(z_start, y_start, z_final, rays=rays)
+        super().draw_system(z_start, y_start, z_final, rays=rays, marginal=marginal)
 
         f = self.lens.EFL()
         plt.title("f=%.0fmm" % f)
@@ -576,7 +586,7 @@ class Thin(Optical):
         if self.stop:
             self.stop.draw()
 
-    def draw_object_image(self, z_object, y_object, rays=True, virtual=True):
+    def draw_object_image(self, z_object, y_object, rays=True, virtual=True, marginal=False):
         """Draw object and image.
 
         Args:
@@ -584,6 +594,7 @@ class Thin(Optical):
             y_object (float): Object height.
             rays (int): Number of rays to draw for system visualizations.
             virtual (bool): If True, include virtual rays/images in drawings.
+            marginal (bool): If True, include dotted marginal rays.
         """
         v = self.lens.vertex
         z_image = self.lens.image_distance(z_object) + v
@@ -594,7 +605,7 @@ class Thin(Optical):
 
         z_start = z_object + v
         z_final = _last_plane(v, z_start, z_image, bfl, ffl)
-        self.draw_system(z_start, y_object, z_final, rays=rays)
+        self.draw_system(z_start, y_object, z_final, rays=rays, marginal=marginal)
 
         if rays and virtual and z_image < v:
             # axial ray

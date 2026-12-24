@@ -60,6 +60,7 @@ Examples:
 
 import numpy as np
 import matplotlib.patches
+import matplotlib.pyplot as plt
 
 from raylens import surface, layout
 from raylens._third_order import ThirdOrder
@@ -242,7 +243,7 @@ class Lens(ThirdOrder):
         p = self.polygon()
         axis.add_patch(p)
 
-    def draw_system(self, z_start, y_start, z_final, rays=True):
+    def draw_system(self, z_start, y_start, z_final, rays=True, marginal=False):
         """Draw non-aberrated rays from an object through a thin lens.
 
         Args:
@@ -250,11 +251,12 @@ class Lens(ThirdOrder):
             y_start (float): Starting ray height.
             z_final (float): Final axial position for drawing/tracing.
             rays (bool): If True, draw the principal rays.
+            marginal (bool): If True, draw dotted marginal rays.
         """
         lay = layout.Thin(self)
-        lay.draw_system(z_start, y_start, z_final, rays=rays)
+        lay.draw_system(z_start, y_start, z_final, rays=rays, marginal=marginal)
 
-    def draw_object_image(self, z_object, y_object, _rays=True, _virtual=True):
+    def draw_object_image(self, z_object, y_object, _rays=True, _virtual=True, marginal=False):
         """
         Draw non-aberrated rays from an object through a thin lens.
 
@@ -263,9 +265,10 @@ class Lens(ThirdOrder):
             y_object (float): Object height above the optical axis.
             rays (bool): If True, draw principal rays.
             virtual (bool): If True, include virtual-image rays.
+            marginal (bool): If True, draw dotted marginal rays.
         """
         lay = layout.Thin(self)
-        lay.draw_object_image(z_object, y_object, rays=_rays, virtual=_virtual)
+        lay.draw_object_image(z_object, y_object, rays=_rays, virtual=_virtual, marginal=marginal)
 
 
 def back_radius(n_lens, f, R1, t):
@@ -660,9 +663,10 @@ class Thorlabs(Lens):
         n, r1, r2, t, D, abbe = thorlabs_singlet_dict[name]
         super().__init__(n, r1, r2, t, D=D, abbe=abbe, vertex=vertex)
 
-    @staticmethod
-    def list():
-        """Print the name, focal length, diameter, and shape of every lens."""
+        self.name = name
+
+    def description(self):
+        """Return the shape of the lens in words."""
         shapes = {
             "LA": "plano-convex",
             "LB": "biconvex",
@@ -672,7 +676,44 @@ class Thorlabs(Lens):
             "LE": "positive meniscus",
             "LF": "negative meniscus",
         }
+        return shapes[self.name[:3] if self.name.startswith("LBF") else self.name[:2]]
+
+    @staticmethod
+    def list():
+        """Print the name, focal length, diameter, and shape of every lens."""
         for name in thorlabs_singlet_dict:
             lens = Thorlabs(name)
-            prefix = name[:3] if name.startswith("LBF") else name[:2]
-            print("%-10s f=%6.0fmm D=%5.1fmm %s" % (name, lens.EFL(), lens.D, shapes[prefix]))
+            print("%-10s f=%6.0fmm D=%5.1fmm %s" % (name, lens.EFL(), lens.D, lens.description()))
+
+    @staticmethod
+    def draw_catalog(names):
+        """
+        Draw lenses next to each other, with their name, shape, diameter, and focal length.
+
+        All lenses have the same scale.
+
+        Args:
+            names: names of the lenses, or the start of the names such as "LD"
+        """
+        if isinstance(names, str):
+            names = [name for name in thorlabs_singlet_dict if name.startswith(names)]
+        lenses = [Thorlabs(name) for name in names]
+        if not lenses:
+            raise ValueError("no Thorlabs lenses to draw, see thick.thorlabs_singlet_dict")
+
+        axis = plt.gca()
+        largest = max(lens.D for lens in lenses)
+        gap = 0.25 * largest
+        z = 0
+        for lens in lenses:
+            left, right = lens.polygon().get_extents().intervalx
+            lens.vertex = z - left
+            lens.draw(axis)
+            label = "%s, %s\nD=%.1f mm, f=%.0f mm" % (lens.name, lens.description(), lens.D, lens.EFL())
+            plt.text(z + (right - left) / 2, -0.55 * largest, label, rotation=90, ha="center", va="top", fontsize=8)
+            z += right - left + gap
+        plt.xlim(-gap, z)
+        plt.ylim(-0.52 * largest, 0.52 * largest)
+        axis.set_aspect("equal")
+        axis.set_xticks([])
+        plt.ylabel("y (mm)")

@@ -3,9 +3,11 @@
 # the lens classes supply the surfaces and the first-order properties
 # pylint: disable=no-member
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 from raylens._paraxial_math import divide
+from raylens.ray import Exact
 
 
 class ThirdOrder:
@@ -20,6 +22,9 @@ class ThirdOrder:
     that is bent before it gets there, `h_lens` is where the ray would have
     crossed the plane of the front vertex without the lens.
     """
+
+    # thin lenses have no room for the curved surfaces that bend exact rays
+    _has_exact_rays = True
 
     def _finite_image(self, z_object):
         """Return the image distance, or raise an error if it is infinite."""
@@ -473,3 +478,80 @@ class ThirdOrder:
         S5_star = S5 + Q * S4 + 3 * Q * S3 + 3 * Q**2 * S2 + Q**3 * S1
 
         return np.array([S1_star, S2_star, S3_star, S4_star, S5_star])
+
+    def ray_fan(self, z_object, h_lens, H=0, z_stop=0, exact=False, N=101):
+        """
+        Return the transverse aberration as a function of the slope of the ray.
+
+        The rays are in the plane of the page, and fill the stop from its
+        bottom edge to its top edge.  See Smith, Modern Optical Engineering,
+        section 5.8.
+
+        Exact rays go through the paraxial entrance pupil.  This is the stop
+        itself, unless the stop is inside or behind the lens.  Rays that miss
+        the lens return ``nan``.
+
+        Args:
+            z_object:  object distance from vertex           [mm]
+            h_lens:    height of the axial ray at lens       [mm]
+            H:         distance to axis in image plane       [mm]
+            z_stop:    location of stop relative to vertex   [mm]
+            exact:     trace exact rays, instead of using third-order aberrations
+            N:         number of rays
+
+        Returns:
+            tangent of the angle behind the lens             [-]
+            height above the ideal image point               [mm]
+        """
+        if h_lens <= 0:
+            raise ValueError("The height of the ray at the lens must be positive")
+        y_a, u_a, y_c, u_c = self._rays(z_object)
+        aperture = np.linspace(-1, 1, N)
+        axial = h_lens * (aperture + self._stop_shift(z_object, h_lens, H, z_stop))
+
+        if exact:
+            if not self._has_exact_rays:
+                raise ValueError("Exact rays need a thick lens or a mirror")
+            y, slope = axial * y_a[0] + H * y_c[0], axial * u_a[0] + H * u_c[0]
+            heights, tan_u = self._exact_fan(y, slope, self.image_distance(z_object))
+            return tan_u, heights - H
+
+        tsc, cc, tac, tpc, dc = self.aberrations_with_stop(z_object, h_lens, H, z_stop)
+        error = tsc * aperture**3 + 3 * cc * aperture**2 + (3 * tac + tpc) * aperture + dc
+        return axial * u_a[-1] + H * u_c[-1], error
+
+    def _exact_fan(self, y, slope, z_plane):
+        """Return the heights and slopes in a plane of exact rays that start in the plane of the vertex."""
+        with np.errstate(invalid="ignore"):
+            rays = Exact((0, y, self.vertex), np.array([0 * y, slope, 1 + 0 * y]) / np.hypot(1, slope))
+            rays.move_and_bend(self.front_surface(), 0, draw=False)
+            rays.move_and_bend(self.back_surface(), 0, draw=False)
+            rays.move_to_plane(self.vertex + z_plane, draw=False)
+        return rays.y, rays.v / rays.w
+
+    def draw_ray_fan(self, z_object, h_lens, H=0, z_stop=0, exact=True):
+        """
+        Draw the transverse aberration as a function of the slope of the ray.
+
+        The ray through the top of the lens is on the right, which is the
+        usual convention.  The vertical line is the chief ray.  The third-order aberration is dashed.
+
+        Args:
+            z_object:  object distance from vertex           [mm]
+            h_lens:    height of the axial ray at lens       [mm]
+            H:         distance to axis in image plane       [mm]
+            z_stop:    location of stop relative to vertex   [mm]
+            exact:     also draw exact rays, except for thin lenses
+        """
+        tan_u, error = self.ray_fan(z_object, h_lens, H, z_stop)
+        if exact and self._has_exact_rays:
+            plt.plot(*self.ray_fan(z_object, h_lens, H, z_stop, exact=True), color="black", label="exact")
+        plt.plot(tan_u, error, color="blue", linestyle="--", label="third-order")
+        plt.axhline(0, color="gray", lw=0.5)
+        plt.axvline(tan_u[len(tan_u) // 2], color="gray", lw=0.5)
+        axis = plt.gca()
+        if (tan_u[-1] < tan_u[0]) != axis.xaxis_inverted():
+            axis.invert_xaxis()
+        plt.xlabel("tan(u') of the ray behind the lens")
+        plt.ylabel("transverse aberration (mm)")
+        plt.legend()

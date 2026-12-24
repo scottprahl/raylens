@@ -33,6 +33,9 @@ Changelog
 * add third-order aberrations, blurs, ``aberrations_with_stop()``, and ``natural_stop()`` to mirrors, and a notebook that shows them; the old ``aberrations()`` of a mirror is now ``surface_aberrations()``
 * add ``mirror.Conic`` and ``mirror.Parabolic``, and ``reflect_exact()`` for exact rays
 * return a parabolic mirror from ``Newtonian.primary()``
+* add ``ray_fan()`` and ``draw_ray_fan()``, which give the transverse aberration as a function of the slope of the ray
+* add ``marginal=True`` to ``draw_system()`` and ``draw_object_image()``, which draws dotted marginal rays
+* add ``Thorlabs.draw_catalog()``, which draws lenses with their name, shape, diameter, and focal length
 * return diopters from ``power()`` in all modules, as thin lenses did; it was 1/mm for surfaces, mirrors, thick lenses, and pairs of lenses
 * describe all lengths in mm
 * swap ``z`` and ``y`` in the description of a ``Paraxial`` ray, which were reversed

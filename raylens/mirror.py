@@ -196,6 +196,15 @@ class Spherical(ThirdOrder, surface.Spherical):
         powers = [y_axial**4, y_axial**3 * y_chief, y_axial**2 * y_chief**2, zero, y_axial * y_chief**3]
         return total + conic * np.array(powers)
 
+    def _exact_fan(self, y, slope, z_plane):
+        """Return the heights and slopes in a plane of exact rays that start in the plane of the vertex."""
+        zero, one = np.zeros_like(y), np.ones_like(y)
+        p, d = self.reflect_exact(
+            np.stack([zero, y, self.vertex * one], axis=-1), np.stack([zero, slope, one], axis=-1)
+        )
+        slope = d[:, 1] / d[:, 2]
+        return p[:, 1] + slope * (self.vertex + z_plane - p[:, 2]), slope
+
     def _color(self, z_object):
         """Return the axial and lateral color, which mirrors do not have."""
         zero = np.zeros(np.shape(z_object))
