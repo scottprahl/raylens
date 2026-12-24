@@ -45,8 +45,9 @@ html_css_files = ["custom.css"]
 
 
 def _readme_images(_app, _path, _docname, source):
-    """Correct image paths in README.rst, which are relative to the root of the repo."""
-    source[0] = source[0].replace(":: docs/images/", ":: images/")
+    """Use the local images in README.rst, instead of those on github."""
+    github = "https://raw.githubusercontent.com/scottprahl/raylens/main/docs/images/"
+    source[0] = source[0].replace(github, "images/")
 
 
 def setup(app):

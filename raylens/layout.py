@@ -48,10 +48,19 @@ Examples:
         system = layout.Thin(lens)
         system.draw_object_image(z_object=-250.0, y_object=20.0, rays=True, virtual=True)
 
-    Compute third-order aberration terms from precomputed axial/chief rays::
+    Compute third-order aberrations from an axial ray and a chief ray::
 
-        # y_axial, u_axial, y_chief, and u_chief are matching arrays evaluated
-        # at each surface in the system.
+        import numpy as np
+        from raylens import layout
+
+        # object, front of the lens, back of the lens, and image
+        n = np.array([1, 1.5168, 1, 1])
+        R = np.array([np.inf, 51.5, -51.5, np.inf])
+        d = np.array([200, 6, 65.9, 0])
+
+        # the object is 20 mm high, and the chief ray goes through the middle of the lens
+        y_axial, u_axial = layout.yu_raytrace(n, R, d, y_start=0, u_start=0.05)
+        y_chief, u_chief = layout.yu_raytrace(n, R, d, y_start=-20, u_start=0.1)
         smith = layout.aberrations(n, R, y_axial, u_axial, y_chief, u_chief)
         seidel = layout.aberrations(n, R, y_axial, u_axial, y_chief, u_chief, seidel=True)
 """

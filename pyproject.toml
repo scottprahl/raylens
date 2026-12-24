@@ -31,7 +31,6 @@ keywords = [
     "seidel",
 ]
 classifiers = [
-    "Private :: Do Not Upload",  # pypi.org refuses packages with this
     "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
     "Programming Language :: Python",
@@ -47,7 +46,6 @@ dynamic = ["version"]
 dependencies = [
     "numpy",
     "matplotlib",
-    "sympy",
 ]
 
 [project.optional-dependencies]
@@ -86,6 +84,7 @@ dev = [
   "nbclient",
   "nbconvert",
   "nbformat",
+  "sympy",
 ]
 
 lite = [
@@ -139,5 +138,4 @@ ignore = [
   "docs/*",
   "docs/**/*",
   "release.txt",
-  "todo.txt",
 ]

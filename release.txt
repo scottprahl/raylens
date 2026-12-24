@@ -27,11 +27,25 @@ Releasing a new version (X.Y.Z)
 # 7. if today is not the date in CHANGELOG.rst, change the date there by hand and
 #    repeat steps 3 and 5
 
-# 8. create release tag on github, it must match __version__
+# 8. deploy the JupyterLite site that rcheck built
+  make lite-deploy
+
+# 9. create release tag on github, it must match __version__
   git tag X.Y.Z
   git push origin X.Y.Z
 
-# This repository is private, so stop here.  These would make the code public:
-#   - `make lite-deploy`, because the JupyterLite site contains the package
-#   - publishing a release on github, which starts the upload to pypi.  The
-#     classifier "Private :: Do Not Upload" in pyproject.toml makes pypi refuse it
+# 10. publish the release and paste in the notes from CHANGELOG.rst
+#     this starts the upload to pypi, which stops if the tag, version,
+#     changelog, and citation do not agree
+  open "https://github.com/scottprahl/raylens/releases/new?tag=X.Y.Z"
+
+# 11. verify success
+  open https://github.com/scottprahl/raylens/actions
+  open https://pypi.org/project/raylens/
+  open https://app.readthedocs.org/projects/raylens/builds/
+  open "https://zenodo.org/search?q=raylens"
+  open https://scottprahl.github.io/raylens/
+
+# 12. wait for feedstock update, and check that its minimum python and
+#     dependencies match pyproject.toml
+  open https://github.com/conda-forge/raylens-feedstock

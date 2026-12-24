@@ -52,153 +52,283 @@ raylens
 Paraxial and exact ray tracing for spherical optics
 ---------------------------------------------------
 
-``raylens`` is a Python package for first-order (paraxial) and exact
-(direction-cosine) ray tracing through spherical refracting surfaces, thin
-lenses, thick lenses, and mirrors.
+``raylens`` is a Python package for designing and teaching with lenses and
+mirrors.  It finds images with first-order (paraxial) optics, calculates
+third-order aberrations, traces exact rays, and draws the results.
 
-It is designed for optics education, lens design exploration, and engineering
-workflows where you want both analytical first-order behavior and geometric
-exact tracing in one API.
+- **Lenses and mirrors:** thin and thick lenses, pairs of lenses, spherical,
+  parabolic, and other conic mirrors, and prisms
+- **Images:** focal lengths, principal planes, positions, and magnifications
+- **Aberrations:** spherical aberration, coma, astigmatism, field curvature,
+  distortion, axial and lateral color, blur sizes, and the effect of the stop
+- **Exact rays:** through any sequence of spherical surfaces, and from conic
+  mirrors
+- **Lens design:** lenses with minimum spherical aberration or without coma,
+  and aplanatic, Amici, and Bravais lenses
+- **Instruments:** Galilean and Newtonian telescopes, Huygens and Ramsden
+  eyepieces, microscopes, and projectors
+- **Catalog:** more than 150 Thorlabs singlets
 
-The package includes:
-
-- paraxial tracing and third-order Seidel/Smith aberration calculations
-- exact 3D ray primitives for spherical interfaces
-- sequential system tracing through ordered surfaces
-- Galilean and Newtonian telescopes, microscopes, projectors, and Huygens and
-  Ramsden eyepieces
-- plotting/layout helpers for object-image and principal-ray diagrams
-- notebook-friendly examples for surfaces, mirrors, thin/thick lenses, and
-  multi-element systems
-
-
-Namespaces
-----------
-
-Primary namespaces are explicit and separated by purpose:
-
-- ``raylens.paraxial``: first-order optics and typed paraxial APIs
-- ``raylens.exact``: exact direction-cosine ray tracing
-- ``raylens.plotting``: layout and drawing helpers
-
-
-JupyterLite Implementation
---------------------------
-
-You can run the project notebooks in the browser using JupyterLite:
-
-|lite-badge|
-
-This is useful for teaching, demos, and quick experiments without local
-installation.
+All lengths are in mm, and light travels towards +z.  An object in front of a
+lens has a negative position.
 
 
 Installation
 ------------
 
-Install ``raylens`` from GitHub:
-
 .. code-block:: bash
 
-    pip install git+https://github.com/scottprahl/raylens.git
+    pip install raylens
+
+You can also run all of the notebooks in your browser, without installing
+anything:
+
+|lite-badge|
 
 
-Quick Start
------------
+Examples
+--------
 
-Typed paraxial trace with mm-internal boundary conversion:
+Image formed by a lens
+~~~~~~~~~~~~~~~~~~~~~~
+
+An object that is 10 mm high is 250 mm in front of a lens with a focal length
+of 75 mm.
+
+.. code-block:: python
+
+    from raylens import thin
+
+    lens = thin.Simple(f=75, D=30)
+    lens.draw_object_image(-250, 10, marginal=True)
+    print("image position %.1f mm" % lens.image_distance(-250))
+    print("magnification  %.2f" % lens.transverse_magnification(-250))
+
+.. code-block:: text
+
+    image position 107.1 mm
+    magnification  -0.43
+
+.. image:: https://raw.githubusercontent.com/scottprahl/raylens/main/docs/images/readme_thin_lens.svg
+   :alt: Rays from an object through a thin lens to its image
+
+
+Exact rays through a thick lens
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Exact rays at the edge of a lens cross the axis too close to the lens.  This is
+spherical aberration.
 
 .. code-block:: python
 
     import numpy as np
-    from raylens import paraxial
+    import matplotlib.pyplot as plt
+    from raylens import SequentialSystem, thick
 
-    spec = paraxial.TraceInput(
-        n=np.array([1.0, 1.5, 1.0]),
-        R=np.array([np.inf, 50.0, -50.0]),
-        d=np.array([-250.0, 4.0, 60.0]),
-        y_start=0.0,
-        u_start=0.08,
-        unit="mm",
-    )
-    out = paraxial.yu_raytrace(spec, output_unit="mm")
-    print(f"{'surface':>7} {'y (mm)':>10} {'u (deg)':>8}")
-    for i, (y_val, u_val) in enumerate(zip(out.y, out.u), start=1):
-        print(f"{i:7d} {y_val:10.3f} {np.degrees(u_val):8.1f}")
+    lens = thick.Lens(n_lens=1.5, R1=50, R2=-50, t=10, D=36)
+    system = SequentialSystem([lens.front_surface(), lens.back_surface()])
 
-.. code-block:: text
+    fig, ax = plt.subplots(figsize=(8, 4))
+    lens.draw(ax)
+    for y in np.linspace(-15, 15, 11):
+        system.trace_exact(-15, y, z_plane=70, uvw_start=(0, 0, 1), draw=True, color="blue", lw=1)
+    ax.plot([lens.image_distance(-np.inf)], [0], "ro", label="paraxial focus")
+    ax.set_xlabel("z (mm)")
+    ax.set_ylabel("y (mm)")
+    ax.legend()
 
-    surface     y (mm)  u (deg)
-          1      0.000      4.6
-          2    -20.000      4.6
-          3    -19.253     10.7
+.. image:: https://raw.githubusercontent.com/scottprahl/raylens/main/docs/images/readme_exact_rays.svg
+   :alt: Exact rays through a biconvex lens miss the paraxial focus
 
-Shared sequential tracing for paraxial and exact pathways:
 
-.. code-block:: python
+Which way should a plano-convex lens face?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-    from raylens import SequentialSystem, surface
-
-    # 25 mm diameter, 10 mm thick biconvex singlet
-    clear_aperture_mm = 25.0
-    z_object = -20.0
-    z_plane = 40.0
-    system = SequentialSystem(
-        (
-            surface.Spherical(1.0, 1.5, R=50.0, vertex=0.0),
-            surface.Spherical(1.5, 1.0, R=-50.0, vertex=10.0),
-        )
-    )
-
-    # Launch near the edge with zero initial angle.
-    h_ray = 0.8 * clear_aperture_mm / 2
-    paraxial_ray = system.trace_paraxial(z_object=z_object, h_ray=h_ray, z_plane=z_plane, u_start=0.0)
-    exact_ray = system.trace_exact(
-        z_object=z_object,
-        h_ray=h_ray,
-        z_plane=z_plane,
-        uvw_start=(0.0, 0.0, 1.0),
-    )
-    print(f"paraxial y @ z=40 mm: {paraxial_ray.y:.3f} mm")
-    print(f"exact y @ z=40 mm:    {exact_ray.y:.3f} mm")
-    print(f"difference:           {paraxial_ray.y - exact_ray.y:.3f} mm")
-
-.. code-block:: text
-
-    paraxial y @ z=40 mm: 3.533 mm
-    exact y @ z=40 mm:    3.115 mm
-    difference:           0.418 mm
-
-.. image:: docs/images/readme_quickstart_sequential.svg
-   :alt: Sequential paraxial and exact quick-start plot
-
-Thin-lens object/image layout:
+A plano-convex lens focuses parallel light much better when its curved side
+faces the light.  The graphs show how far each ray lands from the ideal focus.
 
 .. code-block:: python
 
-    from raylens import layout, thin
+    import numpy as np
+    import matplotlib.pyplot as plt
+    from raylens import thick
 
-    lens = thin.Simple(f=75.0, vertex=10.0)
-    system = layout.Thin(lens)
-    system.draw_object_image(z_object=-250.0, y_object=10.0, rays=True, virtual=True)
+    curved_first = thick.Lens(1.5168, 51.5, np.inf, 3.6)
+    flat_first = thick.Lens(1.5168, np.inf, -51.5, 3.6)
 
-.. image:: docs/images/readme_quickstart_layout.svg
-   :alt: Thin-lens object-image layout quick-start plot
+    plt.figure(figsize=(9, 4))
+    for i, lens in enumerate([curved_first, flat_first]):
+        plt.subplot(1, 2, i + 1)
+        lens.draw_ray_fan(z_object=-np.inf, h_lens=10)
+        plt.ylim(-0.5, 0.5)
+        plt.title(["curved side first", "flat side first"][i])
+        print("spherical aberration %.3f mm" % lens.TSC(-np.inf, 10))
+    plt.tight_layout()
 
-Both figures above are generated by:
-``docs/images/make_readme_images.py``.
+.. code-block:: text
+
+    spherical aberration -0.110 mm
+    spherical aberration -0.434 mm
+
+.. image:: https://raw.githubusercontent.com/scottprahl/raylens/main/docs/images/readme_ray_fans.svg
+   :alt: Transverse aberration of a plano-convex lens in both directions
 
 
-Documentation and Examples
---------------------------
+Achromatic doublet
+~~~~~~~~~~~~~~~~~~
 
-Project documentation and API reference:
+Two lenses can be combined, and then have the same methods as a single lens.
+The crown and flint glass in this pair almost cancel the axial color.
 
-- https://raylens.readthedocs.io
+.. code-block:: python
 
-Repository notebooks and examples:
+    import numpy as np
+    from raylens import thick, two_lenses
 
-- https://github.com/scottprahl/raylens/tree/main/docs
+    crown = thick.Lens(1.5168, 44.8, -44.8, 6.0, abbe=64.17)
+    flint = thick.Lens(1.6200, -44.8, -814.0, 2.5, abbe=36.37, vertex=6.0)
+    doublet = two_lenses.Pair(crown, flint)
+    singlet = thick.MinSpherical(1.5168, f=doublet.EFL(), t=6.0, z_object=-np.inf)
+    singlet.abbe = 64.17
+
+    for name, lens in [("doublet", doublet), ("singlet", singlet)]:
+        color = lens.LchC(-np.inf, 10)
+        spherical = lens.TSC(-np.inf, 10)
+        print("%s  f=%.1f mm  color %6.3f mm  spherical %6.3f mm" % (name, lens.EFL(), color, spherical))
+
+.. code-block:: text
+
+    doublet  f=99.5 mm  color -0.111 mm  spherical -0.030 mm
+    singlet  f=99.5 mm  color -1.527 mm  spherical -0.102 mm
+
+Spherical and parabolic mirrors
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A parabolic mirror has a perfect image on its axis, but it has the same coma as
+a spherical mirror.  These are the images of a star that is 0.5° from the axis.
+
+.. code-block:: python
+
+    import numpy as np
+    import matplotlib.pyplot as plt
+    from raylens import mirror
+
+    f = 1000
+    r, phi = np.meshgrid(np.linspace(0, 100, 12), np.linspace(0, 2 * np.pi, 61))
+    start = np.stack([r * np.cos(phi), r * np.sin(phi), 0 * r], axis=-1)
+    angle = np.radians(0.5)
+
+    fig, axes = plt.subplots(1, 2, figsize=(8, 4), sharex=True, sharey=True)
+    for ax, m in zip(axes, [mirror.Spherical(R=-2 * f), mirror.Parabolic(f)]):
+        p, d = m.reflect_exact(start, [0, np.sin(angle), np.cos(angle)])
+        image = p + d * (-f - p[..., 2:]) / d[..., 2:]
+        ax.plot(1000 * image[..., 0], 1000 * (image[..., 1] - f * np.tan(angle)), "b.", markersize=2)
+        ax.set_aspect("equal")
+        ax.set_title(type(m).__name__)
+        ax.set_xlabel("x (µm)")
+    axes[0].set_ylabel("y (µm)")
+
+.. image:: https://raw.githubusercontent.com/scottprahl/raylens/main/docs/images/readme_mirrors.svg
+   :alt: Images of a star formed by a spherical and a parabolic mirror
+
+
+Newtonian telescope
+~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+    import matplotlib.pyplot as plt
+    from raylens import telescope
+
+    scope = telescope.Newtonian(f_objective=750, f_eyepiece=25, D=150)
+    plt.figure(figsize=(10, 4))
+    scope.draw()
+    print("magnification %.0f" % scope.magnification())
+    print("exit pupil    %.1f mm" % scope.exit_pupil_diameter())
+
+.. code-block:: text
+
+    magnification -30
+    exit pupil    5.0 mm
+
+.. image:: https://raw.githubusercontent.com/scottprahl/raylens/main/docs/images/readme_telescope.svg
+   :alt: Rays through a Newtonian telescope
+
+
+Microscope
+~~~~~~~~~~
+
+.. code-block:: python
+
+    import matplotlib.pyplot as plt
+    from raylens import microscope
+
+    scope = microscope.InfinityCorrected.from_powers(objective=10, eyepiece=10, NA=0.25)
+    plt.figure(figsize=(9, 4))
+    scope.draw()
+    print("magnification %.0f" % scope.magnification())
+    print("resolution    %.2f µm" % (1000 * scope.resolution()))
+    print("field of view %.1f mm" % scope.field_of_view(field_number=18))
+
+.. code-block:: text
+
+    magnification -100
+    resolution    1.34 µm
+    field of view 1.8 mm
+
+.. image:: https://raw.githubusercontent.com/scottprahl/raylens/main/docs/images/readme_microscope.svg
+   :alt: Rays through an infinity-corrected microscope
+
+
+Slide projector
+~~~~~~~~~~~~~~~
+
+The condenser forms an image of the lamp in the projection lens, so that light
+through every point of the slide fills the lens.
+
+.. code-block:: python
+
+    import matplotlib.pyplot as plt
+    from raylens import projector
+
+    p = projector.Projector.for_screen(width=2650, distance=7760, D=24.4, source=9.9, slide=(34, 22))
+    plt.figure(figsize=(10, 4))
+    p.draw()
+    print("focal length of projection lens %.0f mm" % p.f_lens)
+    print("focal length of condenser       %.0f mm" % p.condenser_focal_length())
+    print("brightness of the screen        %.0f lux" % p.illuminance(luminance=30, transmission=0.6))
+
+.. code-block:: text
+
+    focal length of projection lens 98 mm
+    focal length of condenser       30 mm
+    brightness of the screen        140 lux
+
+.. image:: https://raw.githubusercontent.com/scottprahl/raylens/main/docs/images/readme_projector.svg
+   :alt: Light from the lamp of a slide projector through the slide and the projection lens
+
+
+Lenses from the Thorlabs catalog
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+    import matplotlib.pyplot as plt
+    from raylens import thick
+
+    plt.figure(figsize=(10, 6))
+    thick.Thorlabs.draw_catalog(["LA1131", "LB1471", "LBF254-050", "LC1715", "LD2297", "LE1076", "LF1547"])
+
+.. image:: https://raw.githubusercontent.com/scottprahl/raylens/main/docs/images/readme_catalog.svg
+   :alt: Seven Thorlabs lenses with their shape, diameter, and focal length
+
+
+Documentation
+-------------
+
+The documentation at https://raylens.readthedocs.io has notebooks on all of
+these topics, with examples from well-known optics textbooks, and a description
+of every function.
 
 
 Citation

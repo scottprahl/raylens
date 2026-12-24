@@ -1,118 +1,43 @@
-"""Generate the images in README.rst, using the code shown there."""
+"""Generate the images in README.rst by running the examples shown there."""
 
+import re
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-from raylens import SequentialSystem, layout, surface, thin
-
 OUT_DIR = Path(__file__).resolve().parent
-FIGSIZE = (8, 4.5)
+README = OUT_DIR.parents[1] / "README.rst"
+
+# a python example, then the text it prints, then its image
+EXAMPLE = re.compile(
+    r"^\.\. code-block:: python\n\n(?P<code>(?: {4}.*\n|\n)+)"
+    r"(?:\.\. code-block:: text\n\n(?P<text>(?: {4}.*\n|\n)+))?"
+    r"(?:\.\. image:: \S*/(?P<image>\S+)\n)?",
+    re.MULTILINE,
+)
 
 
-def _save_current_figure(filename: str) -> Path:
-    """Save current matplotlib figure to docs/images."""
-    path = OUT_DIR / filename
-    plt.tight_layout()
-    plt.savefig(path)
-    plt.close()
-    return path
+def _unindent(block):
+    """Remove the indentation of a block in the README."""
+    return re.sub(r"^ {4}", "", block or "", flags=re.MULTILINE).strip("\n")
 
 
-def _readme_sequential_example():
-    """Run the exact SequentialSystem quick-start setup from README.rst."""
-    # 25 mm diameter, 10 mm thick biconvex singlet
-    clear_aperture_mm = 25.0
-    z_object = -20.0
-    z_plane = 40.0
-    system = SequentialSystem(
-        (
-            surface.Spherical(1.0, 1.5, R=50.0, vertex=0.0),
-            surface.Spherical(1.5, 1.0, R=-50.0, vertex=10.0),
-        )
-    )
-
-    # Launch near the edge with zero initial angle.
-    h_ray = 0.8 * clear_aperture_mm / 2
-    paraxial_ray = system.trace_paraxial(z_object=z_object, h_ray=h_ray, z_plane=z_plane, u_start=0.0)
-    exact_ray = system.trace_exact(
-        z_object=z_object,
-        h_ray=h_ray,
-        z_plane=z_plane,
-        uvw_start=(0.0, 0.0, 1.0),
-    )
-    return {
-        "clear_aperture_mm": clear_aperture_mm,
-        "z_object": z_object,
-        "z_plane": z_plane,
-        "h_ray": h_ray,
-        "system": system,
-        "paraxial_ray": paraxial_ray,
-        "exact_ray": exact_ray,
-    }
+def readme_examples():
+    """Return the code, the printed text, and the name of the image of every example."""
+    matches = EXAMPLE.finditer(README.read_text(encoding="utf-8"))
+    return [(_unindent(m["code"]), _unindent(m["text"]), m["image"]) for m in matches]
 
 
-def make_quickstart_sequential_plot() -> Path:
-    """Generate a plot from the SequentialSystem README snippet."""
-    # Keep this image generation anchored to the exact README code block.
-    spec = _readme_sequential_example()
-    clear_aperture_mm = spec["clear_aperture_mm"]
-    z_object = spec["z_object"]
-    z_plane = spec["z_plane"]
-    h_ray = spec["h_ray"]
-    system = spec["system"]
-    paraxial_ray = spec["paraxial_ray"]
-    exact_ray = spec["exact_ray"]
-    surfaces = system.surfaces
-
-    _, ax = plt.subplots(figsize=FIGSIZE)
-
-    for s in surfaces:
-        s.draw()
-        ax.axvline(s.vertex, color="tab:gray", lw=0.9, alpha=0.45)
-    half_aperture = clear_aperture_mm / 2
-    ax.plot([surfaces[0].vertex, surfaces[0].vertex], [-half_aperture, half_aperture], color="k", lw=2.0)
-    ax.plot([surfaces[1].vertex, surfaces[1].vertex], [-half_aperture, half_aperture], color="k", lw=2.0)
-
-    system.trace_paraxial(z_object=z_object, h_ray=h_ray, z_plane=z_plane, u_start=0.0, draw=True, lw=2)
-    paraxial_color = ax.lines[-1].get_color()
-    system.trace_exact(z_object=z_object, h_ray=h_ray, z_plane=z_plane, uvw_start=(0.0, 0.0, 1.0), draw=True)
-    exact_color = ax.lines[-1].get_color()
-
-    ax.scatter([paraxial_ray.z], [paraxial_ray.y], color=paraxial_color, s=25, zorder=3)
-    ax.scatter([exact_ray.z], [exact_ray.y], color=exact_color, s=25, zorder=3)
-
-    ax.plot([], [], color=paraxial_color, lw=2, label="Paraxial trace")
-    ax.plot([], [], color=exact_color, lw=1.5, label="Exact trace")
-    ax.axhline(0, color="black", linestyle="-.", lw=1)
-    ax.set_xlim(z_object - 5, z_plane + 5)
-    ax.set_ylim(-14, 14)
-    ax.set_xlabel("Optical axis z (mm)")
-    ax.set_ylabel("Height y (mm)")
-    ax.legend(loc="best")
-    ax.grid(True, alpha=0.25)
-
-    return _save_current_figure("readme_quickstart_sequential.svg")
-
-
-def make_quickstart_layout_plot() -> Path:
-    """Generate a layout figure for README insertion."""
-    lens = thin.Simple(f=75.0, vertex=10.0)
-    system = layout.Thin(lens)
-    with plt.rc_context({"figure.figsize": FIGSIZE}):
-        system.draw_object_image(z_object=-250.0, y_object=10.0, rays=True, virtual=True)
-
-    return _save_current_figure("readme_quickstart_layout.svg")
-
-
-def main() -> None:
+def main():
     """Generate all README images."""
-    generated = [
-        make_quickstart_sequential_plot(),
-        make_quickstart_layout_plot(),
-    ]
-    for path in generated:
-        print(path)
+    # the files only change when the images do
+    plt.rcParams["svg.hashsalt"] = "raylens"
+    for code, _, image in readme_examples():
+        plt.close("all")
+        exec(code, {})  # pylint: disable=exec-used
+        if image:
+            plt.savefig(OUT_DIR / image, bbox_inches="tight", metadata={"Date": None})
+            print(OUT_DIR / image)
 
 
 if __name__ == "__main__":

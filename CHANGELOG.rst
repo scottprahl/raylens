@@ -29,6 +29,7 @@ Changelog
 * add Huygens and Ramsden eyepieces in ``raylens.eyepiece``, and a notebook that compares them and shows how to remove their coma
 * add classic and infinity-corrected microscopes in ``raylens.microscope``, and a notebook that shows how they are used
 * add projectors with a condenser in ``raylens.projector``, and a notebook that shows how to design one
+* sympy is no longer required
 * add a notebook on the aberrations of thick lenses
 * allow a height and a stop position in ``TchC()``, because moving the stop gives a thin lens lateral color
 * add third-order aberrations, blurs, ``aberrations_with_stop()``, and ``natural_stop()`` to mirrors, and a notebook that shows them; the old ``aberrations()`` of a mirror is now ``surface_aberrations()``
