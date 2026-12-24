@@ -22,7 +22,7 @@
    :target: https://pypi.org/project/raylens/
    :alt: Downloads
 
-.. |license-badge| image:: https://img.shields.io/github/license/scottprahl/raylens?color=4c1
+.. |license-badge| image:: https://img.shields.io/badge/license-MIT-4c1
    :target: https://github.com/scottprahl/raylens/blob/main/LICENSE.txt
    :alt: License
 
