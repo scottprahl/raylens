@@ -32,6 +32,7 @@
    :hidden:
 
    07-telescopes.ipynb
+   08-eyepieces.ipynb
 
 .. toctree::
    :caption: Ray Tracing

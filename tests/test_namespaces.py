@@ -20,6 +20,7 @@ def test_root_namespace_exports():
         "mirror",
         "two_lenses",
         "telescope",
+        "eyepiece",
         "SequentialSystem",
         "trace_paraxial",
         "trace_exact",
