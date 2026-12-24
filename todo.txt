@@ -10,7 +10,3 @@ graphs
     transverse aberration as a function of tan(u)
     dotted line for the marginal ray
     drawings of Thorlabs lenses with name, shape, and diameter
-
-notebooks
-    find out why the tangential coma of O'Shea's example 6B differs by 3%
-    (06-multi-lens-aberrations.ipynb)
