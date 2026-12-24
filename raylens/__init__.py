@@ -33,6 +33,7 @@ __all__ = [
     "telescope",
     "eyepiece",
     "microscope",
+    "projector",
 ]
 
 __version__ = "0.5.0"
@@ -52,6 +53,7 @@ from . import mirror
 from . import telescope
 from . import eyepiece
 from . import microscope
+from . import projector
 from . import paraxial
 from . import exact
 from . import plotting

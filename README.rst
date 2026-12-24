@@ -65,8 +65,8 @@ The package includes:
 - paraxial tracing and third-order Seidel/Smith aberration calculations
 - exact 3D ray primitives for spherical interfaces
 - sequential system tracing through ordered surfaces
-- Galilean and Newtonian telescopes, microscopes, and Huygens and Ramsden
-  eyepieces
+- Galilean and Newtonian telescopes, microscopes, projectors, and Huygens and
+  Ramsden eyepieces
 - plotting/layout helpers for object-image and principal-ray diagrams
 - notebook-friendly examples for surfaces, mirrors, thin/thick lenses, and
   multi-element systems
