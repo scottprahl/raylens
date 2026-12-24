@@ -168,6 +168,10 @@ class Lens(ThirdOrder):
         phi2 = (self.n_after - self.n_lens) / self.R2
         return 1000 * add_powers(phi1, phi2)
 
+    def _matrix(self):
+        """Return the elements of the matrix from the front to the back of the lens."""
+        return 1, 0, -self.power() / 1000, 1
+
     def EFL(self):
         """Return the effective focal length [mm]."""
         return divide(1000, self.power())

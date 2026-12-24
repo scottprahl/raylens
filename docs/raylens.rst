@@ -26,6 +26,7 @@ functions from the modules below.
 .. automodapi:: raylens.thick_mirror
 
 .. automodapi:: raylens.two_lenses
+   :inherited-members:
 
 .. automodapi:: raylens.telescope
    :inherited-members:

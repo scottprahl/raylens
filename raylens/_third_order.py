@@ -1,4 +1,4 @@
-"""Third-order aberrations of lenses with two spherical surfaces, and of mirrors."""
+"""Third-order aberrations of lenses, pairs of lenses, and mirrors."""
 
 # the lens classes supply the surfaces and the first-order properties
 # pylint: disable=no-member
@@ -12,10 +12,12 @@ from raylens.ray import Exact
 
 class ThirdOrder:
     """
-    Aberrations and blurs of a lens, as a sum over its two surfaces.
+    Aberrations and blurs of a lens, as a sum over all of its surfaces.
 
-    The lens needs `n_before`, `n_lens`, `n_after`, `abbe`, `t`,
-    `front_surface()`, `back_surface()`, and `image_distance()`.
+    The lens needs `vertex`, `n_before`, `n_after`, and `image_distance()`.
+    A single lens also needs `n_lens`, `abbe`, `front_surface()`, and
+    `back_surface()`.  Anything else has its own `_surfaces()` and
+    `_dispersions()`.
 
     Distances and the height `h_lens` of the ray are measured at the front
     vertex, and the stop is there unless its position is given.  For a ray
@@ -26,6 +28,19 @@ class ThirdOrder:
     # thin lenses have no room for the curved surfaces that bend exact rays
     _has_exact_rays = True
 
+    def _surfaces(self):
+        """Return all surfaces in the order in which light reaches them."""
+        return [self.front_surface(), self.back_surface()]
+
+    def _dispersions(self):
+        """
+        Return the dispersion divided by the index, in front of, between, and behind the surfaces.
+
+        Only the lens is dispersive.  Its index changes by (n_lens-1)/abbe
+        between the F and C lines.
+        """
+        return [0, (self.n_lens - 1) / self.abbe / self.n_lens, 0]
+
     def _finite_image(self, z_object):
         """Return the image distance, or raise an error if it is infinite."""
         z_image = self.image_distance(z_object)
@@ -35,7 +50,7 @@ class ThirdOrder:
 
     def _rays(self, z_object):
         """
-        Trace an axial and a chief ray through both surfaces.
+        Trace an axial and a chief ray through all surfaces.
 
         The axial ray has a height of 1 at the front vertex.  The chief ray
         passes through the front vertex and has a height of 1 in the image.
@@ -45,20 +60,25 @@ class ThirdOrder:
 
         Returns:
             y_axial, u_axial, y_chief, u_chief
-            with heights at both surfaces, and slopes in front of, in, and behind the lens
+            with heights at all surfaces, and slopes in front of, between, and behind them
         """
         if np.ndim(z_object) == 0 and z_object == 0:
             raise ValueError("Aberrations need an axial ray with a height at the front vertex, so z_object cannot be 0")
 
+        surfaces = self._surfaces()
+
         def trace(y, u):
             """Return the heights and slopes of a ray."""
-            y_back, u_lens = self.front_surface().refract_and_move(y, u, self.t)
-            return np.array([y, y_back]), np.array([u, u_lens, self.back_surface().refract(y_back, u_lens)])
+            heights, slopes = [y], [u, surfaces[0].refract(y, u)]
+            for before, after in zip(surfaces, surfaces[1:]):
+                heights.append(heights[-1] + slopes[-1] * (after.vertex - before.vertex))
+                slopes.append(after.refract(heights[-1], slopes[-1]))
+            return np.array(heights), np.array(slopes)
 
         zero, one = np.zeros(np.shape(z_object)), np.ones(np.shape(z_object))
         y_axial, u_axial = trace(one, -1 / z_object)
         y_chief, u_chief = trace(zero, one)
-        y_image = y_chief[1] + u_chief[2] * (self._finite_image(z_object) - self.t)
+        y_image = y_chief[-1] + u_chief[-1] * (self._finite_image(z_object) + self.vertex - surfaces[-1].vertex)
         return y_axial, u_axial, y_chief / y_image, u_chief / y_image
 
     def u_k_prime(self, z_object, h_lens):
@@ -74,8 +94,7 @@ class ThirdOrder:
     def _unit_aberrations(self, z_object):
         """Return the sum of the aberrations of all surfaces, for h_lens=1 and H=1."""
         y_a, u_a, y_c, u_c = self._rays(z_object)
-        total = self.front_surface().aberrations(y_a[0], u_a[0], y_c[0], u_c[0])
-        return total + self.back_surface().aberrations(y_a[1], u_a[1], y_c[1], u_c[1])
+        return sum(s.aberrations(*ray) for s, *ray in zip(self._surfaces(), y_a, u_a, y_c, u_c))
 
     def _scaled_aberrations(self, z_object, h_lens, H, seidel=False):
         """
@@ -226,18 +245,15 @@ class ThirdOrder:
         return z_t
 
     def _color(self, z_object):
-        """
-        Return the first-order axial and lateral color for rays of unit height.
-
-        Only the lens is dispersive.  The index of a surface on the glass side
-        changes by (n_lens-1)/abbe between the F and C lines.
-        """
+        """Return the first-order axial and lateral color for rays of unit height."""
         y_a, u_a, y_c, u_c = self._rays(z_object)
-        dispersion = (self.n_lens - 1) / self.abbe / self.n_lens
-        front, back = self.n_before * y_a[0], -self.n_lens * y_a[1]
-        axial = front * (y_a[0] / self.R1 + u_a[0]) + back * (y_a[1] / self.R2 + u_a[1])
-        lateral = front * (y_c[0] / self.R1 + u_c[0]) + back * (y_c[1] / self.R2 + u_c[1])
-        scale = dispersion / (self.n_after * u_a[2])
+        dispersions = self._dispersions()
+        axial, lateral = 0, 0
+        for i, s in enumerate(self._surfaces()):
+            factor = s.n_i * y_a[i] * (dispersions[i + 1] - dispersions[i])
+            axial = axial + factor * (y_a[i] / s.R + u_a[i])
+            lateral = lateral + factor * (y_c[i] / s.R + u_c[i])
+        scale = 1 / (self.n_after * u_a[-1])
         return scale * axial, scale * lateral
 
     def TAchC(self, z_object, h_lens):
@@ -295,22 +311,22 @@ class ThirdOrder:
         # heights do not affect the position of the stop
         tsc = self.TSC(z_object, 1)
         y_a, u_a, y_c, u_c = self._rays(z_object)
-        curvature = abs(1 / self.R1) + abs(1 / self.R2)
-        if abs(tsc * u_a[2]) <= 1e-12 * curvature**3:
+        curvature = sum(abs(1 / s.R) for s in self._surfaces())
+        if abs(tsc * u_a[-1]) <= 1e-12 * curvature**3:
             raise ValueError("No position of the stop changes the coma of a lens without spherical aberration")
 
         # the chief ray for which the stop-shift equations give no coma
         Q = -self.CC(z_object, 1, 1) / tsc
         y, u = y_c + Q * y_a, u_c + Q * u_a
 
-        front, back = -divide(y[0], u[0]), self.t - divide(y[1], u[2])
-        if -np.inf < front <= 0:
-            return front
-        inside = -divide(y[0], u[1])
-        if 0 < inside < self.t:
-            return inside
-        if back >= self.t:
-            return back
+        # look for the place where it crosses the axis, in front of, between, and behind the surfaces
+        z = np.array([s.vertex - self.vertex for s in self._surfaces()])
+        starts, ends = [-np.inf, *z], [*z, np.inf]
+        for i, (start, end) in enumerate(zip(starts, ends)):
+            k = max(i - 1, 0)
+            crossing = z[k] - divide(y[k], u[i])
+            if start < crossing < end or np.isfinite(crossing) and crossing in (start, end):
+                return crossing
         raise ValueError("No position of the stop eliminates coma, because the chief ray does not cross the axis")
 
     def spherical_blur_location(self, z_object, h_lens):
@@ -439,12 +455,11 @@ class ThirdOrder:
             z_stop:    location of stop relative to vertex   [mm]
         """
         y_a, u_a, y_c, u_c = self._rays(z_object)
-        if z_stop <= 0:
-            surface, space, z = 0, 0, z_stop
-        elif z_stop < self.t:
-            surface, space, z = 0, 1, z_stop
-        else:
-            surface, space, z = 1, 2, z_stop - self.t
+        positions = [s.vertex - self.vertex for s in self._surfaces()]
+        # the space with the stop starts at the last surface in front of it
+        space = sum(z < z_stop for z in positions)
+        surface = max(space - 1, 0)
+        z = z_stop - positions[surface]
         # the chief ray must pass through the center of the stop
         return -H * (y_c[surface] + u_c[space] * z) / (h_lens * (y_a[surface] + u_a[space] * z))
 
@@ -524,8 +539,8 @@ class ThirdOrder:
         """Return the heights and slopes in a plane of exact rays that start in the plane of the vertex."""
         with np.errstate(invalid="ignore"):
             rays = Exact((0, y, self.vertex), np.array([0 * y, slope, 1 + 0 * y]) / np.hypot(1, slope))
-            rays.move_and_bend(self.front_surface(), 0, draw=False)
-            rays.move_and_bend(self.back_surface(), 0, draw=False)
+            for surface in self._surfaces():
+                rays.move_and_bend(surface, 0, draw=False)
             rays.move_to_plane(self.vertex + z_plane, draw=False)
         return rays.y, rays.v / rays.w
 

@@ -36,6 +36,7 @@ Changelog
 * add ``ray_fan()`` and ``draw_ray_fan()``, which give the transverse aberration as a function of the slope of the ray
 * add ``marginal=True`` to ``draw_system()`` and ``draw_object_image()``, which draws dotted marginal rays
 * add ``Thorlabs.draw_catalog()``, which draws lenses with their name, shape, diameter, and focal length
+* add ``two_lenses.Pair``, which combines two lens objects and has the same methods as a single lens, including aberrations and color; pairs can be combined to make a triplet
 * return diopters from ``power()`` in all modules, as thin lenses did; it was 1/mm for surfaces, mirrors, thick lenses, and pairs of lenses
 * describe all lengths in mm
 * swap ``z`` and ``y`` in the description of a ``Paraxial`` ray, which were reversed
