@@ -1,7 +1,7 @@
 Changelog
 =========
 
-0.5.0 (unreleased)
+0.5.0 (2026-12-24)
 ------------------
 * fix exact ray tracing, which gave wrong heights and directions in ``Exact.move()``, ``Exact.move_and_bend()``, and ``trace_exact()``
 * aim the default ray in ``trace_exact()`` at the origin, as in ``trace_paraxial()``

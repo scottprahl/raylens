@@ -3,7 +3,7 @@ type: software
 message: If you use this software, please cite it as below.
 title: 'raylens: Paraxial and exact ray tracing for spherical optics'
 version: 0.5.0
-date-released: '2026-12-22'
+date-released: '2026-12-24'
 repository-code: https://github.com/scottprahl/raylens
 license: MIT
 authors:
