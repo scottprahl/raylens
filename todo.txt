@@ -1,9 +1,5 @@
 Ideas for later versions
 
-thick lenses
-    Seidel and chromatic aberrations, blurs, and stop shift
-    natural stop
-
 more elements
     Amici and Bravais lenses
     Galilean and Newtonian telescopes

@@ -24,6 +24,7 @@
    03b-thin-lens-aberrations.ipynb
    03c-thin-lens-natural-stop.ipynb
    03d-thin-lens-stop-shifting.ipynb
+   04b-thick-lens-aberrations.ipynb
    06-multi-lens-aberrations.ipynb
 
 .. toctree::

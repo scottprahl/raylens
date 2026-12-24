@@ -42,6 +42,13 @@ Examples:
         m_t = lens.transverse_magnification(z_object)
         print(z_image, m_t)
 
+    Compute third-order aberrations, and move the stop behind the lens::
+
+        h_lens, H = 10.0, 5.0
+        print(lens.aberrations(z_object, h_lens, H))
+        print(lens.aberrations_with_stop(z_object, h_lens, H, z_stop=20.0))
+        print(lens.LchC(z_object, h_lens), lens.blurs(z_object, h_lens, H))
+
     Draw principal rays and object/image geometry::
 
         import matplotlib.pyplot as plt
@@ -55,13 +62,19 @@ import numpy as np
 import matplotlib.patches
 
 from raylens import surface, layout
+from raylens._third_order import ThirdOrder
 from raylens._paraxial_math import add_powers, aplanatic_index, conjugate, divide, magnification
 
 __all__ = ["Lens", "back_radius", "ComaFree", "MinSpherical", "Aplanatic", "Thorlabs"]
 
 
-class Lens:
-    """A class to do calculations for a paraxial thick lens."""
+class Lens(ThirdOrder):
+    """
+    A class to do calculations for a paraxial thick lens.
+
+    Third-order aberrations use the height of the axial ray at the front
+    vertex, and have the stop at the front vertex unless its position is given.
+    """
 
     def __init__(self, n_lens, R1, R2, t, n_before=1, n_after=1, vertex=0, D=25, abbe=65):
         """Initialize thick lens object.

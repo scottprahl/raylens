@@ -49,10 +49,13 @@ Examples:
 import numpy as np
 import matplotlib.pyplot as plt
 from raylens import surface, layout
+from raylens._third_order import ThirdOrder
 from raylens._paraxial_math import add_powers, aplanatic_index, divide, magnification
 
+__all__ = ["Lens", "Simple", "Shaped", "ComaFree", "MinSpherical", "Aplanatic", "ThinLens"]
 
-class Lens:
+
+class Lens(ThirdOrder):
     """
     A class to do calculations for a thin lens.
 
@@ -252,55 +255,9 @@ class Lens:
         z_image = self.image_distance(z_object)
         return -h_lens / z_image
 
-    def _finite_image(self, z_object):
-        """Return the image distance, or raise an error if it is infinite."""
-        z_image = self.image_distance(z_object)
-        if np.ndim(z_image) == 0 and np.isinf(z_image):
-            raise ValueError("Transverse aberrations are not defined for an image at infinity")
-        return z_image
-
     def _in_air(self):
         """Return True when the lens has air on both sides."""
         return self.n_before == 1 and self.n_after == 1
-
-    def _surface_aberrations(self, z_object, h_lens, H):
-        """
-        Return the transverse aberrations as a sum over the two surfaces [mm].
-
-        This works for any media around the lens.  The equations in `TSC`,
-        `CC`, `TAC`, `TPC`, and `DC` are only for a lens in air.
-
-        Args:
-            z_object:  object distance from vertex           [mm]
-            h_lens:    height of ray at lens                 [mm]
-            H:         distance to axis in image plane       [mm]
-
-        Returns:
-            [TSC,CC,TAC,TPC,DC]                              [mm]
-        """
-        front, back = self.front_surface(), self.back_surface()
-
-        # start with an image height of 1 because H may be zero
-        u_axial = [-h_lens / z_object]
-        u_chief = [self.n_after / self.n_before / self.image_distance(z_object)]
-        for s in (front, back):
-            u_axial.append(s.refract(h_lens, u_axial[-1]))
-            u_chief.append(s.refract(0, u_chief[-1]))
-
-        # layout.aberrations() needs the object first and the image last
-        total = layout.aberrations(
-            np.array([self.n_before, self.n_lens, self.n_after, self.n_after]),
-            np.array([np.inf, self.R1, self.R2, np.inf]),
-            np.array([0, h_lens, h_lens, 0]),
-            np.array([u_axial[0], *u_axial]),
-            np.array([0, 0, 0, 1]),
-            np.array([u_chief[0], *u_chief]),
-        )
-        return total * np.array([1, H, H**2, H**2, H**3])
-
-    def _seidel_factor(self, z_object, h_lens):
-        """Return the ratio of Seidel to transverse aberrations."""
-        return -2 * self.n_after * self.u_k_prime(z_object, h_lens)
 
     def TSC(self, z_object, h_lens, seidel=False):
         """
@@ -328,7 +285,7 @@ class Lens:
         s1 += G4 * c * c1 * c1 - G5 * c * c1 * v + G6 * c * v * v
         tsc = -(h_lens**3) * z_image * s1
         if not self._in_air():
-            tsc = self._surface_aberrations(z_object, h_lens, 0)[0]
+            tsc = super().TSC(z_object, h_lens)
         if seidel:
             return self._seidel_factor(z_object, h_lens) * tsc
         return tsc
@@ -356,7 +313,7 @@ class Lens:
         total = G5 * c * c1 - G7 * c * v - G8 * c * c
         cc = -H * h_lens**2 * total
         if not self._in_air():
-            cc = self._surface_aberrations(z_object, h_lens, H)[1]
+            cc = super().CC(z_object, h_lens, H)
         if seidel:
             return self._seidel_factor(z_object, h_lens) * cc
         return cc
@@ -374,7 +331,7 @@ class Lens:
         self._finite_image(z_object)
         tac = H**2 / self.EFL() * self.u_k_prime(z_object, h_lens) / 2
         if not self._in_air():
-            tac = self._surface_aberrations(z_object, h_lens, H)[2]
+            tac = super().TAC(z_object, h_lens, H)
         if seidel:
             tac *= self._seidel_factor(z_object, h_lens)
         return tac
@@ -391,7 +348,7 @@ class Lens:
         """
         tpc = self.TAC(z_object, h_lens, H) / self.n_lens
         if not self._in_air():
-            tpc = self._surface_aberrations(z_object, h_lens, H)[3]
+            tpc = super().TPC(z_object, h_lens, H)
         if seidel:
             tpc *= self._seidel_factor(z_object, h_lens)
         return tpc
@@ -411,290 +368,10 @@ class Lens:
         self._finite_image(z_object)
         if self._in_air():
             return 0
-        dc = self._surface_aberrations(z_object, h_lens, H)[4]
+        dc = super().DC(z_object, h_lens, H)
         if seidel:
             dc *= self._seidel_factor(z_object, h_lens)
         return dc
-
-    def SC(self, z_object, h_lens):
-        """
-        Return the longitudinal spherical aberration [mm].
-
-        Args:
-            z_object:  object distance from vertex           [mm]
-            h_lens:    height of ray at lens                 [mm]
-        """
-        tsc = self.TSC(z_object, h_lens)
-        sc = tsc / (-self.u_k_prime(z_object, h_lens))
-        return sc
-
-    def CC3(self, z_object, h_lens, H):
-        """
-        Return the tangential coma [mm].
-
-        Equations from Applied Optics and Optical Design by Conrady
-        (eqn TL 10** on page 96 matches OSLO perfectly).
-
-        Args:
-            z_object:  object distance from vertex           [mm]
-            h_lens:    height of ray at lens                 [mm]
-            H:         distance to axis in image plane       [mm]
-        """
-        return 3 * self.CC(z_object, h_lens, H)
-
-    def AC(self, z_object, h_lens, H):
-        """
-        Return the longitudinal astigmatism [mm].
-
-        Args:
-            z_object:  object distance from vertex           [mm]
-            h_lens:    height of ray at lens                 [mm]
-            H:         distance to axis in image plane       [mm]
-        """
-        tac = self.TAC(z_object, h_lens, H)
-        tc = tac / (-self.u_k_prime(z_object, h_lens))
-        return tc
-
-    def PC(self, z_object, h_lens, H):
-        """
-        Return the longitudinal Petzval [mm].
-
-        Args:
-            z_object:  object distance from vertex           [mm]
-            h_lens:    height of ray at lens                 [mm]
-            H:         distance to axis in image plane       [mm]
-        """
-        tpc = self.TPC(z_object, h_lens, H)
-        tc = tpc / (-self.u_k_prime(z_object, h_lens))
-        return tc
-
-    def tangential_curvature(self, z_object, h_lens, H):
-        """
-        Return the tangential curvature [mm].
-
-        Args:
-            z_object:  object distance from vertex           [mm]
-            h_lens:    height of ray at lens                 [mm]
-            H:         distance to axis in image plane       [mm]
-        """
-        ac = self.AC(z_object, h_lens, H)
-        pc = self.PC(z_object, h_lens, H)
-        z_t = pc + 3 * ac
-        return z_t
-
-    def TAchC(self, z_object, h_lens):
-        """
-        Return the first-order transverse axial color [mm].
-
-        Args:
-            z_object:  location of object                    [mm]
-            h_lens:    height of ray at lens                 [mm]
-        """
-        self._finite_image(z_object)
-        # change in 1/EFL between the F and C lines, assuming only the lens is dispersive
-        delta_phi = (self.n_lens - 1) * (1 / self.R1 - 1 / self.R2) / self.abbe
-        return h_lens**2 * delta_phi / (self.n_after * self.u_k_prime(z_object, h_lens))
-
-    def LchC(self, z_object, h_lens):
-        """
-        Return the first-order longitudinal axial color [mm].
-
-        Args:
-            z_object:  location of object                    [mm]
-            h_lens:    height of ray at lens                 [mm]
-        """
-        return self.TAchC(z_object, h_lens) / (-self.u_k_prime(z_object, h_lens))
-
-    def TchC(self, _z_object, _h_lens):
-        """
-        Return the first-order lateral color [mm].
-
-        Args:
-            z_object:  location of object                    [mm]
-            h_lens:    height of ray at lens                 [mm]
-        """
-        return 0
-
-    def natural_stop(self, z_object):
-        """
-        Return the natural stop position relative to lens vertex [mm].
-
-        A limiting aperture located at the natural stop location should
-        minimize or eliminate coma.
-
-        Equations from Hopkins 1950 page 103.
-
-        Args:
-            z_object:  object distance from vertex           [mm]
-        """
-        h_lens = 1  # doesn't affect stop position
-        H = 1  # same, these are just placeholders
-        tsc = self.TSC(z_object, h_lens)
-        if tsc == 0:
-            raise ValueError("No position of the stop changes the coma of a lens without spherical aberration")
-        coma = self.CC(z_object, h_lens, H)
-        Qp = coma / tsc * h_lens / H
-
-        # axial position assuming the stop is an entrance pupil
-        z_stop = Qp / (1 / self.EFL() / self.n_before + (1 + Qp) / z_object)
-
-        # if axial position is positive, recalculate becase stop is an exit pupil
-        if z_stop > 0:
-            z_stop = self.image_distance(z_stop)
-
-        return z_stop
-
-    def spherical_blur_location(self, z_object, h_lens):
-        """
-        Return the minimum spherical blur location relative to vertex [mm].
-
-        Args:
-            z_object:  object distance from vertex           [mm]
-            h_lens:    height of ray at lens                 [mm]
-        """
-        defocus = 0.75 * self.SC(z_object, h_lens)
-        return defocus + self.image_distance(z_object)
-
-    def astigmatic_blur_location(self, z_object, h_lens, H):
-        """
-        Return the minimum astigmatism location relative to vertex [mm].
-
-        This location is halfway between the sagittal focus (PC + AC from the
-        paraxial image) and the tangential focus (PC + 3*AC).  It includes the
-        field curvature, and does not depend on h_lens.
-
-        Args:
-            z_object:  object distance from vertex           [mm]
-            h_lens:    height of ray at lens                 [mm]
-            H:         height of ray in image plane          [mm]
-        """
-        defocus = self.PC(z_object, h_lens, H) + 2 * self.AC(z_object, h_lens, H)
-        return defocus + self.image_distance(z_object)
-
-    def _spherical_blur(self, z_object, h_lens):
-        """
-        Return the minimum spherical blur diameter [mm].
-
-        Args:
-            z_object:  object distance from vertex           [mm]
-            h_lens:    height of ray at lens                 [mm]
-        """
-        tsc = self.TSC(z_object, h_lens)
-        blur = abs(tsc / 2)
-        return blur
-
-    def _chromatic_blur(self, z_object, h_lens):
-        """
-        Return the minimum chromatic blur diameter [mm].
-
-        Args:
-            z_object:  object distance from vertex           [mm]
-            h_lens:    height of ray at lens                 [mm]
-        """
-        return abs(self.TAchC(z_object, h_lens))
-
-    def _comatic_blur(self, z_object, h_lens, H):
-        """
-        Return the minimum comatic blur diameter [mm].
-
-        Args:
-            z_object:  object distance from vertex           [mm]
-            h_lens:    height of ray at lens                 [mm]
-            H:         height of ray in image plane          [mm]
-        """
-        return abs(self.CC(z_object, h_lens, H))
-
-    def _astigmatic_blur(self, z_object, h_lens, H):
-        """
-        Return the minimum astigmatic blur diameter [mm].
-
-        Args:
-            z_object:  object distance from vertex           [mm]
-            h_lens:    height of ray at lens                 [mm]
-            H:         height of ray in image plane          [mm]
-        """
-        return abs(2 * self.TAC(z_object, h_lens, H))
-
-    def blurs(self, z_object, h_lens, H):
-        """
-        Return a list of blur diameters (all in [mm]).
-
-        Args:
-            z_object:  object distance from vertex           [mm]
-            h_lens:    height of ray at lens                 [mm]
-            H:         height of ray in image plane          [mm]
-
-        Returns:
-            [Spherical, Chromatic, Comatic, Astigmatic]
-        """
-        spy_blur = self._spherical_blur(z_object, h_lens)
-        chr_blur = self._chromatic_blur(z_object, h_lens)
-        com_blur = self._comatic_blur(z_object, h_lens, H)
-        ast_blur = self._astigmatic_blur(z_object, h_lens, H)
-        return np.array([spy_blur, chr_blur, com_blur, ast_blur])
-
-    def aberrations(self, z_object, h_lens, H, seidel=False):
-        """
-        Return the transverse third-order aberrations.
-
-        By default, Smith aberrations are returned, if Seidel
-        aberrations [S1,S2,S3,S4,S5] are desired, pass seidel=True.
-
-        Args:
-            z_object:  object distance from vertex           [mm]
-            h_lens:    height of ray at lens                 [mm]
-            H:         height of ray in image plane          [mm]
-            seidel:    whether to return Seidel coefficients
-
-        Returns:
-            [TSC,CC,TAC,TPC,DC]                              [mm]
-        """
-        tsc = self.TSC(z_object, h_lens, seidel=seidel)
-        cc = self.CC(z_object, h_lens, H, seidel=seidel)
-        tac = self.TAC(z_object, h_lens, H, seidel=seidel)
-        tpc = self.TPC(z_object, h_lens, H, seidel=seidel)
-        dc = self.DC(z_object, h_lens, H, seidel=seidel)
-        return np.array([tsc, cc, tac, tpc, dc])
-
-    def aberrations_with_stop(self, z_object, h_lens, H, z_stop, seidel=False):
-        """
-        Return the aberrations based on stop position (all in mm).
-
-        The stop-shift equations are used to determine the appropriate
-        aberrations.  This means that the diameter of the stop DOES NOT
-        affect the aberrations.  Instead, the stop is implicitly resized
-        so that the marginal ray at the lens just touches the edge of the
-        stop.
-
-        Args:
-            z_object:  object distance from vertex           [mm]
-            h_lens:    height of ray at lens                 [mm]
-            H:         height of ray in image plane          [mm]
-            z_stop:    location of stop relative to vertex   [mm]
-            seidel:    whether to return Seidel coefficients
-
-        Returns:
-            [TSC,CC,TAC,TPC,DC]                              [mm]
-        """
-        S1, S2, S3, S4, S5 = self.aberrations(z_object, h_lens, H, seidel=seidel)
-
-        z_image = self.image_distance(z_object)
-
-        if z_stop > 0:
-            y_bar = -z_stop / (z_image - z_stop) * H
-        else:
-            # the chief ray from the object passes through the center of the stop
-            y_bar = -z_stop / z_image * H * self.n_after / self.n_before / (1 - z_stop / z_object)
-
-        Q = y_bar / h_lens
-
-        S1_star = S1
-        S2_star = S2 + Q * S1
-        S3_star = S3 + 2 * Q * S2 + Q**2 * S1
-        S4_star = S4
-        S5_star = S5 + Q * S4 + 3 * Q * S3 + 3 * Q**2 * S2 + Q**3 * S1
-
-        return np.array([S1_star, S2_star, S3_star, S4_star, S5_star])
 
     def nominal_thickness(self, edge=1):
         """

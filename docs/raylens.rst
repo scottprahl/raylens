@@ -17,8 +17,10 @@ functions from the modules below.
 .. automodapi:: raylens.prism
 
 .. automodapi:: raylens.thin
+   :inherited-members:
 
 .. automodapi:: raylens.thick
+   :inherited-members:
 
 .. automodapi:: raylens.thick_mirror
 
