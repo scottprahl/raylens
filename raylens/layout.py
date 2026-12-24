@@ -29,7 +29,7 @@ Conventions:
     - `u` is paraxial ray angle in radians.
     - Sign conventions for refracting surfaces follow
       `raylens.surface.Spherical`.
-    - Inputs to a calculation should use one consistent length unit.
+    - Lengths are in mm.
 
 Examples:
     Trace and draw rays through one spherical refracting surface::
@@ -83,13 +83,13 @@ def yu_raytrace(n, R, d, y_start, u_start):
 
     Args:
         n: array of refractive indices of transmitted medium
-        R: array of radius of curvatures of surfaces [m]
-        d: array of distances to next surface        [m]
-        y_start: axial ray height at first surface   [m]
+        R: array of radius of curvatures of surfaces [mm]
+        d: array of distances to next surface        [mm]
+        y_start: axial ray height at first surface   [mm]
         u_start: axial ray angle at first surface    [radians]
 
     Returns:
-        y, u: arrays with height and angle for each surface  [m, radians]
+        y, u: arrays with height and angle for each surface  [mm, radians]
     """
     if not arrays_of_same_length(n, R, d):
         raise ValueError("n, R, and d must be arrays with the same length")
@@ -118,15 +118,15 @@ def aberrations(n, R, y_axial, u_axial, y_chief, u_chief, seidel=False):
 
     Args:
         n:         refractive index of transmitted medium
-        R:         radius of curvature of surface          [m]
-        y_axial:   axial ray height at surface             [m]
+        R:         radius of curvature of surface          [mm]
+        y_axial:   axial ray height at surface             [mm]
         u_axial:   axial ray angle at surface              [radians]
-        y_chief:   chief ray height at surface             [m]
+        y_chief:   chief ray height at surface             [mm]
         u_chief:   chief ray angle at surface              [radians]
         seidel: False => smith abberations, True => Seidel abberations
 
     Returns:
-        Smith (or Seidel) aberrations [tsc,cc,tac,tpc,dc]              [m]
+        Smith (or Seidel) aberrations [tsc,cc,tac,tpc,dc]              [mm]
     """
     if not arrays_of_same_length(n, R, y_axial, u_axial, y_chief, u_chief):
         raise ValueError("n, R, y_axial, u_axial, y_chief, and u_chief must be arrays with the same length")
@@ -188,8 +188,7 @@ class Optical:
         - `z`: optical-axis position (positive to the right).
         - `y`: height above optical axis.
         - `u`: paraxial angle in radians.
-        - Length values should use one consistent unit within a call
-          (the module examples use mm for plots).
+        - Lengths are in mm.
 
     Attributes:
         axis: Matplotlib axis used for drawing after :meth:`draw_system`.

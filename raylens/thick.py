@@ -16,7 +16,7 @@ Conventions:
     - `z` is along the optical axis; `vertex` is the first-surface position.
     - `R1` and `R2` are front/back surface radii.
     - `t` is center thickness from front to back vertex.
-    - Keep all geometric inputs in one consistent length unit.
+    - Lengths are in mm, and powers are in diopters.
 
 Examples:
     Build a thick lens and inspect cardinal properties::
@@ -25,19 +25,19 @@ Examples:
 
         lens = thick.Lens(
             n_lens=1.517,
-            R1=0.10,
-            R2=-0.10,
-            t=0.008,
+            R1=100.0,
+            R2=-100.0,
+            t=8.0,
             n_before=1.0,
             n_after=1.0,
             vertex=0.0,
-            D=0.025,
+            D=25.0,
         )
         print(lens.EFL(), lens.BFL(), lens.FFL(), lens.hiatus())
 
     Compute conjugates and magnification for an object distance::
 
-        z_object = -0.30
+        z_object = -300.0
         z_image = lens.image_distance(z_object)
         m_t = lens.transverse_magnification(z_object)
         print(z_image, m_t)
@@ -46,8 +46,8 @@ Examples:
 
         import matplotlib.pyplot as plt
 
-        lens.draw_system(z_start=-0.30, y_start=0.02, z_final=0.20, rays=True)
-        lens.draw_object_image(z_object=-0.30, y_object=0.02)
+        lens.draw_system(z_start=-300.0, y_start=20.0, z_final=200.0, rays=True)
+        lens.draw_object_image(z_object=-300.0, y_object=20.0)
         plt.show()
 """
 
@@ -89,6 +89,10 @@ class Lens:
 
     def power(self):
         """Effective power of a thick lens [diopters]."""
+        return 1000 * self._power()
+
+    def _power(self):
+        """Effective power of a thick lens [1/mm]."""
         phi1 = (self.n_lens - self.n_before) / self.R1
         phi2 = (self.n_after - self.n_lens) / self.R2
         return add_powers(phi1, phi2, -self.t * phi1 * phi2 / self.n_lens)
@@ -98,24 +102,24 @@ class Lens:
         phi1 = (self.n_lens - self.n_before) / self.R1
         phi2 = (self.n_after - self.n_lens) / self.R2
         t = self.t / self.n_lens
-        return 1 - t * phi1, t, -self.power(), 1 - t * phi2
+        return 1 - t * phi1, t, -self._power(), 1 - t * phi2
 
     def EFL(self):
-        """Effective focal length of a thick lens [m]."""
-        return divide(1, self.power())
+        """Effective focal length of a thick lens [mm]."""
+        return divide(1, self._power())
 
     def BFL(self):
-        """Back focal length of a thick lens [m]."""
+        """Back focal length of a thick lens [mm]."""
         a, _, c, _ = self._matrix()
         return divide(self.n_after * a, -c)
 
     def FFL(self):
-        """Front focal length of a thick lens [m]."""
+        """Front focal length of a thick lens [mm]."""
         _, _, c, d = self._matrix()
         return -divide(self.n_before * d, -c)
 
     def hiatus(self):
-        """Distance or hiatus between principal planes [m]."""
+        """Distance or hiatus between principal planes [mm]."""
         _, _, pp1, pp2, _, _ = self.cardinal_points()
         return pp2 - pp1
 
@@ -149,10 +153,10 @@ class Lens:
         Object location of an image created with a thick lens.
 
         Args:
-            z_image: location of image relative to front vertex [m]
+            z_image: location of image relative to front vertex [mm]
 
         Returns:
-            object position relative to front vertex [m]
+            object position relative to front vertex [mm]
         """
         a, b, c, d = self._matrix()
         return -self.n_before * conjugate(d, b, c, a, (z_image - self.t) / self.n_after)
@@ -162,7 +166,7 @@ class Lens:
         Transverse magnification of a thick lens.
 
         Args:
-            z_object: location of object relative to front vertex [m]
+            z_object: location of object relative to front vertex [mm]
 
         Returns:
             height of the image divided by the height of the object
@@ -273,8 +277,8 @@ class ComaFree(Lens):
 
         Args:
             n_lens   - index of refraction of lens     [-]
-            f        - focal length of thin lens       [m]
-            z_object - location of object              [m]
+            f        - focal length of thin lens       [mm]
+            z_object - location of object              [mm]
 
             n_lens (float): Refractive index of the lens material.
             f (float): Desired effective focal length.
@@ -338,8 +342,8 @@ class Aplanatic(Lens):
         The focal length approaches f as the thickness goes to zero.
 
         Args:
-            f        - focal length of thin lens       [m]
-            z_object - location of object              [m]
+            f        - focal length of thin lens       [mm]
+            z_object - location of object              [mm]
 
             f (float): Desired effective focal length.
             z_object (float): Object distance referenced from the first vertex.
@@ -552,7 +556,7 @@ class Thorlabs(Lens):
 
         Args:
             name     - catalog name of the lens
-            vertex   - location of front vertex of the lens    [m]
+            vertex   - location of front vertex of the lens    [mm]
 
             name (str): Catalog part name.
             vertex (Any): Vertex location on the optical axis.

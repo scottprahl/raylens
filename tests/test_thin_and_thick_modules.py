@@ -119,21 +119,22 @@ def test_thin_lens_draw_helpers_smoke():
 
 def test_thick_lens_core_properties_and_surfaces():
     """Thick lens should satisfy core paraxial identities and build surfaces correctly."""
-    lens = thick.Lens(n_lens=1.5, R1=0.1, R2=-0.1, t=0.01, vertex=0.02, D=0.025)
-    phi = (1.5 - 1.0) / 0.1 + (1.0 - 1.5) / (-0.1) - 0.01 * ((1.5 - 1.0) / 0.1) * ((1.0 - 1.5) / (-0.1)) / 1.5
+    lens = thick.Lens(n_lens=1.5, R1=100.0, R2=-100.0, t=10.0, vertex=20.0, D=25.0)
+    # powers in diopters and thickness in m
+    phi = 5.0 + 5.0 - 0.01 * 5.0 * 5.0 / 1.5
     assert np.isclose(lens.power(), phi)
-    assert np.isclose(lens.EFL(), 1 / phi)
+    assert np.isclose(lens.EFL(), 1000 / phi)
 
     pts = lens.cardinal_points()
     assert len(pts) == 6
-    assert np.isclose(pts[1], 0.02)
+    assert np.isclose(pts[1], 20.0)
 
     s1 = lens.front_surface()
     s2 = lens.back_surface()
-    assert np.isclose(s1.vertex, 0.02)
-    assert np.isclose(s2.vertex, 0.03)
+    assert np.isclose(s1.vertex, 20.0)
+    assert np.isclose(s2.vertex, 30.0)
 
-    z_object = -0.3
+    z_object = -300.0
     z_image = lens.image_distance(z_object)
     assert np.isclose(lens.object_distance(z_image), z_object)
     assert np.isclose(lens.axial_magnification(z_object), lens.transverse_magnification(z_object) ** 2)
@@ -141,7 +142,7 @@ def test_thick_lens_core_properties_and_surfaces():
 
 def test_thick_lens_polygon_draw_and_constructors():
     """Thick-lens plotting and constructor helpers should run without raising."""
-    lens = thick.Lens(n_lens=1.5, R1=0.1, R2=-0.1, t=0.01, vertex=0.0, D=0.025)
+    lens = thick.Lens(n_lens=1.5, R1=100.0, R2=-100.0, t=10.0, vertex=0.0, D=25.0)
     poly = lens.polygon()
     assert poly.get_xy().shape[0] > 0
 
@@ -149,12 +150,12 @@ def test_thick_lens_polygon_draw_and_constructors():
     lens.draw(ax)
     assert len(ax.patches) >= 1
 
-    lens.draw_system(z_start=-0.3, y_start=0.02, z_final=0.2, rays=True)
-    lens.draw_object_image(z_object=-0.3, y_object=0.02, _rays=True, _virtual=True)
+    lens.draw_system(z_start=-300.0, y_start=20.0, z_final=200.0, rays=True)
+    lens.draw_object_image(z_object=-300.0, y_object=20.0, _rays=True, _virtual=True)
 
-    coma_free = thick.ComaFree(n_lens=1.5, f=0.1, t=0.005, z_object=-0.3, vertex=0.0)
-    min_spherical = thick.MinSpherical(n_lens=1.5, f=0.1, t=0.005, z_object=-0.3, vertex=0.0)
-    aplanatic = thick.Aplanatic(f=0.1, z_object=-0.06, t=0.005, vertex=0.0)
+    coma_free = thick.ComaFree(n_lens=1.5, f=100.0, t=5.0, z_object=-300.0, vertex=0.0)
+    min_spherical = thick.MinSpherical(n_lens=1.5, f=100.0, t=5.0, z_object=-300.0, vertex=0.0)
+    aplanatic = thick.Aplanatic(f=100.0, z_object=-60.0, t=5.0, vertex=0.0)
     thorlabs = thick.Thorlabs("LA1026", vertex=0.0)
 
     for built in (coma_free, min_spherical, aplanatic, thorlabs):
@@ -164,7 +165,7 @@ def test_thick_lens_polygon_draw_and_constructors():
 def test_thick_aplanatic_requires_finite_object_distance():
     """Thick aplanatic design should reject +/-infinity object distances."""
     with pytest.raises(ValueError, match="finite object distance"):
-        thick.Aplanatic(f=0.1, z_object=np.inf, t=0.005, vertex=0.0)
+        thick.Aplanatic(f=100.0, z_object=np.inf, t=5.0, vertex=0.0)
 
     with pytest.raises(ValueError, match="finite object distance"):
-        thick.Aplanatic(f=0.1, z_object=-np.inf, t=0.005, vertex=0.0)
+        thick.Aplanatic(f=100.0, z_object=-np.inf, t=5.0, vertex=0.0)

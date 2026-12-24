@@ -19,7 +19,7 @@ Conventions:
     - `z` is the optical-axis coordinate.
     - `y` is transverse height in the plotted meridional plane.
     - `u` (and `v`, `w` for exact rays) are direction components/angles.
-    - Keep units consistent for position and curvature inputs.
+    - Lengths are in mm.
 
 Examples:
     Propagate and bend a paraxial ray at a spherical interface::
@@ -111,8 +111,8 @@ class Paraxial:
         Initialize a paraxial ray.
 
         Args:
-            z: position along optical axis   [m]
-            y: height above optical axis     [m]
+            z: position along optical axis   [mm]
+            y: height above optical axis     [mm]
             u: paraxial angle                [radians]
         """
         self.z = z
@@ -127,7 +127,7 @@ class Paraxial:
         """Move ray a distance t along optical axis.
 
         Args:
-            t:    distance to move along optical axis   [m]
+            t:    distance to move along optical axis   [mm]
             draw: boolean if drawing is desired         [True]
 
             **kwargs (Any): Additional keyword arguments forwarded internally.
@@ -167,7 +167,7 @@ class Paraxial:
 
         Args:
             surface: Surface object
-            t:       distance to move along optical axis   [m]
+            t:       distance to move along optical axis   [mm]
             draw:    boolean if drawing is desired         [True]
 
             **kwargs (Any): Additional keyword arguments forwarded internally.
@@ -206,7 +206,7 @@ class Exact:
         Move ray to new coordinate along optical axis.
 
         Args:
-            t:    distance to move along optical axis   [m]
+            t:    distance to move along optical axis   [mm]
             draw: boolean if drawing is desired         [True]
             **kwargs (Any): Additional keyword arguments forwarded to
                 `matplotlib.pyplot.plot`.

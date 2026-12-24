@@ -18,7 +18,7 @@ Conventions:
     - `t` is center thickness between those surfaces.
     - Object/image distances are measured from the first surface reference
       frame used by this module.
-    - Keep all length inputs in one consistent unit.
+    - Lengths are in mm, and powers are in diopters.
 
 Examples:
     Compute focal properties and an image location::
@@ -26,8 +26,8 @@ Examples:
         from raylens import thick_mirror
 
         n_lens = 1.52
-        R1, R2, t = -0.200, -0.300, 0.010
-        z_object = -1.000
+        R1, R2, t = -200.0, -300.0, 10.0
+        z_object = -1000.0
 
         f_eff = thick_mirror.EFL(n_lens, R1, R2, t=t, n_env=1.0)
         z_image = thick_mirror.image_distance(n_lens, R1, R2, z_object, t=t, n_env=1.0)
@@ -62,22 +62,27 @@ def _principal_plane(n_lens, R1, t, n_env):
     return t * R1 / (t - t * n + n * R1)
 
 
+def _power(n_lens, R1, R2, t, n_env):
+    """Return the power [1/mm]."""
+    n = n_lens / n_env
+    return -2 * (t - t * n + n * R1) * (t - t * n + n * (R1 - R2) + R2) / (n * R2 * R1**2)
+
+
 def power(n_lens, R1, R2, t=0, n_env=1):
     """
     Optical power of a thick spherical mirror.
 
     Args:
         n_lens:  index of refraction of glass in mirror [-]
-        R1:      radius of curvature of first surface   [m]
-        R2:      radius of curvature of second surface  [m]
-        t:       thickness of glass in mirror at center [m]
+        R1:      radius of curvature of first surface   [mm]
+        R2:      radius of curvature of second surface  [mm]
+        t:       thickness of glass in mirror at center [mm]
         n_env:   index of refraction of environment     [-]
 
     Returns:
         optical power of mirror                        [diopters]
     """
-    n = n_lens / n_env
-    return -2 * (t - t * n + n * R1) * (t - t * n + n * (R1 - R2) + R2) / (n * R2 * R1**2)
+    return 1000 * _power(n_lens, R1, R2, t, n_env)
 
 
 def EFL(n_lens, R1, R2, t=0, n_env=1):
@@ -86,15 +91,15 @@ def EFL(n_lens, R1, R2, t=0, n_env=1):
 
     Args:
         n_lens:  index of refraction of glass in mirror [-]
-        R1:      radius of curvature of first surface   [m]
-        R2:      radius of curvature of second surface  [m]
-        t:       thickness of glass in mirror at center [m]
+        R1:      radius of curvature of first surface   [mm]
+        R2:      radius of curvature of second surface  [mm]
+        t:       thickness of glass in mirror at center [mm]
         n_env:   index of refraction of environment     [-]
 
     Returns:
-        effective focal length                                [m]
+        effective focal length                                [mm]
     """
-    return divide(1, power(n_lens, R1, R2, t, n_env))
+    return divide(1, _power(n_lens, R1, R2, t, n_env))
 
 
 def BFL(n_lens, R1, R2, t=0, n_env=1):
@@ -103,13 +108,13 @@ def BFL(n_lens, R1, R2, t=0, n_env=1):
 
     Args:
         n_lens:  index of refraction of glass in mirror [-]
-        R1:      radius of curvature of first surface   [m]
-        R2:      radius of curvature of second surface  [m]
-        t:       thickness of glass in mirror at center [m]
+        R1:      radius of curvature of first surface   [mm]
+        R2:      radius of curvature of second surface  [mm]
+        t:       thickness of glass in mirror at center [mm]
         n_env:   index of refraction of environment     [-]
 
     Returns:
-        back focal length                                     [m]
+        back focal length                                     [mm]
     """
     return _principal_plane(n_lens, R1, t, n_env) - EFL(n_lens, R1, R2, t, n_env)
 
@@ -120,13 +125,13 @@ def FFL(n_lens, R1, R2, t=0, n_env=1):
 
     Args:
         n_lens:  index of refraction of glass in mirror [-]
-        R1:      radius of curvature of first surface   [m]
-        R2:      radius of curvature of second surface  [m]
-        t:       thickness of glass in mirror at center [m]
+        R1:      radius of curvature of first surface   [mm]
+        R2:      radius of curvature of second surface  [mm]
+        t:       thickness of glass in mirror at center [mm]
         n_env:   index of refraction of environment     [-]
 
     Returns:
-        front focal length                             [m]
+        front focal length                             [mm]
     """
     return _principal_plane(n_lens, R1, t, n_env) - EFL(n_lens, R1, R2, t, n_env)
 
@@ -137,13 +142,13 @@ def hiatus(_n_lens, _R1, _R2, _t=0, _n_env=1):
 
     Args:
         n_lens:  index of refraction of glass in mirror [-]
-        R1:      radius of curvature of first surface   [m]
-        R2:      radius of curvature of second surface  [m]
-        t:       thickness of glass in mirror at center [m]
+        R1:      radius of curvature of first surface   [mm]
+        R2:      radius of curvature of second surface  [mm]
+        t:       thickness of glass in mirror at center [mm]
         n_env:   index of refraction of environment     [-]
 
     Returns:
-        separation between principal planes    [m]
+        separation between principal planes    [mm]
     """
     return 0
 
@@ -154,9 +159,9 @@ def cardinal_points(n_lens, R1, R2, t=0, n_env=1):
 
     Args:
         n_lens:  index of refraction of glass in mirror [-]
-        R1:      radius of curvature of first surface   [m]
-        R2:      radius of curvature of second surface  [m]
-        t:       thickness of glass in mirror at center [m]
+        R1:      radius of curvature of first surface   [mm]
+        R2:      radius of curvature of second surface  [mm]
+        t:       thickness of glass in mirror at center [mm]
         n_env:   index of refraction of environment     [-]
 
     Returns:
@@ -176,17 +181,17 @@ def image_distance(n_lens, R1, R2, z_object, t=0, n_env=1):
 
     Args:
         n_lens:  index of refraction of glass in mirror [-]
-        R1:      radius of curvature of first surface   [m]
-        R2:      radius of curvature of second surface  [m]
-        z_object:  distance from mirror to object      [m]
-        t:       thickness of glass in mirror at center [m]
+        R1:      radius of curvature of first surface   [mm]
+        R2:      radius of curvature of second surface  [mm]
+        z_object:  distance from mirror to object      [mm]
+        t:       thickness of glass in mirror at center [mm]
         n_env:   index of refraction of environment     [-]
 
     Returns:
-        image distance from first surface, positive in front of mirror [m]
+        image distance from first surface, positive in front of mirror [mm]
     """
     pp = _principal_plane(n_lens, R1, t, n_env)
-    return divide(1, divide(1, z_object - pp) + power(n_lens, R1, R2, t, n_env)) - pp
+    return divide(1, divide(1, z_object - pp) + _power(n_lens, R1, R2, t, n_env)) - pp
 
 
 def object_distance(n_lens, R1, R2, z_image, t=0, n_env=1):
@@ -195,17 +200,17 @@ def object_distance(n_lens, R1, R2, z_image, t=0, n_env=1):
 
     Args:
         n_lens:  index of refraction of glass in mirror [-]
-        R1:      radius of curvature of first surface   [m]
-        R2:      radius of curvature of second surface  [m]
-        z_image:   distance from mirror to image       [m]
-        t:       thickness of glass in mirror at center [m]
+        R1:      radius of curvature of first surface   [mm]
+        R2:      radius of curvature of second surface  [mm]
+        z_image:   distance from mirror to image       [mm]
+        t:       thickness of glass in mirror at center [mm]
         n_env:   index of refraction of environment     [-]
 
     Returns:
-        object distance from mirror                    [m]
+        object distance from mirror                    [mm]
     """
     pp = _principal_plane(n_lens, R1, t, n_env)
-    return pp - divide(1, power(n_lens, R1, R2, t, n_env) - divide(1, z_image + pp))
+    return pp - divide(1, _power(n_lens, R1, R2, t, n_env) - divide(1, z_image + pp))
 
 
 def transverse_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
@@ -214,17 +219,17 @@ def transverse_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
 
     Args:
         n_lens:  index of refraction of glass in mirror [-]
-        R1:      radius of curvature of first surface   [m]
-        R2:      radius of curvature of second surface  [m]
-        z_object:  distance from mirror to object      [m]
-        t:       thickness of glass in mirror at center [m]
+        R1:      radius of curvature of first surface   [mm]
+        R2:      radius of curvature of second surface  [mm]
+        z_object:  distance from mirror to object      [mm]
+        t:       thickness of glass in mirror at center [mm]
         n_env:   index of refraction of environment     [-]
 
     Returns:
         transverse magnification by mirror, negative when inverted [-]
     """
     pp = _principal_plane(n_lens, R1, t, n_env)
-    return magnification(-power(n_lens, R1, R2, t, n_env), 1, pp - z_object)
+    return magnification(-_power(n_lens, R1, R2, t, n_env), 1, pp - z_object)
 
 
 def axial_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
@@ -233,10 +238,10 @@ def axial_magnification(n_lens, R1, R2, z_object, t=0, n_env=1):
 
     Args:
         n_lens:  index of refraction of glass in mirror [-]
-        R1:      radius of curvature of first surface   [m]
-        R2:      radius of curvature of second surface  [m]
-        z_object:  distance from mirror to object      [m]
-        t:       thickness of glass in mirror at center [m]
+        R1:      radius of curvature of first surface   [mm]
+        R2:      radius of curvature of second surface  [mm]
+        z_object:  distance from mirror to object      [mm]
+        t:       thickness of glass in mirror at center [mm]
         n_env:   index of refraction of environment     [-]
 
     Returns:

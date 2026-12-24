@@ -18,7 +18,7 @@ Conventions:
     - `z` is the optical-axis coordinate and `y` is transverse height.
     - `R` uses the module's spherical-surface sign convention.
     - `n_before` and `n_after` define the media before and after the interface.
-    - Keep all distances in one consistent unit (for example, all mm or all m).
+    - Lengths are in mm, and powers are in diopters.
 
 Examples:
     Compute basic imaging properties of a refracting surface::
@@ -26,7 +26,7 @@ Examples:
         from raylens import surface
 
         s = surface.Spherical(n_before=1.0, n_after=1.5, R=100.0, vertex=0.0)
-        print(f"Power: {s.power():.4f}")
+        print(f"Power: {s.power():.2f} diopters")
         print(f"EFL: {s.EFL():.2f}")
         print(f"Image distance for z_object=-300: {s.image_distance(-300.0):.2f}")
 
@@ -166,66 +166,70 @@ class Spherical:
             plt.plot([z0, z], [0, y], "b:")
         return u, v, w
 
-    def power(self):
-        """Return optical power of surface [diopters]."""
+    def _power(self):
+        """Return optical power of surface [1/mm]."""
         return (self.n_t - self.n_i) / self.R
 
+    def power(self):
+        """Return optical power of surface [diopters]."""
+        return 1000 * self._power()
+
     def EFL(self):
-        """Effective focal length of spherical lens surface [m]."""
-        return divide(1, self.power())
+        """Effective focal length of spherical lens surface [mm]."""
+        return divide(1, self._power())
 
     def BFL(self):
-        """Back focal length of a lens surface [m]."""
-        return divide(self.n_t, self.power())
+        """Back focal length of a lens surface [mm]."""
+        return divide(self.n_t, self._power())
 
     def FFL(self):
-        """Front focal length of a lens surface [m]."""
-        return -divide(self.n_i, self.power())
+        """Front focal length of a lens surface [mm]."""
+        return -divide(self.n_i, self._power())
 
     def image_distance(self, z_object):
         """Location of the image of an object created by spherical surface.
 
         Args:
-            z_object - distance from surface to object [m]
+            z_object - distance from surface to object [mm]
 
             z_object (float): Object distance referenced from the first vertex.
 
         Returns:
-            image distance from surface [m]
+            image distance from surface [mm]
         """
-        return divide(self.n_t, divide(self.n_i, z_object) + self.power())
+        return divide(self.n_t, divide(self.n_i, z_object) + self._power())
 
     def object_distance(self, z_image):
         """Location of an object needed to create image by spherical surface.
 
         Args:
-            z_image - distance from surface to object [m]
+            z_image - distance from surface to object [mm]
 
             z_image (float): Image distance referenced from the second vertex.
 
         Returns:
-            object distance from surface [m]
+            object distance from surface [mm]
         """
-        return -divide(self.n_i, self.power() - divide(self.n_t, z_image))
+        return -divide(self.n_i, self._power() - divide(self.n_t, z_image))
 
     def transverse_magnification(self, z_object):
         """Magnification of the image by an object created by spherical surface.
 
         Args:
-            z_object - distance from surface to object [m]
+            z_object - distance from surface to object [mm]
 
             z_object (float): Object distance referenced from the first vertex.
 
         Returns:
-            image distance from surface [m]
+            image distance from surface [mm]
         """
-        return magnification(-self.power(), 1, -z_object / self.n_i)
+        return magnification(-self._power(), 1, -z_object / self.n_i)
 
     def axial_magnification(self, z_object):
         """Magnification of the image by an object created by spherical surface.
 
         Args:
-            z_object - distance from surface to object [m]
+            z_object - distance from surface to object [mm]
 
             z_object (float): Object distance referenced from the first vertex.
 
@@ -241,7 +245,7 @@ class Spherical:
 
         Args:
             u        - incident angle                          [radians]
-            y        - height ray hits surface                 [m]
+            y        - height ray hits surface                 [mm]
 
             y (Any): Transverse height.
             u (Any): Paraxial ray angle.
@@ -259,15 +263,15 @@ class Spherical:
 
         Args:
             u        - incident angle                          [radians]
-            y        - height ray hits surface                 [m]
-            d        - distance to move after refraction       [m]
+            y        - height ray hits surface                 [mm]
+            d        - distance to move after refraction       [mm]
 
             y (Any): Transverse height.
             u (Any): Paraxial ray angle.
             d (float): Distances between successive surfaces.
 
         Returns:
-            height and angle after bending and moving          [radians, m]
+            height and angle after bending and moving          [radians, mm]
         """
         u_prime = self.mu * u - y * (1 - self.mu) / self.R
         y_prime = y + u_prime * d
@@ -277,9 +281,9 @@ class Spherical:
         """Seidel aberrations created by spherical surface.
 
         Args:
-            y_axial  - axial ray height at surface             [m]
+            y_axial  - axial ray height at surface             [mm]
             u_axial  - axial ray angle at surface              [radians]
-            y_chief  - chief ray height at surface             [m]
+            y_chief  - chief ray height at surface             [mm]
             u_chief  - chief ray angle at surface              [radians]
 
             y_axial (float): y_axial parameter.
@@ -288,7 +292,7 @@ class Spherical:
             u_chief (float): u_chief parameter.
 
         Returns:
-            image distance from surface [m]
+            image distance from surface [mm]
         """
         invariant = self.n_i * (y_chief * u_axial - y_axial * u_chief)
         u_axial_prime = self.refract(y_axial, u_axial)

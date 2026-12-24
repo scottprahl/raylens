@@ -85,7 +85,7 @@ def test_exact_and_paraxial_paths_stay_close_for_small_angle_system():
 def test_doc_example_surface_and_ray_snippets_run():
     """Representative ray/surface examples from module docs should execute."""
     s = surface.Spherical(n_before=1.0, n_after=1.5, R=100.0, vertex=12.0)
-    assert np.isclose(s.power(), 0.005)
+    assert np.isclose(s.power(), 5.0)
     assert np.isclose(s.EFL(), 200.0)
 
     paraxial_ray = ray.Paraxial(z=-38.0, y=8.0, u=0.0)

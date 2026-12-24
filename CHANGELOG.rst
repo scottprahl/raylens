@@ -22,6 +22,8 @@ Changelog
 * fix the aberrations, axial color, and natural stop of thin lenses that are not in air
 * fix ``spherical_blur_location()`` and the chromatic blur in ``blurs()`` for objects that are not at infinity
 * fix ``astigmatic_blur_location()``, which was not halfway between the sagittal and tangential foci
+* return diopters from ``power()`` in all modules, as thin lenses did; it was 1/mm for surfaces, mirrors, thick lenses, and pairs of lenses
+* describe all lengths in mm
 * swap ``z`` and ``y`` in the description of a ``Paraxial`` ray, which were reversed
 * raise ``ValueError`` for an unknown lens in ``Thorlabs()``
 * allow ``thick.Thorlabs.list()`` without a lens, and also list the diameter and shape

@@ -18,8 +18,8 @@ Aberration naming used here:
     - Convenience longitudinal forms include SC, 3CC, AC, and PC.
 
 Conventions:
-    - Distances are relative to the lens vertex and should use one consistent
-      unit (this module is commonly used with mm).
+    - Distances are relative to the lens vertex.
+    - Lengths are in mm, and powers are in diopters.
     - Angles are paraxial/small-angle radians.
     - Positive/negative radii follow the package spherical-surface convention.
 

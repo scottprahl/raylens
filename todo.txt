@@ -1,9 +1,5 @@
 Ideas for later versions
 
-all modules
-    use mm everywhere: thin.power() is in diopters for lengths in mm, but
-    the other modules return 1/length
-
 thick lenses
     Seidel and chromatic aberrations, blurs, and stop shift
     natural stop

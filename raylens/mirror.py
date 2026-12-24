@@ -15,7 +15,7 @@ Conventions:
     - `y` is height above the axis.
     - `R` and axial distances follow the same sign conventions as
       `raylens.surface.Spherical`.
-    - Use one consistent length unit (for example, all mm).
+    - Lengths are in mm, and powers are in diopters.
 
 Examples:
     Compute mirror imaging properties::

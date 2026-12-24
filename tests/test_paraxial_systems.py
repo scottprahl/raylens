@@ -83,6 +83,18 @@ def test_flat_faces():
     assert np.isclose(np.ptp(xy[:, 1]), 25.4)
 
 
+def test_powers_are_in_diopters():
+    """Lengths are in mm everywhere, so a focal length of 100 mm is 10 diopters."""
+    n = 1.5
+    assert np.isclose(surface.Spherical(1, n, 50.0).power(), 10)
+    assert np.isclose(mirror.Spherical(-200.0).power(), 10)
+    assert np.isclose(thin.Simple(100.0).power(), 10)
+    assert np.isclose(thick.Lens(n, 50.0, np.inf, 5.0).power(), 10)
+    assert np.isclose(two_lenses.power(100.0, 200.0, 0.0), 15)
+    # without glass, only the reflection matters
+    assert np.isclose(thick_mirror.power(1, -200.0, -200.0), 10)
+
+
 def test_diameter_of_a_window():
     """A lens without curved faces gets a one-inch diameter."""
     assert np.isclose(thin.Lens(1.5, np.inf, np.inf).D, 25.4)

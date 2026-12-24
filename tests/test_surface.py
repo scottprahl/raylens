@@ -43,7 +43,7 @@ class TestSpherical(unittest.TestCase):
 
     def test_power(self):
         """Check the paraxial power computed for the test surface."""
-        self.assertAlmostEqual(self.surface.power(), 0.05)
+        self.assertAlmostEqual(self.surface.power(), 50)
 
     def test_EFL(self):
         """Check the effective focal length of the test surface."""

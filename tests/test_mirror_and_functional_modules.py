@@ -14,7 +14,7 @@ def test_mirror_spherical_properties():
     assert np.isclose(m.n_i, 1.0)
     assert np.isclose(m.n_t, -1.0)
     assert np.isclose(m.mu, -1.0)
-    assert np.isclose(m.power(), -0.02)
+    assert np.isclose(m.power(), -20)
     assert np.isclose(m.EFL(), -50.0)
     assert "vertex = 5.000" in str(m)
 
@@ -45,11 +45,11 @@ def test_layout_starting_axial_angle_uses_mirror_diameter():
 
 def test_two_lenses_consistency_identities():
     """Two-lens formulas should satisfy internal consistency relationships."""
-    f1, f2, d = 0.1, 0.2, 0.05
-    z_object = -0.4
+    f1, f2, d = 100.0, 200.0, 50.0
+    z_object = -400.0
 
     phi = two_lenses.power(f1, f2, d)
-    assert np.isclose(two_lenses.EFL(f1, f2, d), 1 / phi)
+    assert np.isclose(two_lenses.EFL(f1, f2, d), 1000 / phi)
 
     pts = two_lenses.cardinal_points(f1, f2, d)
     assert len(pts) == 6
@@ -66,11 +66,11 @@ def test_two_lenses_consistency_identities():
 
 def test_thick_mirror_consistency_identities():
     """Thick-mirror formulas should satisfy inverse and magnification identities."""
-    n_lens, R1, R2, t = 1.5, -0.2, -0.3, 0.01
-    z_object = -1.0
+    n_lens, R1, R2, t = 1.5, -200.0, -300.0, 10.0
+    z_object = -1000.0
 
     phi = thick_mirror.power(n_lens, R1, R2, t=t, n_env=1.0)
-    assert np.isclose(thick_mirror.EFL(n_lens, R1, R2, t=t, n_env=1.0), 1 / phi)
+    assert np.isclose(thick_mirror.EFL(n_lens, R1, R2, t=t, n_env=1.0), 1000 / phi)
     assert np.isclose(
         thick_mirror.BFL(n_lens, R1, R2, t=t, n_env=1.0), thick_mirror.FFL(n_lens, R1, R2, t=t, n_env=1.0)
     )
