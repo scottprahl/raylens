@@ -28,6 +28,12 @@
    06-multi-lens-aberrations.ipynb
 
 .. toctree::
+   :caption: Instruments
+   :hidden:
+
+   07-telescopes.ipynb
+
+.. toctree::
    :caption: Ray Tracing
    :hidden:
 

@@ -1,7 +1,6 @@
 Ideas for later versions
 
 more elements
-    Galilean and Newtonian telescopes
     Ramsden and Huygens eyepieces
     lens objects instead of functions in two_lenses.py
 

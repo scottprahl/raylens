@@ -30,6 +30,7 @@ __all__ = [
     "two_lenses",
     "thick",
     "mirror",
+    "telescope",
 ]
 
 __version__ = "0.5.0"
@@ -46,6 +47,7 @@ from . import thin
 from . import two_lenses
 from . import thick
 from . import mirror
+from . import telescope
 from . import paraxial
 from . import exact
 from . import plotting

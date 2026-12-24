@@ -5,7 +5,7 @@ Use this namespace for small-angle models and typed boundary APIs.
 Key exports:
 
 - Core optical models re-exported from the package root:
-  `surface`, `thin`, `thick`, `mirror`, `two_lenses`.
+  `surface`, `thin`, `thick`, `mirror`, `two_lenses`, `telescope`.
 - Ray primitive: `Paraxial`.
 - Typed/dataclass API: `TraceInput`, `TraceResult`, `AberrationInput`,
   `SphericalSurfaceSpec`, `ThinLensSpec`, `ThickLensSpec`.
@@ -14,7 +14,7 @@ Key exports:
 - Shared sequential entry points: `SequentialSystem`, `trace_paraxial`.
 """
 
-from .. import mirror, surface, thick, thin, two_lenses
+from .. import mirror, surface, telescope, thick, thin, two_lenses
 from ..ray import Paraxial
 from ..sequential import SequentialSystem, trace_paraxial
 from .api import aberrations, make_surface, make_thick_lens, make_thin_lens, yu_raytrace
@@ -26,6 +26,7 @@ __all__ = [
     "thick",
     "mirror",
     "two_lenses",
+    "telescope",
     "Paraxial",
     "SequentialSystem",
     "TraceInput",

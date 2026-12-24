@@ -19,6 +19,7 @@ def test_root_namespace_exports():
         "thick",
         "mirror",
         "two_lenses",
+        "telescope",
         "SequentialSystem",
         "trace_paraxial",
         "trace_exact",
