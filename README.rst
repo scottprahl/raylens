@@ -2,8 +2,8 @@
    :target: https://github.com/scottprahl/raylens/actions/workflows/test.yaml
    :alt: Testing
 
-.. |coverage-badge| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/scottprahl/raylens/badges/coverage.json
-   :target: https://github.com/scottprahl/raylens/actions/workflows/test.yaml
+.. |coverage-badge| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/scottprahl/raylens/main/.github/coverage.json
+   :target: https://github.com/scottprahl/raylens/blob/main/.github/coverage.json
    :alt: Coverage
 
 .. |pypi-badge| image:: https://img.shields.io/pypi/v/raylens?color=4c1
